@@ -1,0 +1,5802 @@
+{
+  "n_per_case": 100,
+  "runs": 2000,
+  "long_test_templates": [
+    [
+      21,
+      1,
+      1,
+      0,
+      9,
+      120,
+      18,
+      22,
+      7,
+      5
+    ],
+    [
+      22,
+      1,
+      1,
+      1,
+      8,
+      180,
+      22,
+      26,
+      8,
+      4
+    ],
+    [
+      23,
+      1,
+      1,
+      2,
+      7,
+      240,
+      26,
+      30,
+      9,
+      0
+    ],
+    [
+      24,
+      2,
+      2,
+      0,
+      14,
+      240,
+      42,
+      45,
+      14,
+      15
+    ],
+    [
+      25,
+      2,
+      2,
+      1,
+      13,
+      360,
+      48,
+      50,
+      16,
+      5
+    ],
+    [
+      26,
+      3,
+      3,
+      2,
+      20,
+      480,
+      76,
+      80,
+      26,
+      10
+    ]
+  ],
+  "results": {
+    "base": {
+      "frequent": {
+        "recruitment": {
+          "first_win": {
+            "reached": 100.0,
+            "median": 1,
+            "p10": 1,
+            "p90": 1
+          },
+          "first_invest": {
+            "reached": 100.0,
+            "median": 20,
+            "p10": 20,
+            "p90": 25
+          },
+          "first_recruit": {
+            "reached": 100.0,
+            "median": 20,
+            "p10": 20,
+            "p90": 25
+          },
+          "first_gear": {
+            "reached": 100.0,
+            "median": 30,
+            "p10": 30,
+            "p90": 35
+          },
+          "gl2": {
+            "reached": 100.0,
+            "median": 35,
+            "p10": 33,
+            "p90": 43
+          },
+          "ml2": {
+            "reached": 100.0,
+            "median": 20,
+            "p10": 18,
+            "p90": 25
+          },
+          "win": {
+            "mean": 125.83,
+            "median": 127,
+            "p10": 119,
+            "p90": 132
+          },
+          "fail": {
+            "mean": 14.19,
+            "median": 14,
+            "p10": 10,
+            "p90": 19
+          },
+          "started": {
+            "mean": 140.48,
+            "median": 141,
+            "p10": 136,
+            "p90": 145
+          },
+          "earned": {
+            "mean": 2026.83,
+            "median": 2012,
+            "p10": 1767,
+            "p90": 2275
+          },
+          "gold": {
+            "mean": 1723.43,
+            "median": 1712,
+            "p10": 1462,
+            "p90": 1968
+          },
+          "gl": {
+            "mean": 4.97,
+            "median": 5,
+            "p10": 5,
+            "p90": 5
+          },
+          "roster": {
+            "mean": 4,
+            "median": 4,
+            "p10": 4,
+            "p90": 4
+          },
+          "trained": {
+            "mean": 0.04,
+            "median": 0,
+            "p10": 0,
+            "p90": 0
+          },
+          "gear": {
+            "mean": 6.79,
+            "median": 7,
+            "p10": 6,
+            "p90": 8
+          },
+          "max_str": {
+            "mean": 14.02,
+            "median": 14,
+            "p10": 13,
+            "p90": 15
+          },
+          "blocked": {
+            "mean": 0.04,
+            "median": 0,
+            "p10": 0,
+            "p90": 0
+          },
+          "expired": {
+            "mean": 3.27,
+            "median": 3,
+            "p10": 1,
+            "p90": 6
+          },
+          "urgent": {
+            "mean": 3.77,
+            "median": 4,
+            "p10": 1,
+            "p90": 6
+          },
+          "wait_minutes": {
+            "mean": 3749.13,
+            "median": 3715,
+            "p10": 2278,
+            "p90": 5374
+          },
+          "declines": {
+            "mean": 0.04,
+            "median": 0,
+            "p10": 0,
+            "p90": 0
+          },
+          "training_minutes": {
+            "mean": 0.34,
+            "median": 0,
+            "p10": 0,
+            "p90": 0
+          },
+          "level": {
+            "mean": 4.95,
+            "median": 5,
+            "p10": 5,
+            "p90": 5
+          },
+          "loot": {
+            "mean": 15.55,
+            "median": 15,
+            "p10": 11,
+            "p90": 21
+          },
+          "idle_visits": {
+            "mean": 0.17,
+            "median": 0,
+            "p10": 0,
+            "p90": 1
+          },
+          "first_win_by_5": 100.0,
+          "first_invest_by_30": 99.0,
+          "first_invest_by_60": 100.0,
+          "gl2_by_1440": 100.0,
+          "first_recruit_by_60": 100.0,
+          "success_rate": 89.9,
+          "wins_by_mission": {
+            "1": 100,
+            "3": 1285,
+            "4": 1213,
+            "2": 1524,
+            "6": 1245,
+            "8": 234,
+            "10": 748,
+            "11": 1142,
+            "14": 648,
+            "9": 102,
+            "18": 183,
+            "17": 62,
+            "5": 943,
+            "16": 413,
+            "20": 183,
+            "12": 1211,
+            "7": 677,
+            "13": 518,
+            "15": 151,
+            "19": 1
+          },
+          "long": {
+            "median": 0,
+            "p10": 0,
+            "p90": 0,
+            "mean": 0.0
+          },
+          "long_finished": {
+            "median": 0,
+            "p10": 0,
+            "p90": 0,
+            "mean": 0.0
+          },
+          "long_gold": {
+            "median": 0,
+            "p10": 0,
+            "p90": 0,
+            "mean": 0.0
+          },
+          "gear_spend": {
+            "median": 300,
+            "p10": 270,
+            "p90": 330,
+            "mean": 299.7
+          },
+          "recruit_spend": {
+            "median": 93,
+            "p10": 88,
+            "p90": 98,
+            "mean": 92.9
+          },
+          "resale": {
+            "median": 85,
+            "p10": 50,
+            "p90": 130,
+            "mean": 89.2
+          },
+          "starts_str": {
+            "median": 63,
+            "p10": 54,
+            "p90": 71,
+            "mean": 63.26
+          },
+          "starts_agi": {
+            "median": 38,
+            "p10": 32,
+            "p90": 46,
+            "mean": 38.95
+          },
+          "starts_int": {
+            "median": 38,
+            "p10": 30,
+            "p90": 47,
+            "mean": 38.27
+          },
+          "train_str": {
+            "median": 0,
+            "p10": 0,
+            "p90": 0,
+            "mean": 0.01
+          },
+          "train_agi": {
+            "median": 0,
+            "p10": 0,
+            "p90": 0,
+            "mean": 0.0
+          },
+          "train_int": {
+            "median": 0,
+            "p10": 0,
+            "p90": 0,
+            "mean": 0.03
+          },
+          "max_agi": {
+            "median": 9,
+            "p10": 7,
+            "p90": 11,
+            "mean": 8.77
+          },
+          "max_int": {
+            "median": 9,
+            "p10": 7,
+            "p90": 11,
+            "mean": 8.99
+          },
+          "maxbase_str": {
+            "median": 11,
+            "p10": 10,
+            "p90": 11,
+            "mean": 10.68
+          },
+          "maxbase_agi": {
+            "median": 7,
+            "p10": 6,
+            "p90": 8,
+            "mean": 7.17
+          },
+          "maxbase_int": {
+            "median": 7,
+            "p10": 5,
+            "p90": 7,
+            "mean": 6.42
+          }
+        },
+        "equipment": {
+          "first_win": {
+            "reached": 100.0,
+            "median": 1,
+            "p10": 1,
+            "p90": 1
+          },
+          "first_invest": {
+            "reached": 100.0,
+            "median": 20,
+            "p10": 20,
+            "p90": 25
+          },
+          "first_recruit": {
+            "reached": 100.0,
+            "median": 35,
+            "p10": 35,
+            "p90": 45
+          },
+          "first_gear": {
+            "reached": 100.0,
+            "median": 20,
+            "p10": 20,
+            "p90": 25
+          },
+          "gl2": {
+            "reached": 100.0,
+            "median": 40,
+            "p10": 40,
+            "p90": 50
+          },
+          "ml2": {
+            "reached": 100.0,
+            "median": 20,
+            "p10": 18,
+            "p90": 25
+          },
+          "win": {
+            "mean": 120.79,
+            "median": 120,
+            "p10": 113,
+            "p90": 128
+          },
+          "fail": {
+            "mean": 13.16,
+            "median": 13,
+            "p10": 9,
+            "p90": 17
+          },
+          "started": {
+            "mean": 134.47,
+            "median": 135,
+            "p10": 130,
+            "p90": 139
+          },
+          "earned": {
+            "mean": 1931.74,
+            "median": 1929,
+            "p10": 1749,
+            "p90": 2129
+          },
+          "gold": {
+            "mean": 1502.44,
+            "median": 1522,
+            "p10": 1263,
+            "p90": 1691
+          },
+          "gl": {
+            "mean": 4.92,
+            "median": 5,
+            "p10": 5,
+            "p90": 5
+          },
+          "roster": {
+            "mean": 4,
+            "median": 4,
+            "p10": 4,
+            "p90": 4
+          },
+          "trained": {
+            "mean": 0.1,
+            "median": 0,
+            "p10": 0,
+            "p90": 0
+          },
+          "gear": {
+            "mean": 9.35,
+            "median": 9,
+            "p10": 8,
+            "p90": 11
+          },
+          "max_str": {
+            "mean": 14.15,
+            "median": 14,
+            "p10": 13,
+            "p90": 15
+          },
+          "blocked": {
+            "mean": 0.1,
+            "median": 0,
+            "p10": 0,
+            "p90": 0
+          },
+          "expired": {
+            "mean": 3.15,
+            "median": 3,
+            "p10": 1,
+            "p90": 5
+          },
+          "urgent": {
+            "mean": 3.29,
+            "median": 3,
+            "p10": 1,
+            "p90": 5
+          },
+          "wait_minutes": {
+            "mean": 3653.51,
+            "median": 3584,
+            "p10": 2190,
+            "p90": 4850
+          },
+          "declines": {
+            "mean": 0.1,
+            "median": 0,
+            "p10": 0,
+            "p90": 0
+          },
+          "training_minutes": {
+            "mean": 1.53,
+            "median": 0,
+            "p10": 0,
+            "p90": 0
+          },
+          "level": {
+            "mean": 4.94,
+            "median": 5,
+            "p10": 5,
+            "p90": 5
+          },
+          "loot": {
+            "mean": 15.04,
+            "median": 15,
+            "p10": 11,
+            "p90": 20
+          },
+          "idle_visits": {
+            "mean": 0.15,
+            "median": 0,
+            "p10": 0,
+            "p90": 1
+          },
+          "first_win_by_5": 100.0,
+          "first_invest_by_30": 100.0,
+          "first_invest_by_60": 100.0,
+          "gl2_by_1440": 100.0,
+          "first_recruit_by_60": 100.0,
+          "success_rate": 90.2,
+          "wins_by_mission": {
+            "1": 100,
+            "3": 1292,
+            "2": 1504,
+            "4": 1161,
+            "6": 1174,
+            "5": 831,
+            "10": 729,
+            "11": 1105,
+            "12": 1159,
+            "16": 399,
+            "14": 570,
+            "9": 113,
+            "13": 516,
+            "18": 221,
+            "7": 664,
+            "20": 137,
+            "8": 227,
+            "15": 120,
+            "17": 55,
+            "19": 2
+          },
+          "long": {
+            "median": 0,
+            "p10": 0,
+            "p90": 0,
+            "mean": 0.0
+          },
+          "long_finished": {
+            "median": 0,
+            "p10": 0,
+            "p90": 0,
+            "mean": 0.0
+          },
+          "long_gold": {
+            "median": 0,
+            "p10": 0,
+            "p90": 0,
+            "mean": 0.0
+          },
+          "gear_spend": {
+            "median": 450,
+            "p10": 390,
+            "p90": 570,
+            "mean": 468.9
+          },
+          "recruit_spend": {
+            "median": 92,
+            "p10": 88,
+            "p90": 96,
+            "mean": 91.8
+          },
+          "resale": {
+            "median": 125,
+            "p10": 85,
+            "p90": 180,
+            "mean": 131.4
+          },
+          "starts_str": {
+            "median": 60,
+            "p10": 52,
+            "p90": 70,
+            "mean": 60.46
+          },
+          "starts_agi": {
+            "median": 38,
+            "p10": 31,
+            "p90": 44,
+            "mean": 37.82
+          },
+          "starts_int": {
+            "median": 37,
+            "p10": 27,
+            "p90": 44,
+            "mean": 36.19
+          },
+          "train_str": {
+            "median": 0,
+            "p10": 0,
+            "p90": 0,
+            "mean": 0.09
+          },
+          "train_agi": {
+            "median": 0,
+            "p10": 0,
+            "p90": 0,
+            "mean": 0.01
+          },
+          "train_int": {
+            "median": 0,
+            "p10": 0,
+            "p90": 0,
+            "mean": 0.0
+          },
+          "max_agi": {
+            "median": 9,
+            "p10": 7,
+            "p90": 10,
+            "mean": 9.07
+          },
+          "max_int": {
+            "median": 9,
+            "p10": 6,
+            "p90": 11,
+            "mean": 8.53
+          },
+          "maxbase_str": {
+            "median": 11,
+            "p10": 10,
+            "p90": 11,
+            "mean": 10.72
+          },
+          "maxbase_agi": {
+            "median": 7,
+            "p10": 6,
+            "p90": 8,
+            "mean": 7.26
+          },
+          "maxbase_int": {
+            "median": 7,
+            "p10": 5,
+            "p90": 7,
+            "mean": 6.17
+          }
+        },
+        "training": {
+          "first_win": {
+            "reached": 100.0,
+            "median": 1,
+            "p10": 1,
+            "p90": 1
+          },
+          "first_invest": {
+            "reached": 100.0,
+            "median": 50,
+            "p10": 50,
+            "p90": 120
+          },
+          "first_recruit": {
+            "reached": 100.0,
+            "median": 50,
+            "p10": 50,
+            "p90": 120
+          },
+          "first_gear": {
+            "reached": 100.0,
+            "median": 240,
+            "p10": 120,
+            "p90": 720
+          },
+          "gl2": {
+            "reached": 100.0,
+            "median": 246,
+            "p10": 126,
+            "p90": 1443
+          },
+          "ml2": {
+            "reached": 100.0,
+            "median": 50,
+            "p10": 48,
+            "p90": 65
+          },
+          "win": {
+            "mean": 75.21,
+            "median": 75,
+            "p10": 68,
+            "p90": 83
+          },
+          "fail": {
+            "mean": 5.42,
+            "median": 5,
+            "p10": 3,
+            "p90": 9
+          },
+          "started": {
+            "mean": 81.29,
+            "median": 82,
+            "p10": 73,
+            "p90": 88
+          },
+          "earned": {
+            "mean": 1423.13,
+            "median": 1418,
+            "p10": 1196,
+            "p90": 1641
+          },
+          "gold": {
+            "mean": 1098.34,
+            "median": 1098,
+            "p10": 874,
+            "p90": 1335
+          },
+          "gl": {
+            "mean": 4.02,
+            "median": 4,
+            "p10": 4,
+            "p90": 4
+          },
+          "roster": {
+            "mean": 4,
+            "median": 4,
+            "p10": 4,
+            "p90": 4
+          },
+          "trained": {
+            "mean": 33.28,
+            "median": 33,
+            "p10": 30,
+            "p90": 36
+          },
+          "gear": {
+            "mean": 6.4,
+            "median": 6,
+            "p10": 6,
+            "p90": 7
+          },
+          "max_str": {
+            "mean": 20.17,
+            "median": 21,
+            "p10": 17,
+            "p90": 21
+          },
+          "blocked": {
+            "mean": 0,
+            "median": 0,
+            "p10": 0,
+            "p90": 0
+          },
+          "expired": {
+            "mean": 2.76,
+            "median": 3,
+            "p10": 1,
+            "p90": 5
+          },
+          "urgent": {
+            "mean": 1.42,
+            "median": 1,
+            "p10": 0,
+            "p90": 3
+          },
+          "wait_minutes": {
+            "mean": 2327.89,
+            "median": 2282,
+            "p10": 1454,
+            "p90": 3230
+          },
+          "declines": {
+            "mean": 0,
+            "median": 0,
+            "p10": 0,
+            "p90": 0
+          },
+          "training_minutes": {
+            "mean": 608.97,
+            "median": 611,
+            "p10": 586,
+            "p90": 635
+          },
+          "level": {
+            "mean": 4.16,
+            "median": 4,
+            "p10": 4,
+            "p90": 5
+          },
+          "loot": {
+            "mean": 10.23,
+            "median": 10,
+            "p10": 7,
+            "p90": 13
+          },
+          "idle_visits": {
+            "mean": 4.72,
+            "median": 4,
+            "p10": 4,
+            "p90": 6
+          },
+          "first_win_by_5": 100.0,
+          "first_invest_by_30": 0.0,
+          "first_invest_by_60": 66.0,
+          "gl2_by_1440": 82.0,
+          "first_recruit_by_60": 66.0,
+          "success_rate": 93.3,
+          "wins_by_mission": {
+            "1": 100,
+            "2": 979,
+            "3": 704,
+            "4": 708,
+            "6": 682,
+            "5": 458,
+            "8": 56,
+            "11": 626,
+            "10": 219,
+            "14": 404,
+            "12": 673,
+            "13": 465,
+            "9": 50,
+            "16": 397,
+            "7": 270,
+            "19": 217,
+            "18": 242,
+            "15": 52,
+            "20": 192,
+            "17": 27
+          },
+          "long": {
+            "median": 0,
+            "p10": 0,
+            "p90": 0,
+            "mean": 0.0
+          },
+          "long_finished": {
+            "median": 0,
+            "p10": 0,
+            "p90": 0,
+            "mean": 0.0
+          },
+          "long_gold": {
+            "median": 0,
+            "p10": 0,
+            "p90": 0,
+            "mean": 0.0
+          },
+          "gear_spend": {
+            "median": 270,
+            "p10": 270,
+            "p90": 330,
+            "mean": 288.9
+          },
+          "recruit_spend": {
+            "median": 93,
+            "p10": 89,
+            "p90": 98,
+            "mean": 93.24
+          },
+          "resale": {
+            "median": 55,
+            "p10": 30,
+            "p90": 85,
+            "mean": 57.35
+          },
+          "starts_str": {
+            "median": 34,
+            "p10": 27,
+            "p90": 39,
+            "mean": 33.75
+          },
+          "starts_agi": {
+            "median": 25,
+            "p10": 20,
+            "p90": 31,
+            "mean": 25.13
+          },
+          "starts_int": {
+            "median": 23,
+            "p10": 17,
+            "p90": 27,
+            "mean": 22.41
+          },
+          "train_str": {
+            "median": 15,
+            "p10": 14,
+            "p90": 16,
+            "mean": 14.8
+          },
+          "train_agi": {
+            "median": 10,
+            "p10": 7,
+            "p90": 11,
+            "mean": 9.28
+          },
+          "train_int": {
+            "median": 9,
+            "p10": 7,
+            "p90": 11,
+            "mean": 9.2
+          },
+          "max_agi": {
+            "median": 15,
+            "p10": 15,
+            "p90": 18,
+            "mean": 16.23
+          },
+          "max_int": {
+            "median": 17,
+            "p10": 14,
+            "p90": 18,
+            "mean": 16.14
+          },
+          "maxbase_str": {
+            "median": 17,
+            "p10": 17,
+            "p90": 17,
+            "mean": 17.0
+          },
+          "maxbase_agi": {
+            "median": 15,
+            "p10": 15,
+            "p90": 15,
+            "mean": 15.0
+          },
+          "maxbase_int": {
+            "median": 14,
+            "p10": 14,
+            "p90": 14,
+            "mean": 14.0
+          }
+        },
+        "hybrid": {
+          "first_win": {
+            "reached": 100.0,
+            "median": 1,
+            "p10": 1,
+            "p90": 1
+          },
+          "first_invest": {
+            "reached": 100.0,
+            "median": 20,
+            "p10": 20,
+            "p90": 25
+          },
+          "first_recruit": {
+            "reached": 100.0,
+            "median": 20,
+            "p10": 20,
+            "p90": 25
+          },
+          "first_gear": {
+            "reached": 100.0,
+            "median": 30,
+            "p10": 30,
+            "p90": 35
+          },
+          "gl2": {
+            "reached": 100.0,
+            "median": 35,
+            "p10": 33,
+            "p90": 43
+          },
+          "ml2": {
+            "reached": 100.0,
+            "median": 20,
+            "p10": 18,
+            "p90": 25
+          },
+          "win": {
+            "mean": 93.68,
+            "median": 93,
+            "p10": 88,
+            "p90": 101
+          },
+          "fail": {
+            "mean": 9.79,
+            "median": 10,
+            "p10": 6,
+            "p90": 13
+          },
+          "started": {
+            "mean": 103.96,
+            "median": 104,
+            "p10": 99,
+            "p90": 108
+          },
+          "earned": {
+            "mean": 1765.89,
+            "median": 1783,
+            "p10": 1576,
+            "p90": 1959
+          },
+          "gold": {
+            "mean": 1460.29,
+            "median": 1464,
+            "p10": 1235,
+            "p90": 1663
+          },
+          "gl": {
+            "mean": 4.47,
+            "median": 4,
+            "p10": 4,
+            "p90": 5
+          },
+          "roster": {
+            "mean": 4,
+            "median": 4,
+            "p10": 4,
+            "p90": 4
+          },
+          "trained": {
+            "mean": 32.73,
+            "median": 33,
+            "p10": 31,
+            "p90": 34
+          },
+          "gear": {
+            "mean": 6.31,
+            "median": 6,
+            "p10": 6,
+            "p90": 7
+          },
+          "max_str": {
+            "mean": 20.53,
+            "median": 21,
+            "p10": 18,
+            "p90": 22
+          },
+          "blocked": {
+            "mean": 0.03,
+            "median": 0,
+            "p10": 0,
+            "p90": 0
+          },
+          "expired": {
+            "mean": 2.76,
+            "median": 3,
+            "p10": 1,
+            "p90": 5
+          },
+          "urgent": {
+            "mean": 1.99,
+            "median": 2,
+            "p10": 1,
+            "p90": 3
+          },
+          "wait_minutes": {
+            "mean": 2877.02,
+            "median": 2785,
+            "p10": 1964,
+            "p90": 3784
+          },
+          "declines": {
+            "mean": 0.03,
+            "median": 0,
+            "p10": 0,
+            "p90": 0
+          },
+          "training_minutes": {
+            "mean": 603.17,
+            "median": 605,
+            "p10": 550,
+            "p90": 657
+          },
+          "level": {
+            "mean": 4.67,
+            "median": 5,
+            "p10": 4,
+            "p90": 5
+          },
+          "loot": {
+            "mean": 12.49,
+            "median": 12,
+            "p10": 8,
+            "p90": 17
+          },
+          "idle_visits": {
+            "mean": 0.17,
+            "median": 0,
+            "p10": 0,
+            "p90": 1
+          },
+          "first_win_by_5": 100.0,
+          "first_invest_by_30": 99.0,
+          "first_invest_by_60": 100.0,
+          "gl2_by_1440": 100.0,
+          "first_recruit_by_60": 100.0,
+          "success_rate": 90.5,
+          "wins_by_mission": {
+            "1": 100,
+            "3": 933,
+            "4": 951,
+            "2": 1106,
+            "6": 835,
+            "8": 82,
+            "10": 347,
+            "11": 815,
+            "14": 497,
+            "9": 59,
+            "13": 495,
+            "5": 625,
+            "16": 434,
+            "15": 76,
+            "7": 343,
+            "19": 304,
+            "12": 786,
+            "18": 319,
+            "20": 229,
+            "17": 32
+          },
+          "long": {
+            "median": 0,
+            "p10": 0,
+            "p90": 0,
+            "mean": 0.0
+          },
+          "long_finished": {
+            "median": 0,
+            "p10": 0,
+            "p90": 0,
+            "mean": 0.0
+          },
+          "long_gold": {
+            "median": 0,
+            "p10": 0,
+            "p90": 0,
+            "mean": 0.0
+          },
+          "gear_spend": {
+            "median": 270,
+            "p10": 270,
+            "p90": 330,
+            "mean": 282.9
+          },
+          "recruit_spend": {
+            "median": 93,
+            "p10": 87,
+            "p90": 97,
+            "mean": 92.6
+          },
+          "resale": {
+            "median": 65,
+            "p10": 40,
+            "p90": 100,
+            "mean": 69.9
+          },
+          "starts_str": {
+            "median": 42,
+            "p10": 35,
+            "p90": 49,
+            "mean": 42.16
+          },
+          "starts_agi": {
+            "median": 33,
+            "p10": 27,
+            "p90": 38,
+            "mean": 32.67
+          },
+          "starts_int": {
+            "median": 29,
+            "p10": 24,
+            "p90": 36,
+            "mean": 29.13
+          },
+          "train_str": {
+            "median": 15,
+            "p10": 13,
+            "p90": 16,
+            "mean": 14.51
+          },
+          "train_agi": {
+            "median": 10,
+            "p10": 7,
+            "p90": 11,
+            "mean": 9.41
+          },
+          "train_int": {
+            "median": 9,
+            "p10": 7,
+            "p90": 11,
+            "mean": 8.81
+          },
+          "max_agi": {
+            "median": 15,
+            "p10": 15,
+            "p90": 18,
+            "mean": 16.27
+          },
+          "max_int": {
+            "median": 14,
+            "p10": 14,
+            "p90": 18,
+            "mean": 15.82
+          },
+          "maxbase_str": {
+            "median": 17,
+            "p10": 17,
+            "p90": 19,
+            "mean": 17.44
+          },
+          "maxbase_agi": {
+            "median": 15,
+            "p10": 15,
+            "p90": 15,
+            "mean": 15.13
+          },
+          "maxbase_int": {
+            "median": 14,
+            "p10": 14,
+            "p90": 14,
+            "mean": 14.01
+          }
+        }
+      },
+      "casual": {
+        "recruitment": {
+          "first_win": {
+            "reached": 100.0,
+            "median": 1,
+            "p10": 1,
+            "p90": 1
+          },
+          "first_invest": {
+            "reached": 100.0,
+            "median": 720,
+            "p10": 720,
+            "p90": 720
+          },
+          "first_recruit": {
+            "reached": 100.0,
+            "median": 720,
+            "p10": 720,
+            "p90": 720
+          },
+          "first_gear": {
+            "reached": 100.0,
+            "median": 1800,
+            "p10": 1800,
+            "p90": 1800
+          },
+          "gl2": {
+            "reached": 100.0,
+            "median": 1805,
+            "p10": 1803,
+            "p90": 1806
+          },
+          "ml2": {
+            "reached": 100.0,
+            "median": 485,
+            "p10": 483,
+            "p90": 486
+          },
+          "win": {
+            "mean": 52.1,
+            "median": 52,
+            "p10": 48,
+            "p90": 55
+          },
+          "fail": {
+            "mean": 4.46,
+            "median": 4,
+            "p10": 2,
+            "p90": 7
+          },
+          "started": {
+            "mean": 56.97,
+            "median": 57,
+            "p10": 55,
+            "p90": 58
+          },
+          "earned": {
+            "mean": 761.64,
+            "median": 761,
+            "p10": 670,
+            "p90": 856
+          },
+          "gold": {
+            "mean": 496.47,
+            "median": 502,
+            "p10": 391,
+            "p90": 609
+          },
+          "gl": {
+            "mean": 3.06,
+            "median": 3,
+            "p10": 3,
+            "p90": 3
+          },
+          "roster": {
+            "mean": 3.01,
+            "median": 3,
+            "p10": 3,
+            "p90": 3
+          },
+          "trained": {
+            "mean": 0,
+            "median": 0,
+            "p10": 0,
+            "p90": 0
+          },
+          "gear": {
+            "mean": 5.36,
+            "median": 5,
+            "p10": 5,
+            "p90": 6
+          },
+          "max_str": {
+            "mean": 13.41,
+            "median": 14,
+            "p10": 11,
+            "p90": 15
+          },
+          "blocked": {
+            "mean": 0,
+            "median": 0,
+            "p10": 0,
+            "p90": 0
+          },
+          "expired": {
+            "mean": 1.74,
+            "median": 1,
+            "p10": 0,
+            "p90": 3
+          },
+          "urgent": {
+            "mean": 1.22,
+            "median": 1,
+            "p10": 0,
+            "p90": 3
+          },
+          "wait_minutes": {
+            "mean": 1999.11,
+            "median": 1740,
+            "p10": 680,
+            "p90": 3444
+          },
+          "declines": {
+            "mean": 0,
+            "median": 0,
+            "p10": 0,
+            "p90": 0
+          },
+          "training_minutes": {
+            "mean": 0,
+            "median": 0,
+            "p10": 0,
+            "p90": 0
+          },
+          "level": {
+            "mean": 3.48,
+            "median": 3,
+            "p10": 3,
+            "p90": 4
+          },
+          "loot": {
+            "mean": 5.6,
+            "median": 6,
+            "p10": 3,
+            "p90": 9
+          },
+          "idle_visits": {
+            "mean": 0.02,
+            "median": 0,
+            "p10": 0,
+            "p90": 0
+          },
+          "first_win_by_5": 100.0,
+          "first_invest_by_30": 0.0,
+          "first_invest_by_60": 0.0,
+          "gl2_by_1440": 0.0,
+          "first_recruit_by_60": 0.0,
+          "success_rate": 92.1,
+          "wins_by_mission": {
+            "1": 100,
+            "3": 546,
+            "4": 536,
+            "2": 794,
+            "10": 472,
+            "7": 195,
+            "11": 418,
+            "14": 217,
+            "5": 323,
+            "12": 478,
+            "6": 585,
+            "13": 203,
+            "17": 9,
+            "16": 142,
+            "20": 31,
+            "9": 38,
+            "8": 38,
+            "15": 53,
+            "18": 32
+          },
+          "long": {
+            "median": 0,
+            "p10": 0,
+            "p90": 0,
+            "mean": 0.0
+          },
+          "long_finished": {
+            "median": 0,
+            "p10": 0,
+            "p90": 0,
+            "mean": 0.0
+          },
+          "long_gold": {
+            "median": 0,
+            "p10": 0,
+            "p90": 0,
+            "mean": 0.0
+          },
+          "gear_spend": {
+            "median": 210,
+            "p10": 210,
+            "p90": 270,
+            "mean": 227.1
+          },
+          "recruit_spend": {
+            "median": 62,
+            "p10": 59,
+            "p90": 65,
+            "mean": 62.12
+          },
+          "resale": {
+            "median": 20,
+            "p10": 5,
+            "p90": 40,
+            "mean": 24.05
+          },
+          "starts_str": {
+            "median": 30,
+            "p10": 24,
+            "p90": 35,
+            "mean": 29.73
+          },
+          "starts_agi": {
+            "median": 14,
+            "p10": 10,
+            "p90": 18,
+            "mean": 13.74
+          },
+          "starts_int": {
+            "median": 13,
+            "p10": 9,
+            "p90": 18,
+            "mean": 13.5
+          },
+          "train_str": {
+            "median": 0,
+            "p10": 0,
+            "p90": 0,
+            "mean": 0.0
+          },
+          "train_agi": {
+            "median": 0,
+            "p10": 0,
+            "p90": 0,
+            "mean": 0.0
+          },
+          "train_int": {
+            "median": 0,
+            "p10": 0,
+            "p90": 0,
+            "mean": 0.0
+          },
+          "max_agi": {
+            "median": 9,
+            "p10": 6,
+            "p90": 10,
+            "mean": 8.52
+          },
+          "max_int": {
+            "median": 9,
+            "p10": 6,
+            "p90": 11,
+            "mean": 8.6
+          },
+          "maxbase_str": {
+            "median": 11,
+            "p10": 10,
+            "p90": 11,
+            "mean": 10.61
+          },
+          "maxbase_agi": {
+            "median": 7,
+            "p10": 5,
+            "p90": 8,
+            "mean": 6.73
+          },
+          "maxbase_int": {
+            "median": 6,
+            "p10": 5,
+            "p90": 7,
+            "mean": 6.14
+          }
+        },
+        "equipment": {
+          "first_win": {
+            "reached": 100.0,
+            "median": 1,
+            "p10": 1,
+            "p90": 1
+          },
+          "first_invest": {
+            "reached": 100.0,
+            "median": 720,
+            "p10": 720,
+            "p90": 720
+          },
+          "first_recruit": {
+            "reached": 100.0,
+            "median": 2160,
+            "p10": 2160,
+            "p90": 2880
+          },
+          "first_gear": {
+            "reached": 100.0,
+            "median": 720,
+            "p10": 720,
+            "p90": 720
+          },
+          "gl2": {
+            "reached": 100.0,
+            "median": 2165,
+            "p10": 2165,
+            "p90": 2885
+          },
+          "ml2": {
+            "reached": 100.0,
+            "median": 485,
+            "p10": 483,
+            "p90": 486
+          },
+          "win": {
+            "mean": 46.99,
+            "median": 47,
+            "p10": 44,
+            "p90": 49
+          },
+          "fail": {
+            "mean": 3.52,
+            "median": 3,
+            "p10": 1,
+            "p90": 6
+          },
+          "started": {
+            "mean": 50.84,
+            "median": 51,
+            "p10": 49,
+            "p90": 52
+          },
+          "earned": {
+            "mean": 676.32,
+            "median": 680,
+            "p10": 586,
+            "p90": 767
+          },
+          "gold": {
+            "mean": 352.77,
+            "median": 346,
+            "p10": 260,
+            "p90": 454
+          },
+          "gl": {
+            "mean": 3,
+            "median": 3,
+            "p10": 3,
+            "p90": 3
+          },
+          "roster": {
+            "mean": 3,
+            "median": 3,
+            "p10": 3,
+            "p90": 3
+          },
+          "trained": {
+            "mean": 0,
+            "median": 0,
+            "p10": 0,
+            "p90": 0
+          },
+          "gear": {
+            "mean": 6.36,
+            "median": 6,
+            "p10": 5,
+            "p90": 7
+          },
+          "max_str": {
+            "mean": 13.2,
+            "median": 13,
+            "p10": 11,
+            "p90": 15
+          },
+          "blocked": {
+            "mean": 0,
+            "median": 0,
+            "p10": 0,
+            "p90": 0
+          },
+          "expired": {
+            "mean": 1.69,
+            "median": 2,
+            "p10": 0,
+            "p90": 3
+          },
+          "urgent": {
+            "mean": 0.85,
+            "median": 1,
+            "p10": 0,
+            "p90": 2
+          },
+          "wait_minutes": {
+            "mean": 1734.6,
+            "median": 1695,
+            "p10": 680,
+            "p90": 2780
+          },
+          "declines": {
+            "mean": 0,
+            "median": 0,
+            "p10": 0,
+            "p90": 0
+          },
+          "training_minutes": {
+            "mean": 0,
+            "median": 0,
+            "p10": 0,
+            "p90": 0
+          },
+          "level": {
+            "mean": 3.44,
+            "median": 3,
+            "p10": 3,
+            "p90": 4
+          },
+          "loot": {
+            "mean": 4.98,
+            "median": 5,
+            "p10": 3,
+            "p90": 7
+          },
+          "idle_visits": {
+            "mean": 0.03,
+            "median": 0,
+            "p10": 0,
+            "p90": 0
+          },
+          "first_win_by_5": 100.0,
+          "first_invest_by_30": 0.0,
+          "first_invest_by_60": 0.0,
+          "gl2_by_1440": 0.0,
+          "first_recruit_by_60": 0.0,
+          "success_rate": 93.0,
+          "wins_by_mission": {
+            "1": 100,
+            "3": 539,
+            "2": 760,
+            "4": 456,
+            "6": 522,
+            "10": 381,
+            "5": 299,
+            "14": 208,
+            "13": 213,
+            "12": 393,
+            "11": 370,
+            "7": 164,
+            "16": 128,
+            "8": 55,
+            "17": 4,
+            "15": 34,
+            "20": 22,
+            "18": 19,
+            "9": 32
+          },
+          "long": {
+            "median": 0,
+            "p10": 0,
+            "p90": 0,
+            "mean": 0.0
+          },
+          "long_finished": {
+            "median": 0,
+            "p10": 0,
+            "p90": 0,
+            "mean": 0.0
+          },
+          "long_gold": {
+            "median": 0,
+            "p10": 0,
+            "p90": 0,
+            "mean": 0.0
+          },
+          "gear_spend": {
+            "median": 270,
+            "p10": 210,
+            "p90": 330,
+            "mean": 290.7
+          },
+          "recruit_spend": {
+            "median": 62,
+            "p10": 59,
+            "p90": 65,
+            "mean": 62.3
+          },
+          "resale": {
+            "median": 25,
+            "p10": 5,
+            "p90": 60,
+            "mean": 29.45
+          },
+          "starts_str": {
+            "median": 26,
+            "p10": 21,
+            "p90": 31,
+            "mean": 25.96
+          },
+          "starts_agi": {
+            "median": 13,
+            "p10": 10,
+            "p90": 17,
+            "mean": 13.22
+          },
+          "starts_int": {
+            "median": 12,
+            "p10": 6,
+            "p90": 16,
+            "mean": 11.66
+          },
+          "train_str": {
+            "median": 0,
+            "p10": 0,
+            "p90": 0,
+            "mean": 0.0
+          },
+          "train_agi": {
+            "median": 0,
+            "p10": 0,
+            "p90": 0,
+            "mean": 0.0
+          },
+          "train_int": {
+            "median": 0,
+            "p10": 0,
+            "p90": 0,
+            "mean": 0.0
+          },
+          "max_agi": {
+            "median": 9,
+            "p10": 7,
+            "p90": 11,
+            "mean": 8.61
+          },
+          "max_int": {
+            "median": 9,
+            "p10": 6,
+            "p90": 11,
+            "mean": 8.46
+          },
+          "maxbase_str": {
+            "median": 11,
+            "p10": 10,
+            "p90": 11,
+            "mean": 10.61
+          },
+          "maxbase_agi": {
+            "median": 7,
+            "p10": 6,
+            "p90": 8,
+            "mean": 6.89
+          },
+          "maxbase_int": {
+            "median": 6,
+            "p10": 5,
+            "p90": 7,
+            "mean": 6.14
+          }
+        },
+        "training": {
+          "first_win": {
+            "reached": 100.0,
+            "median": 1,
+            "p10": 1,
+            "p90": 1
+          },
+          "first_invest": {
+            "reached": 100.0,
+            "median": 1800,
+            "p10": 1800,
+            "p90": 2160
+          },
+          "first_recruit": {
+            "reached": 100.0,
+            "median": 1800,
+            "p10": 1800,
+            "p90": 2160
+          },
+          "first_gear": {
+            "reached": 100.0,
+            "median": 3240,
+            "p10": 3240,
+            "p90": 3600
+          },
+          "gl2": {
+            "reached": 100.0,
+            "median": 3605,
+            "p10": 3244,
+            "p90": 4325
+          },
+          "ml2": {
+            "reached": 100.0,
+            "median": 1446,
+            "p10": 1445,
+            "p90": 1804
+          },
+          "win": {
+            "mean": 29.11,
+            "median": 29,
+            "p10": 27,
+            "p90": 31
+          },
+          "fail": {
+            "mean": 1.38,
+            "median": 1,
+            "p10": 0,
+            "p90": 3
+          },
+          "started": {
+            "mean": 30.6,
+            "median": 30,
+            "p10": 28,
+            "p90": 34
+          },
+          "earned": {
+            "mean": 388.42,
+            "median": 380,
+            "p10": 352,
+            "p90": 441
+          },
+          "gold": {
+            "mean": 121.54,
+            "median": 118,
+            "p10": 72,
+            "p90": 170
+          },
+          "gl": {
+            "mean": 2.96,
+            "median": 3,
+            "p10": 3,
+            "p90": 3
+          },
+          "roster": {
+            "mean": 3,
+            "median": 3,
+            "p10": 3,
+            "p90": 3
+          },
+          "trained": {
+            "mean": 19.09,
+            "median": 19,
+            "p10": 16,
+            "p90": 21
+          },
+          "gear": {
+            "mean": 5.1,
+            "median": 5,
+            "p10": 4,
+            "p90": 6
+          },
+          "max_str": {
+            "mean": 17.59,
+            "median": 18,
+            "p10": 15,
+            "p90": 19
+          },
+          "blocked": {
+            "mean": 0,
+            "median": 0,
+            "p10": 0,
+            "p90": 0
+          },
+          "expired": {
+            "mean": 1.1,
+            "median": 1,
+            "p10": 0,
+            "p90": 3
+          },
+          "urgent": {
+            "mean": 0.43,
+            "median": 0,
+            "p10": 0,
+            "p90": 1
+          },
+          "wait_minutes": {
+            "mean": 765.56,
+            "median": 689,
+            "p10": 0,
+            "p90": 1740
+          },
+          "declines": {
+            "mean": 0,
+            "median": 0,
+            "p10": 0,
+            "p90": 0
+          },
+          "training_minutes": {
+            "mean": 255.12,
+            "median": 269,
+            "p10": 183,
+            "p90": 299
+          },
+          "level": {
+            "mean": 3,
+            "median": 3,
+            "p10": 3,
+            "p90": 3
+          },
+          "loot": {
+            "mean": 2.54,
+            "median": 2,
+            "p10": 1,
+            "p90": 4
+          },
+          "idle_visits": {
+            "mean": 0,
+            "median": 0,
+            "p10": 0,
+            "p90": 0
+          },
+          "first_win_by_5": 100.0,
+          "first_invest_by_30": 0.0,
+          "first_invest_by_60": 0.0,
+          "gl2_by_1440": 0.0,
+          "first_recruit_by_60": 0.0,
+          "success_rate": 95.5,
+          "wins_by_mission": {
+            "1": 100,
+            "2": 517,
+            "3": 376,
+            "4": 304,
+            "6": 350,
+            "5": 218,
+            "8": 56,
+            "14": 88,
+            "11": 200,
+            "13": 145,
+            "12": 218,
+            "10": 193,
+            "7": 51,
+            "16": 54,
+            "15": 15,
+            "9": 24,
+            "19": 2
+          },
+          "long": {
+            "median": 0,
+            "p10": 0,
+            "p90": 0,
+            "mean": 0.0
+          },
+          "long_finished": {
+            "median": 0,
+            "p10": 0,
+            "p90": 0,
+            "mean": 0.0
+          },
+          "long_gold": {
+            "median": 0,
+            "p10": 0,
+            "p90": 0,
+            "mean": 0.0
+          },
+          "gear_spend": {
+            "median": 210,
+            "p10": 150,
+            "p90": 270,
+            "mean": 212.7
+          },
+          "recruit_spend": {
+            "median": 62,
+            "p10": 59,
+            "p90": 65,
+            "mean": 62.23
+          },
+          "resale": {
+            "median": 5,
+            "p10": 0,
+            "p90": 20,
+            "mean": 8.05
+          },
+          "starts_str": {
+            "median": 16,
+            "p10": 11,
+            "p90": 20,
+            "mean": 16.0
+          },
+          "starts_agi": {
+            "median": 9,
+            "p10": 6,
+            "p90": 12,
+            "mean": 8.87
+          },
+          "starts_int": {
+            "median": 6,
+            "p10": 3,
+            "p90": 9,
+            "mean": 5.73
+          },
+          "train_str": {
+            "median": 6,
+            "p10": 4,
+            "p90": 7,
+            "mean": 5.71
+          },
+          "train_agi": {
+            "median": 7,
+            "p10": 5,
+            "p90": 8,
+            "mean": 6.74
+          },
+          "train_int": {
+            "median": 7,
+            "p10": 5,
+            "p90": 8,
+            "mean": 6.64
+          },
+          "max_agi": {
+            "median": 15,
+            "p10": 11,
+            "p90": 16,
+            "mean": 14.09
+          },
+          "max_int": {
+            "median": 15,
+            "p10": 10,
+            "p90": 16,
+            "mean": 14.33
+          },
+          "maxbase_str": {
+            "median": 15,
+            "p10": 13,
+            "p90": 15,
+            "mean": 14.37
+          },
+          "maxbase_agi": {
+            "median": 13,
+            "p10": 11,
+            "p90": 13,
+            "mean": 12.35
+          },
+          "maxbase_int": {
+            "median": 12,
+            "p10": 10,
+            "p90": 12,
+            "mean": 11.37
+          }
+        },
+        "hybrid": {
+          "first_win": {
+            "reached": 100.0,
+            "median": 1,
+            "p10": 1,
+            "p90": 1
+          },
+          "first_invest": {
+            "reached": 100.0,
+            "median": 720,
+            "p10": 720,
+            "p90": 720
+          },
+          "first_recruit": {
+            "reached": 100.0,
+            "median": 720,
+            "p10": 720,
+            "p90": 720
+          },
+          "first_gear": {
+            "reached": 100.0,
+            "median": 2160,
+            "p10": 2160,
+            "p90": 2160
+          },
+          "gl2": {
+            "reached": 100.0,
+            "median": 2885,
+            "p10": 2883,
+            "p90": 3243
+          },
+          "ml2": {
+            "reached": 100.0,
+            "median": 485,
+            "p10": 483,
+            "p90": 486
+          },
+          "win": {
+            "mean": 34.23,
+            "median": 34,
+            "p10": 32,
+            "p90": 36
+          },
+          "fail": {
+            "mean": 1.89,
+            "median": 2,
+            "p10": 0,
+            "p90": 3
+          },
+          "started": {
+            "mean": 36.33,
+            "median": 36,
+            "p10": 35,
+            "p90": 38
+          },
+          "earned": {
+            "mean": 496.14,
+            "median": 485,
+            "p10": 438,
+            "p90": 565
+          },
+          "gold": {
+            "mean": 224.95,
+            "median": 213,
+            "p10": 161,
+            "p90": 302
+          },
+          "gl": {
+            "mean": 3,
+            "median": 3,
+            "p10": 3,
+            "p90": 3
+          },
+          "roster": {
+            "mean": 3,
+            "median": 3,
+            "p10": 3,
+            "p90": 3
+          },
+          "trained": {
+            "mean": 18.28,
+            "median": 19,
+            "p10": 17,
+            "p90": 19
+          },
+          "gear": {
+            "mean": 5.27,
+            "median": 5,
+            "p10": 5,
+            "p90": 6
+          },
+          "max_str": {
+            "mean": 17.13,
+            "median": 19,
+            "p10": 15,
+            "p90": 19
+          },
+          "blocked": {
+            "mean": 0,
+            "median": 0,
+            "p10": 0,
+            "p90": 0
+          },
+          "expired": {
+            "mean": 1.45,
+            "median": 1,
+            "p10": 0,
+            "p90": 3
+          },
+          "urgent": {
+            "mean": 0.49,
+            "median": 0,
+            "p10": 0,
+            "p90": 1
+          },
+          "wait_minutes": {
+            "mean": 1127.17,
+            "median": 1035,
+            "p10": 340,
+            "p90": 2080
+          },
+          "declines": {
+            "mean": 0,
+            "median": 0,
+            "p10": 0,
+            "p90": 0
+          },
+          "training_minutes": {
+            "mean": 246.92,
+            "median": 247,
+            "p10": 224,
+            "p90": 262
+          },
+          "level": {
+            "mean": 3,
+            "median": 3,
+            "p10": 3,
+            "p90": 3
+          },
+          "loot": {
+            "mean": 3.7,
+            "median": 4,
+            "p10": 2,
+            "p90": 6
+          },
+          "idle_visits": {
+            "mean": 0.02,
+            "median": 0,
+            "p10": 0,
+            "p90": 0
+          },
+          "first_win_by_5": 100.0,
+          "first_invest_by_30": 0.0,
+          "first_invest_by_60": 0.0,
+          "gl2_by_1440": 0.0,
+          "first_recruit_by_60": 0.0,
+          "success_rate": 94.8,
+          "wins_by_mission": {
+            "1": 100,
+            "3": 421,
+            "4": 314,
+            "2": 565,
+            "6": 335,
+            "10": 304,
+            "12": 308,
+            "5": 203,
+            "16": 105,
+            "9": 21,
+            "13": 184,
+            "14": 150,
+            "11": 265,
+            "7": 72,
+            "8": 26,
+            "19": 8,
+            "18": 13,
+            "15": 21,
+            "20": 8
+          },
+          "long": {
+            "median": 0,
+            "p10": 0,
+            "p90": 0,
+            "mean": 0.0
+          },
+          "long_finished": {
+            "median": 0,
+            "p10": 0,
+            "p90": 0,
+            "mean": 0.0
+          },
+          "long_gold": {
+            "median": 0,
+            "p10": 0,
+            "p90": 0,
+            "mean": 0.0
+          },
+          "gear_spend": {
+            "median": 210,
+            "p10": 210,
+            "p90": 270,
+            "mean": 224.1
+          },
+          "recruit_spend": {
+            "median": 62,
+            "p10": 57,
+            "p90": 65,
+            "mean": 61.59
+          },
+          "resale": {
+            "median": 10,
+            "p10": 0,
+            "p90": 30,
+            "mean": 14.5
+          },
+          "starts_str": {
+            "median": 19,
+            "p10": 15,
+            "p90": 23,
+            "mean": 19.14
+          },
+          "starts_agi": {
+            "median": 10,
+            "p10": 7,
+            "p90": 13,
+            "mean": 9.62
+          },
+          "starts_int": {
+            "median": 7,
+            "p10": 5,
+            "p90": 11,
+            "mean": 7.57
+          },
+          "train_str": {
+            "median": 6,
+            "p10": 6,
+            "p90": 7,
+            "mean": 6.31
+          },
+          "train_agi": {
+            "median": 7,
+            "p10": 5,
+            "p90": 9,
+            "mean": 7.07
+          },
+          "train_int": {
+            "median": 5,
+            "p10": 4,
+            "p90": 6,
+            "mean": 4.9
+          },
+          "max_agi": {
+            "median": 13,
+            "p10": 12,
+            "p90": 16,
+            "mean": 13.9
+          },
+          "max_int": {
+            "median": 11,
+            "p10": 9,
+            "p90": 14,
+            "mean": 11.6
+          },
+          "maxbase_str": {
+            "median": 15,
+            "p10": 15,
+            "p90": 15,
+            "mean": 14.97
+          },
+          "maxbase_agi": {
+            "median": 13,
+            "p10": 11,
+            "p90": 13,
+            "mean": 12.43
+          },
+          "maxbase_int": {
+            "median": 10,
+            "p10": 8,
+            "p90": 10,
+            "mean": 9.47
+          }
+        }
+      }
+    },
+    "long": {
+      "frequent": {
+        "recruitment": {
+          "first_win": {
+            "reached": 100.0,
+            "median": 1,
+            "p10": 1,
+            "p90": 1
+          },
+          "first_invest": {
+            "reached": 100.0,
+            "median": 20,
+            "p10": 20,
+            "p90": 30
+          },
+          "first_recruit": {
+            "reached": 100.0,
+            "median": 20,
+            "p10": 20,
+            "p90": 30
+          },
+          "first_gear": {
+            "reached": 100.0,
+            "median": 35,
+            "p10": 30,
+            "p90": 40
+          },
+          "gl2": {
+            "reached": 100.0,
+            "median": 39,
+            "p10": 35,
+            "p90": 49
+          },
+          "ml2": {
+            "reached": 100.0,
+            "median": 20,
+            "p10": 18,
+            "p90": 26
+          },
+          "win": {
+            "mean": 116.78,
+            "median": 117,
+            "p10": 108,
+            "p90": 126
+          },
+          "fail": {
+            "mean": 13.67,
+            "median": 13,
+            "p10": 9,
+            "p90": 19
+          },
+          "started": {
+            "mean": 130.84,
+            "median": 131,
+            "p10": 125,
+            "p90": 137
+          },
+          "earned": {
+            "mean": 2305.2,
+            "median": 2316,
+            "p10": 2050,
+            "p90": 2559
+          },
+          "gold": {
+            "mean": 1951.88,
+            "median": 1940,
+            "p10": 1682,
+            "p90": 2168
+          },
+          "gl": {
+            "mean": 4.98,
+            "median": 5,
+            "p10": 5,
+            "p90": 5
+          },
+          "roster": {
+            "mean": 4,
+            "median": 4,
+            "p10": 4,
+            "p90": 4
+          },
+          "trained": {
+            "mean": 0.13,
+            "median": 0,
+            "p10": 0,
+            "p90": 0
+          },
+          "gear": {
+            "mean": 6.95,
+            "median": 7,
+            "p10": 6,
+            "p90": 8
+          },
+          "max_str": {
+            "mean": 13.91,
+            "median": 14,
+            "p10": 12,
+            "p90": 15
+          },
+          "blocked": {
+            "mean": 0.13,
+            "median": 0,
+            "p10": 0,
+            "p90": 0
+          },
+          "expired": {
+            "mean": 3.02,
+            "median": 3,
+            "p10": 1,
+            "p90": 5
+          },
+          "urgent": {
+            "mean": 3.71,
+            "median": 3,
+            "p10": 1,
+            "p90": 7
+          },
+          "wait_minutes": {
+            "mean": 2623.32,
+            "median": 2548,
+            "p10": 1530,
+            "p90": 3579
+          },
+          "declines": {
+            "mean": 0.13,
+            "median": 0,
+            "p10": 0,
+            "p90": 0
+          },
+          "training_minutes": {
+            "mean": 2.21,
+            "median": 0,
+            "p10": 0,
+            "p90": 0
+          },
+          "level": {
+            "mean": 4.98,
+            "median": 5,
+            "p10": 5,
+            "p90": 5
+          },
+          "loot": {
+            "mean": 9.56,
+            "median": 10,
+            "p10": 6,
+            "p90": 13
+          },
+          "idle_visits": {
+            "mean": 0.87,
+            "median": 1,
+            "p10": 0,
+            "p90": 2
+          },
+          "first_win_by_5": 100.0,
+          "first_invest_by_30": 96.0,
+          "first_invest_by_60": 100.0,
+          "gl2_by_1440": 100.0,
+          "first_recruit_by_60": 100.0,
+          "success_rate": 89.5,
+          "wins_by_mission": {
+            "1": 100,
+            "3": 782,
+            "4": 761,
+            "2": 971,
+            "5": 577,
+            "10": 648,
+            "7": 561,
+            "13": 338,
+            "21": 838,
+            "24": 581,
+            "23": 768,
+            "15": 141,
+            "9": 119,
+            "6": 835,
+            "11": 670,
+            "22": 723,
+            "12": 652,
+            "14": 430,
+            "25": 320,
+            "26": 93,
+            "20": 123,
+            "16": 286,
+            "17": 43,
+            "8": 201,
+            "18": 114,
+            "19": 3
+          },
+          "long": {
+            "median": 37,
+            "p10": 31,
+            "p90": 43,
+            "mean": 37.12
+          },
+          "long_finished": {
+            "median": 37,
+            "p10": 31,
+            "p90": 43,
+            "mean": 37.12
+          },
+          "long_gold": {
+            "median": 970,
+            "p10": 786,
+            "p90": 1182,
+            "mean": 977.88
+          },
+          "gear_spend": {
+            "median": 330,
+            "p10": 270,
+            "p90": 360,
+            "mean": 315.6
+          },
+          "recruit_spend": {
+            "median": 92,
+            "p10": 88,
+            "p90": 97,
+            "mean": 92.57
+          },
+          "resale": {
+            "median": 55,
+            "p10": 20,
+            "p90": 85,
+            "mean": 54.85
+          },
+          "starts_str": {
+            "median": 56,
+            "p10": 47,
+            "p90": 66,
+            "mean": 56.48
+          },
+          "starts_agi": {
+            "median": 38,
+            "p10": 33,
+            "p90": 44,
+            "mean": 38.37
+          },
+          "starts_int": {
+            "median": 37,
+            "p10": 27,
+            "p90": 44,
+            "mean": 35.99
+          },
+          "train_str": {
+            "median": 0,
+            "p10": 0,
+            "p90": 0,
+            "mean": 0.13
+          },
+          "train_agi": {
+            "median": 0,
+            "p10": 0,
+            "p90": 0,
+            "mean": 0.0
+          },
+          "train_int": {
+            "median": 0,
+            "p10": 0,
+            "p90": 0,
+            "mean": 0.0
+          },
+          "max_agi": {
+            "median": 9,
+            "p10": 7,
+            "p90": 11,
+            "mean": 9.01
+          },
+          "max_int": {
+            "median": 9,
+            "p10": 7,
+            "p90": 11,
+            "mean": 9.1
+          },
+          "maxbase_str": {
+            "median": 11,
+            "p10": 10,
+            "p90": 11,
+            "mean": 10.79
+          },
+          "maxbase_agi": {
+            "median": 7,
+            "p10": 6,
+            "p90": 8,
+            "mean": 7.12
+          },
+          "maxbase_int": {
+            "median": 7,
+            "p10": 5,
+            "p90": 7,
+            "mean": 6.44
+          }
+        },
+        "equipment": {
+          "first_win": {
+            "reached": 100.0,
+            "median": 1,
+            "p10": 1,
+            "p90": 1
+          },
+          "first_invest": {
+            "reached": 100.0,
+            "median": 20,
+            "p10": 20,
+            "p90": 30
+          },
+          "first_recruit": {
+            "reached": 100.0,
+            "median": 40,
+            "p10": 35,
+            "p90": 50
+          },
+          "first_gear": {
+            "reached": 100.0,
+            "median": 20,
+            "p10": 20,
+            "p90": 30
+          },
+          "gl2": {
+            "reached": 100.0,
+            "median": 48,
+            "p10": 40,
+            "p90": 61
+          },
+          "ml2": {
+            "reached": 100.0,
+            "median": 20,
+            "p10": 18,
+            "p90": 26
+          },
+          "win": {
+            "mean": 112.98,
+            "median": 114,
+            "p10": 105,
+            "p90": 121
+          },
+          "fail": {
+            "mean": 12.87,
+            "median": 13,
+            "p10": 9,
+            "p90": 17
+          },
+          "started": {
+            "mean": 126.15,
+            "median": 126,
+            "p10": 120,
+            "p90": 132
+          },
+          "earned": {
+            "mean": 2233.93,
+            "median": 2231,
+            "p10": 2008,
+            "p90": 2499
+          },
+          "gold": {
+            "mean": 1773.3,
+            "median": 1772,
+            "p10": 1533,
+            "p90": 2042
+          },
+          "gl": {
+            "mean": 4.96,
+            "median": 5,
+            "p10": 5,
+            "p90": 5
+          },
+          "roster": {
+            "mean": 4,
+            "median": 4,
+            "p10": 4,
+            "p90": 4
+          },
+          "trained": {
+            "mean": 0.1,
+            "median": 0,
+            "p10": 0,
+            "p90": 0
+          },
+          "gear": {
+            "mean": 9.33,
+            "median": 9,
+            "p10": 8,
+            "p90": 11
+          },
+          "max_str": {
+            "mean": 13.93,
+            "median": 14,
+            "p10": 12,
+            "p90": 15
+          },
+          "blocked": {
+            "mean": 0.1,
+            "median": 0,
+            "p10": 0,
+            "p90": 0
+          },
+          "expired": {
+            "mean": 3.01,
+            "median": 3,
+            "p10": 1,
+            "p90": 6
+          },
+          "urgent": {
+            "mean": 3.33,
+            "median": 3,
+            "p10": 1,
+            "p90": 6
+          },
+          "wait_minutes": {
+            "mean": 2538.81,
+            "median": 2414,
+            "p10": 1279,
+            "p90": 4018
+          },
+          "declines": {
+            "mean": 0.1,
+            "median": 0,
+            "p10": 0,
+            "p90": 0
+          },
+          "training_minutes": {
+            "mean": 1.64,
+            "median": 0,
+            "p10": 0,
+            "p90": 0
+          },
+          "level": {
+            "mean": 4.93,
+            "median": 5,
+            "p10": 5,
+            "p90": 5
+          },
+          "loot": {
+            "mean": 8.97,
+            "median": 9,
+            "p10": 5,
+            "p90": 13
+          },
+          "idle_visits": {
+            "mean": 1.18,
+            "median": 1,
+            "p10": 0,
+            "p90": 2
+          },
+          "first_win_by_5": 100.0,
+          "first_invest_by_30": 98.0,
+          "first_invest_by_60": 100.0,
+          "gl2_by_1440": 100.0,
+          "first_recruit_by_60": 95.0,
+          "success_rate": 89.8,
+          "wins_by_mission": {
+            "1": 100,
+            "3": 800,
+            "2": 957,
+            "4": 739,
+            "6": 768,
+            "10": 632,
+            "7": 467,
+            "8": 208,
+            "12": 687,
+            "14": 364,
+            "9": 119,
+            "21": 784,
+            "23": 785,
+            "22": 729,
+            "24": 601,
+            "20": 98,
+            "16": 237,
+            "18": 117,
+            "13": 324,
+            "5": 540,
+            "11": 660,
+            "15": 120,
+            "26": 70,
+            "25": 331,
+            "17": 57,
+            "19": 4
+          },
+          "long": {
+            "median": 36,
+            "p10": 30,
+            "p90": 44,
+            "mean": 36.69
+          },
+          "long_finished": {
+            "median": 36,
+            "p10": 30,
+            "p90": 44,
+            "mean": 36.69
+          },
+          "long_gold": {
+            "median": 964,
+            "p10": 774,
+            "p90": 1208,
+            "mean": 970.1
+          },
+          "gear_spend": {
+            "median": 450,
+            "p10": 390,
+            "p90": 570,
+            "mean": 469.2
+          },
+          "recruit_spend": {
+            "median": 92,
+            "p10": 88,
+            "p90": 97,
+            "mean": 92.18
+          },
+          "resale": {
+            "median": 95,
+            "p10": 45,
+            "p90": 155,
+            "mean": 100.75
+          },
+          "starts_str": {
+            "median": 55,
+            "p10": 46,
+            "p90": 64,
+            "mean": 54.79
+          },
+          "starts_agi": {
+            "median": 38,
+            "p10": 32,
+            "p90": 46,
+            "mean": 38.39
+          },
+          "starts_int": {
+            "median": 33,
+            "p10": 24,
+            "p90": 42,
+            "mean": 32.97
+          },
+          "train_str": {
+            "median": 0,
+            "p10": 0,
+            "p90": 0,
+            "mean": 0.1
+          },
+          "train_agi": {
+            "median": 0,
+            "p10": 0,
+            "p90": 0,
+            "mean": 0.0
+          },
+          "train_int": {
+            "median": 0,
+            "p10": 0,
+            "p90": 0,
+            "mean": 0.0
+          },
+          "max_agi": {
+            "median": 9,
+            "p10": 8,
+            "p90": 10,
+            "mean": 8.98
+          },
+          "max_int": {
+            "median": 9,
+            "p10": 5,
+            "p90": 11,
+            "mean": 8.8
+          },
+          "maxbase_str": {
+            "median": 11,
+            "p10": 10,
+            "p90": 11,
+            "mean": 10.77
+          },
+          "maxbase_agi": {
+            "median": 7,
+            "p10": 6,
+            "p90": 8,
+            "mean": 7.22
+          },
+          "maxbase_int": {
+            "median": 7,
+            "p10": 5,
+            "p90": 7,
+            "mean": 6.24
+          }
+        },
+        "training": {
+          "first_win": {
+            "reached": 100.0,
+            "median": 1,
+            "p10": 1,
+            "p90": 1
+          },
+          "first_invest": {
+            "reached": 100.0,
+            "median": 50,
+            "p10": 50,
+            "p90": 120
+          },
+          "first_recruit": {
+            "reached": 100.0,
+            "median": 50,
+            "p10": 50,
+            "p90": 120
+          },
+          "first_gear": {
+            "reached": 100.0,
+            "median": 240,
+            "p10": 120,
+            "p90": 720
+          },
+          "gl2": {
+            "reached": 100.0,
+            "median": 480,
+            "p10": 240,
+            "p90": 840
+          },
+          "ml2": {
+            "reached": 100.0,
+            "median": 50,
+            "p10": 48,
+            "p90": 65
+          },
+          "win": {
+            "mean": 73.78,
+            "median": 74,
+            "p10": 67,
+            "p90": 81
+          },
+          "fail": {
+            "mean": 5.23,
+            "median": 5,
+            "p10": 2,
+            "p90": 8
+          },
+          "started": {
+            "mean": 79.34,
+            "median": 80,
+            "p10": 72,
+            "p90": 86
+          },
+          "earned": {
+            "mean": 1713.13,
+            "median": 1707,
+            "p10": 1477,
+            "p90": 1963
+          },
+          "gold": {
+            "mean": 1359.61,
+            "median": 1350,
+            "p10": 1112,
+            "p90": 1629
+          },
+          "gl": {
+            "mean": 4.13,
+            "median": 4,
+            "p10": 4,
+            "p90": 5
+          },
+          "roster": {
+            "mean": 4,
+            "median": 4,
+            "p10": 4,
+            "p90": 4
+          },
+          "trained": {
+            "mean": 34.51,
+            "median": 34,
+            "p10": 32,
+            "p90": 37
+          },
+          "gear": {
+            "mean": 6.42,
+            "median": 6,
+            "p10": 6,
+            "p90": 7
+          },
+          "max_str": {
+            "mean": 20.38,
+            "median": 21,
+            "p10": 17,
+            "p90": 21
+          },
+          "blocked": {
+            "mean": 0,
+            "median": 0,
+            "p10": 0,
+            "p90": 0
+          },
+          "expired": {
+            "mean": 2.73,
+            "median": 3,
+            "p10": 0,
+            "p90": 5
+          },
+          "urgent": {
+            "mean": 1.57,
+            "median": 1,
+            "p10": 0,
+            "p90": 3
+          },
+          "wait_minutes": {
+            "mean": 1630.62,
+            "median": 1518,
+            "p10": 869,
+            "p90": 2363
+          },
+          "declines": {
+            "mean": 0,
+            "median": 0,
+            "p10": 0,
+            "p90": 0
+          },
+          "training_minutes": {
+            "mean": 637.33,
+            "median": 621,
+            "p10": 600,
+            "p90": 660
+          },
+          "level": {
+            "mean": 4.23,
+            "median": 4,
+            "p10": 4,
+            "p90": 5
+          },
+          "loot": {
+            "mean": 6.37,
+            "median": 6,
+            "p10": 3,
+            "p90": 9
+          },
+          "idle_visits": {
+            "mean": 4.8,
+            "median": 4,
+            "p10": 4,
+            "p90": 6
+          },
+          "first_win_by_5": 100.0,
+          "first_invest_by_30": 0.0,
+          "first_invest_by_60": 64.0,
+          "gl2_by_1440": 99.0,
+          "first_recruit_by_60": 64.0,
+          "success_rate": 93.4,
+          "wins_by_mission": {
+            "1": 100,
+            "2": 606,
+            "3": 503,
+            "4": 480,
+            "23": 510,
+            "22": 436,
+            "5": 331,
+            "21": 519,
+            "13": 304,
+            "24": 412,
+            "11": 371,
+            "25": 294,
+            "14": 280,
+            "9": 62,
+            "6": 422,
+            "19": 161,
+            "16": 266,
+            "18": 185,
+            "12": 406,
+            "26": 141,
+            "20": 133,
+            "10": 166,
+            "8": 34,
+            "7": 178,
+            "15": 49,
+            "17": 29
+          },
+          "long": {
+            "median": 25,
+            "p10": 20,
+            "p90": 29,
+            "mean": 24.91
+          },
+          "long_finished": {
+            "median": 25,
+            "p10": 20,
+            "p90": 29,
+            "mean": 24.91
+          },
+          "long_gold": {
+            "median": 726,
+            "p10": 566,
+            "p90": 960,
+            "mean": 743.26
+          },
+          "gear_spend": {
+            "median": 270,
+            "p10": 270,
+            "p90": 330,
+            "mean": 292.2
+          },
+          "recruit_spend": {
+            "median": 93,
+            "p10": 88,
+            "p90": 97,
+            "mean": 92.77
+          },
+          "resale": {
+            "median": 30,
+            "p10": 10,
+            "p90": 55,
+            "mean": 31.45
+          },
+          "starts_str": {
+            "median": 31,
+            "p10": 25,
+            "p90": 38,
+            "mean": 31.12
+          },
+          "starts_agi": {
+            "median": 26,
+            "p10": 21,
+            "p90": 31,
+            "mean": 26.14
+          },
+          "starts_int": {
+            "median": 22,
+            "p10": 17,
+            "p90": 27,
+            "mean": 22.08
+          },
+          "train_str": {
+            "median": 15,
+            "p10": 14,
+            "p90": 18,
+            "mean": 15.52
+          },
+          "train_agi": {
+            "median": 10,
+            "p10": 7,
+            "p90": 11,
+            "mean": 9.41
+          },
+          "train_int": {
+            "median": 10,
+            "p10": 8,
+            "p90": 11,
+            "mean": 9.58
+          },
+          "max_agi": {
+            "median": 15,
+            "p10": 15,
+            "p90": 18,
+            "mean": 16.33
+          },
+          "max_int": {
+            "median": 17,
+            "p10": 14,
+            "p90": 18,
+            "mean": 16.55
+          },
+          "maxbase_str": {
+            "median": 17,
+            "p10": 17,
+            "p90": 17,
+            "mean": 17.14
+          },
+          "maxbase_agi": {
+            "median": 15,
+            "p10": 15,
+            "p90": 15,
+            "mean": 15.13
+          },
+          "maxbase_int": {
+            "median": 14,
+            "p10": 14,
+            "p90": 14,
+            "mean": 14.14
+          }
+        },
+        "hybrid": {
+          "first_win": {
+            "reached": 100.0,
+            "median": 1,
+            "p10": 1,
+            "p90": 1
+          },
+          "first_invest": {
+            "reached": 100.0,
+            "median": 20,
+            "p10": 20,
+            "p90": 30
+          },
+          "first_recruit": {
+            "reached": 100.0,
+            "median": 20,
+            "p10": 20,
+            "p90": 30
+          },
+          "first_gear": {
+            "reached": 100.0,
+            "median": 35,
+            "p10": 30,
+            "p90": 40
+          },
+          "gl2": {
+            "reached": 100.0,
+            "median": 39,
+            "p10": 35,
+            "p90": 49
+          },
+          "ml2": {
+            "reached": 100.0,
+            "median": 20,
+            "p10": 18,
+            "p90": 26
+          },
+          "win": {
+            "mean": 85.21,
+            "median": 85,
+            "p10": 78,
+            "p90": 92
+          },
+          "fail": {
+            "mean": 9.16,
+            "median": 9,
+            "p10": 6,
+            "p90": 13
+          },
+          "started": {
+            "mean": 94.59,
+            "median": 94,
+            "p10": 89,
+            "p90": 100
+          },
+          "earned": {
+            "mean": 1930.43,
+            "median": 1946,
+            "p10": 1737,
+            "p90": 2120
+          },
+          "gold": {
+            "mean": 1579.78,
+            "median": 1584,
+            "p10": 1386,
+            "p90": 1773
+          },
+          "gl": {
+            "mean": 4.52,
+            "median": 5,
+            "p10": 4,
+            "p90": 5
+          },
+          "roster": {
+            "mean": 4,
+            "median": 4,
+            "p10": 4,
+            "p90": 4
+          },
+          "trained": {
+            "mean": 32.65,
+            "median": 33,
+            "p10": 31,
+            "p90": 34
+          },
+          "gear": {
+            "mean": 6.49,
+            "median": 6,
+            "p10": 6,
+            "p90": 7
+          },
+          "max_str": {
+            "mean": 20.75,
+            "median": 21,
+            "p10": 18,
+            "p90": 23
+          },
+          "blocked": {
+            "mean": 0,
+            "median": 0,
+            "p10": 0,
+            "p90": 0
+          },
+          "expired": {
+            "mean": 3.01,
+            "median": 3,
+            "p10": 1,
+            "p90": 5
+          },
+          "urgent": {
+            "mean": 2.18,
+            "median": 2,
+            "p10": 0,
+            "p90": 4
+          },
+          "wait_minutes": {
+            "mean": 1800.08,
+            "median": 1714,
+            "p10": 1049,
+            "p90": 2775
+          },
+          "declines": {
+            "mean": 0,
+            "median": 0,
+            "p10": 0,
+            "p90": 0
+          },
+          "training_minutes": {
+            "mean": 601.07,
+            "median": 602,
+            "p10": 554,
+            "p90": 658
+          },
+          "level": {
+            "mean": 4.68,
+            "median": 5,
+            "p10": 4,
+            "p90": 5
+          },
+          "loot": {
+            "mean": 7.5,
+            "median": 7,
+            "p10": 4,
+            "p90": 10
+          },
+          "idle_visits": {
+            "mean": 0.86,
+            "median": 1,
+            "p10": 0,
+            "p90": 2
+          },
+          "first_win_by_5": 100.0,
+          "first_invest_by_30": 96.0,
+          "first_invest_by_60": 100.0,
+          "gl2_by_1440": 100.0,
+          "first_recruit_by_60": 100.0,
+          "success_rate": 90.3,
+          "wins_by_mission": {
+            "1": 100,
+            "3": 609,
+            "4": 518,
+            "2": 705,
+            "5": 362,
+            "10": 352,
+            "7": 251,
+            "21": 543,
+            "22": 485,
+            "23": 516,
+            "13": 313,
+            "24": 436,
+            "11": 489,
+            "12": 464,
+            "14": 316,
+            "6": 516,
+            "25": 339,
+            "19": 180,
+            "20": 171,
+            "9": 73,
+            "16": 261,
+            "15": 66,
+            "18": 173,
+            "26": 151,
+            "8": 91,
+            "17": 41
+          },
+          "long": {
+            "median": 27,
+            "p10": 23,
+            "p90": 33,
+            "mean": 27.1
+          },
+          "long_finished": {
+            "median": 27,
+            "p10": 23,
+            "p90": 33,
+            "mean": 27.1
+          },
+          "long_gold": {
+            "median": 790,
+            "p10": 626,
+            "p90": 996,
+            "mean": 799.2
+          },
+          "gear_spend": {
+            "median": 270,
+            "p10": 270,
+            "p90": 330,
+            "mean": 296.7
+          },
+          "recruit_spend": {
+            "median": 93,
+            "p10": 88,
+            "p90": 97,
+            "mean": 92.35
+          },
+          "resale": {
+            "median": 35,
+            "p10": 15,
+            "p90": 60,
+            "mean": 38.4
+          },
+          "starts_str": {
+            "median": 38,
+            "p10": 31,
+            "p90": 44,
+            "mean": 38.27
+          },
+          "starts_agi": {
+            "median": 31,
+            "p10": 26,
+            "p90": 36,
+            "mean": 30.73
+          },
+          "starts_int": {
+            "median": 25,
+            "p10": 21,
+            "p90": 31,
+            "mean": 25.59
+          },
+          "train_str": {
+            "median": 15,
+            "p10": 12,
+            "p90": 16,
+            "mean": 14.49
+          },
+          "train_agi": {
+            "median": 10,
+            "p10": 7,
+            "p90": 11,
+            "mean": 9.35
+          },
+          "train_int": {
+            "median": 9,
+            "p10": 7,
+            "p90": 11,
+            "mean": 8.81
+          },
+          "max_agi": {
+            "median": 15,
+            "p10": 15,
+            "p90": 18,
+            "mean": 16.33
+          },
+          "max_int": {
+            "median": 17,
+            "p10": 14,
+            "p90": 18,
+            "mean": 16.21
+          },
+          "maxbase_str": {
+            "median": 17,
+            "p10": 17,
+            "p90": 19,
+            "mean": 17.48
+          },
+          "maxbase_agi": {
+            "median": 15,
+            "p10": 15,
+            "p90": 15,
+            "mean": 15.07
+          },
+          "maxbase_int": {
+            "median": 14,
+            "p10": 14,
+            "p90": 14,
+            "mean": 14.01
+          }
+        }
+      },
+      "casual": {
+        "recruitment": {
+          "first_win": {
+            "reached": 100.0,
+            "median": 1,
+            "p10": 1,
+            "p90": 1
+          },
+          "first_invest": {
+            "reached": 100.0,
+            "median": 480,
+            "p10": 480,
+            "p90": 720
+          },
+          "first_recruit": {
+            "reached": 100.0,
+            "median": 480,
+            "p10": 480,
+            "p90": 720
+          },
+          "first_gear": {
+            "reached": 100.0,
+            "median": 1440,
+            "p10": 720,
+            "p90": 1800
+          },
+          "gl2": {
+            "reached": 100.0,
+            "median": 1446,
+            "p10": 726,
+            "p90": 1806
+          },
+          "ml2": {
+            "reached": 100.0,
+            "median": 486,
+            "p10": 360,
+            "p90": 720
+          },
+          "win": {
+            "mean": 53.49,
+            "median": 53,
+            "p10": 49,
+            "p90": 59
+          },
+          "fail": {
+            "mean": 5.04,
+            "median": 5,
+            "p10": 3,
+            "p90": 8
+          },
+          "started": {
+            "mean": 58.75,
+            "median": 59,
+            "p10": 56,
+            "p90": 62
+          },
+          "earned": {
+            "mean": 1030.98,
+            "median": 1026,
+            "p10": 852,
+            "p90": 1208
+          },
+          "gold": {
+            "mean": 732.08,
+            "median": 719,
+            "p10": 580,
+            "p90": 887
+          },
+          "gl": {
+            "mean": 3.6,
+            "median": 4,
+            "p10": 3,
+            "p90": 4
+          },
+          "roster": {
+            "mean": 3.44,
+            "median": 3,
+            "p10": 3,
+            "p90": 4
+          },
+          "trained": {
+            "mean": 0,
+            "median": 0,
+            "p10": 0,
+            "p90": 0
+          },
+          "gear": {
+            "mean": 5.45,
+            "median": 5,
+            "p10": 5,
+            "p90": 6
+          },
+          "max_str": {
+            "mean": 13.59,
+            "median": 14,
+            "p10": 11,
+            "p90": 15
+          },
+          "blocked": {
+            "mean": 0,
+            "median": 0,
+            "p10": 0,
+            "p90": 0
+          },
+          "expired": {
+            "mean": 1.64,
+            "median": 2,
+            "p10": 0,
+            "p90": 3
+          },
+          "urgent": {
+            "mean": 1.38,
+            "median": 1,
+            "p10": 0,
+            "p90": 3
+          },
+          "wait_minutes": {
+            "mean": 1667.67,
+            "median": 1414,
+            "p10": 680,
+            "p90": 3098
+          },
+          "declines": {
+            "mean": 0,
+            "median": 0,
+            "p10": 0,
+            "p90": 0
+          },
+          "training_minutes": {
+            "mean": 0,
+            "median": 0,
+            "p10": 0,
+            "p90": 0
+          },
+          "level": {
+            "mean": 3.91,
+            "median": 4,
+            "p10": 4,
+            "p90": 4
+          },
+          "loot": {
+            "mean": 3.71,
+            "median": 3,
+            "p10": 2,
+            "p90": 6
+          },
+          "idle_visits": {
+            "mean": 0.07,
+            "median": 0,
+            "p10": 0,
+            "p90": 0
+          },
+          "first_win_by_5": 100.0,
+          "first_invest_by_30": 0.0,
+          "first_invest_by_60": 0.0,
+          "gl2_by_1440": 27.0,
+          "first_recruit_by_60": 0.0,
+          "success_rate": 91.4,
+          "wins_by_mission": {
+            "1": 100,
+            "22": 390,
+            "3": 413,
+            "21": 479,
+            "23": 419,
+            "2": 496,
+            "4": 350,
+            "6": 369,
+            "25": 156,
+            "5": 235,
+            "12": 310,
+            "11": 276,
+            "13": 149,
+            "14": 157,
+            "15": 47,
+            "24": 291,
+            "7": 155,
+            "10": 276,
+            "18": 29,
+            "26": 24,
+            "16": 95,
+            "9": 45,
+            "8": 45,
+            "17": 17,
+            "20": 26
+          },
+          "long": {
+            "median": 20,
+            "p10": 15,
+            "p90": 24,
+            "mean": 19.67
+          },
+          "long_finished": {
+            "median": 20,
+            "p10": 15,
+            "p90": 24,
+            "mean": 19.67
+          },
+          "long_gold": {
+            "median": 488,
+            "p10": 332,
+            "p90": 648,
+            "mean": 496.3
+          },
+          "gear_spend": {
+            "median": 210,
+            "p10": 210,
+            "p90": 270,
+            "mean": 235.2
+          },
+          "recruit_spend": {
+            "median": 65,
+            "p10": 59,
+            "p90": 96,
+            "mean": 76.05
+          },
+          "resale": {
+            "median": 10,
+            "p10": 0,
+            "p90": 25,
+            "mean": 12.35
+          },
+          "starts_str": {
+            "median": 28,
+            "p10": 22,
+            "p90": 33,
+            "mean": 27.35
+          },
+          "starts_agi": {
+            "median": 17,
+            "p10": 12,
+            "p90": 21,
+            "mean": 16.96
+          },
+          "starts_int": {
+            "median": 14,
+            "p10": 10,
+            "p90": 19,
+            "mean": 14.44
+          },
+          "train_str": {
+            "median": 0,
+            "p10": 0,
+            "p90": 0,
+            "mean": 0.0
+          },
+          "train_agi": {
+            "median": 0,
+            "p10": 0,
+            "p90": 0,
+            "mean": 0.0
+          },
+          "train_int": {
+            "median": 0,
+            "p10": 0,
+            "p90": 0,
+            "mean": 0.0
+          },
+          "max_agi": {
+            "median": 8,
+            "p10": 7,
+            "p90": 10,
+            "mean": 8.5
+          },
+          "max_int": {
+            "median": 9,
+            "p10": 6,
+            "p90": 11,
+            "mean": 8.65
+          },
+          "maxbase_str": {
+            "median": 11,
+            "p10": 10,
+            "p90": 11,
+            "mean": 10.65
+          },
+          "maxbase_agi": {
+            "median": 7,
+            "p10": 5,
+            "p90": 8,
+            "mean": 6.95
+          },
+          "maxbase_int": {
+            "median": 7,
+            "p10": 4,
+            "p90": 7,
+            "mean": 6.15
+          }
+        },
+        "equipment": {
+          "first_win": {
+            "reached": 100.0,
+            "median": 1,
+            "p10": 1,
+            "p90": 1
+          },
+          "first_invest": {
+            "reached": 100.0,
+            "median": 480,
+            "p10": 480,
+            "p90": 720
+          },
+          "first_recruit": {
+            "reached": 100.0,
+            "median": 1800,
+            "p10": 720,
+            "p90": 2160
+          },
+          "first_gear": {
+            "reached": 100.0,
+            "median": 480,
+            "p10": 480,
+            "p90": 720
+          },
+          "gl2": {
+            "reached": 100.0,
+            "median": 1920,
+            "p10": 1560,
+            "p90": 2400
+          },
+          "ml2": {
+            "reached": 100.0,
+            "median": 485,
+            "p10": 360,
+            "p90": 720
+          },
+          "win": {
+            "mean": 49.25,
+            "median": 49,
+            "p10": 45,
+            "p90": 54
+          },
+          "fail": {
+            "mean": 4.37,
+            "median": 4,
+            "p10": 2,
+            "p90": 7
+          },
+          "started": {
+            "mean": 53.88,
+            "median": 54,
+            "p10": 50,
+            "p90": 57
+          },
+          "earned": {
+            "mean": 945.05,
+            "median": 943,
+            "p10": 769,
+            "p90": 1110
+          },
+          "gold": {
+            "mean": 582.33,
+            "median": 583,
+            "p10": 430,
+            "p90": 740
+          },
+          "gl": {
+            "mean": 3.32,
+            "median": 3,
+            "p10": 3,
+            "p90": 4
+          },
+          "roster": {
+            "mean": 3.17,
+            "median": 3,
+            "p10": 3,
+            "p90": 4
+          },
+          "trained": {
+            "mean": 0,
+            "median": 0,
+            "p10": 0,
+            "p90": 0
+          },
+          "gear": {
+            "mean": 6.99,
+            "median": 7,
+            "p10": 6,
+            "p90": 8
+          },
+          "max_str": {
+            "mean": 13.56,
+            "median": 14,
+            "p10": 11,
+            "p90": 15
+          },
+          "blocked": {
+            "mean": 0,
+            "median": 0,
+            "p10": 0,
+            "p90": 0
+          },
+          "expired": {
+            "mean": 1.68,
+            "median": 2,
+            "p10": 0,
+            "p90": 4
+          },
+          "urgent": {
+            "mean": 1.09,
+            "median": 1,
+            "p10": 0,
+            "p90": 3
+          },
+          "wait_minutes": {
+            "mean": 1412.79,
+            "median": 1054,
+            "p10": 340,
+            "p90": 2420
+          },
+          "declines": {
+            "mean": 0,
+            "median": 0,
+            "p10": 0,
+            "p90": 0
+          },
+          "training_minutes": {
+            "mean": 0,
+            "median": 0,
+            "p10": 0,
+            "p90": 0
+          },
+          "level": {
+            "mean": 3.92,
+            "median": 4,
+            "p10": 4,
+            "p90": 4
+          },
+          "loot": {
+            "mean": 3.48,
+            "median": 3,
+            "p10": 1,
+            "p90": 6
+          },
+          "idle_visits": {
+            "mean": 0.05,
+            "median": 0,
+            "p10": 0,
+            "p90": 0
+          },
+          "first_win_by_5": 100.0,
+          "first_invest_by_30": 0.0,
+          "first_invest_by_60": 0.0,
+          "gl2_by_1440": 4.0,
+          "first_recruit_by_60": 0.0,
+          "success_rate": 91.9,
+          "wins_by_mission": {
+            "1": 100,
+            "3": 377,
+            "2": 494,
+            "4": 292,
+            "6": 338,
+            "22": 389,
+            "5": 201,
+            "23": 335,
+            "7": 153,
+            "12": 285,
+            "14": 152,
+            "21": 456,
+            "15": 41,
+            "8": 40,
+            "24": 256,
+            "11": 270,
+            "18": 19,
+            "10": 255,
+            "9": 41,
+            "16": 78,
+            "13": 124,
+            "25": 175,
+            "26": 16,
+            "17": 14,
+            "20": 22,
+            "19": 2
+          },
+          "long": {
+            "median": 18,
+            "p10": 14,
+            "p90": 23,
+            "mean": 18.1
+          },
+          "long_finished": {
+            "median": 18,
+            "p10": 14,
+            "p90": 23,
+            "mean": 18.1
+          },
+          "long_gold": {
+            "median": 448,
+            "p10": 302,
+            "p90": 636,
+            "mean": 458.44
+          },
+          "gear_spend": {
+            "median": 330,
+            "p10": 270,
+            "p90": 390,
+            "mean": 329.4
+          },
+          "recruit_spend": {
+            "median": 62,
+            "p10": 58,
+            "p90": 94,
+            "mean": 67.27
+          },
+          "resale": {
+            "median": 30,
+            "p10": 5,
+            "p90": 70,
+            "mean": 33.95
+          },
+          "starts_str": {
+            "median": 26,
+            "p10": 20,
+            "p90": 31,
+            "mean": 25.75
+          },
+          "starts_agi": {
+            "median": 15,
+            "p10": 11,
+            "p90": 20,
+            "mean": 15.54
+          },
+          "starts_int": {
+            "median": 13,
+            "p10": 7,
+            "p90": 17,
+            "mean": 12.59
+          },
+          "train_str": {
+            "median": 0,
+            "p10": 0,
+            "p90": 0,
+            "mean": 0.0
+          },
+          "train_agi": {
+            "median": 0,
+            "p10": 0,
+            "p90": 0,
+            "mean": 0.0
+          },
+          "train_int": {
+            "median": 0,
+            "p10": 0,
+            "p90": 0,
+            "mean": 0.0
+          },
+          "max_agi": {
+            "median": 8,
+            "p10": 6,
+            "p90": 10,
+            "mean": 8.41
+          },
+          "max_int": {
+            "median": 9,
+            "p10": 5,
+            "p90": 11,
+            "mean": 8.55
+          },
+          "maxbase_str": {
+            "median": 11,
+            "p10": 10,
+            "p90": 11,
+            "mean": 10.65
+          },
+          "maxbase_agi": {
+            "median": 7,
+            "p10": 6,
+            "p90": 8,
+            "mean": 6.87
+          },
+          "maxbase_int": {
+            "median": 6,
+            "p10": 4,
+            "p90": 7,
+            "mean": 5.98
+          }
+        },
+        "training": {
+          "first_win": {
+            "reached": 100.0,
+            "median": 1,
+            "p10": 1,
+            "p90": 1
+          },
+          "first_invest": {
+            "reached": 100.0,
+            "median": 1800,
+            "p10": 1440,
+            "p90": 2160
+          },
+          "first_recruit": {
+            "reached": 100.0,
+            "median": 1800,
+            "p10": 1440,
+            "p90": 2160
+          },
+          "first_gear": {
+            "reached": 100.0,
+            "median": 2880,
+            "p10": 2160,
+            "p90": 3240
+          },
+          "gl2": {
+            "reached": 100.0,
+            "median": 3245,
+            "p10": 2883,
+            "p90": 3605
+          },
+          "ml2": {
+            "reached": 100.0,
+            "median": 1560,
+            "p10": 900,
+            "p90": 1806
+          },
+          "win": {
+            "mean": 29.1,
+            "median": 29,
+            "p10": 25,
+            "p90": 34
+          },
+          "fail": {
+            "mean": 1.82,
+            "median": 2,
+            "p10": 0,
+            "p90": 4
+          },
+          "started": {
+            "mean": 31.28,
+            "median": 31,
+            "p10": 27,
+            "p90": 35
+          },
+          "earned": {
+            "mean": 547.74,
+            "median": 547,
+            "p10": 438,
+            "p90": 670
+          },
+          "gold": {
+            "mean": 273.28,
+            "median": 261,
+            "p10": 160,
+            "p90": 413
+          },
+          "gl": {
+            "mean": 3,
+            "median": 3,
+            "p10": 3,
+            "p90": 3
+          },
+          "roster": {
+            "mean": 3,
+            "median": 3,
+            "p10": 3,
+            "p90": 3
+          },
+          "trained": {
+            "mean": 21.05,
+            "median": 21,
+            "p10": 18,
+            "p90": 23
+          },
+          "gear": {
+            "mean": 5.15,
+            "median": 5,
+            "p10": 5,
+            "p90": 6
+          },
+          "max_str": {
+            "mean": 17.11,
+            "median": 18,
+            "p10": 15,
+            "p90": 19
+          },
+          "blocked": {
+            "mean": 0,
+            "median": 0,
+            "p10": 0,
+            "p90": 0
+          },
+          "expired": {
+            "mean": 0.99,
+            "median": 1,
+            "p10": 0,
+            "p90": 2
+          },
+          "urgent": {
+            "mean": 0.44,
+            "median": 0,
+            "p10": 0,
+            "p90": 1
+          },
+          "wait_minutes": {
+            "mean": 576.31,
+            "median": 675,
+            "p10": 0,
+            "p90": 1054
+          },
+          "declines": {
+            "mean": 0,
+            "median": 0,
+            "p10": 0,
+            "p90": 0
+          },
+          "training_minutes": {
+            "mean": 293.75,
+            "median": 296,
+            "p10": 278,
+            "p90": 311
+          },
+          "level": {
+            "mean": 3.06,
+            "median": 3,
+            "p10": 3,
+            "p90": 3
+          },
+          "loot": {
+            "mean": 2.04,
+            "median": 2,
+            "p10": 0,
+            "p90": 4
+          },
+          "idle_visits": {
+            "mean": 0,
+            "median": 0,
+            "p10": 0,
+            "p90": 0
+          },
+          "first_win_by_5": 100.0,
+          "first_invest_by_30": 0.0,
+          "first_invest_by_60": 0.0,
+          "gl2_by_1440": 0.0,
+          "first_recruit_by_60": 0.0,
+          "success_rate": 94.1,
+          "wins_by_mission": {
+            "1": 100,
+            "22": 243,
+            "2": 309,
+            "21": 287,
+            "3": 259,
+            "5": 134,
+            "23": 236,
+            "12": 132,
+            "4": 183,
+            "11": 145,
+            "6": 184,
+            "24": 158,
+            "19": 10,
+            "13": 101,
+            "25": 101,
+            "10": 97,
+            "14": 63,
+            "8": 14,
+            "9": 23,
+            "7": 50,
+            "15": 14,
+            "18": 5,
+            "16": 59,
+            "17": 1,
+            "20": 1,
+            "26": 1
+          },
+          "long": {
+            "median": 11,
+            "p10": 8,
+            "p90": 15,
+            "mean": 11.29
+          },
+          "long_finished": {
+            "median": 11,
+            "p10": 8,
+            "p90": 15,
+            "mean": 11.29
+          },
+          "long_gold": {
+            "median": 260,
+            "p10": 184,
+            "p90": 392,
+            "mean": 282.08
+          },
+          "gear_spend": {
+            "median": 210,
+            "p10": 210,
+            "p90": 270,
+            "mean": 217.2
+          },
+          "recruit_spend": {
+            "median": 62,
+            "p10": 58,
+            "p90": 65,
+            "mean": 61.66
+          },
+          "resale": {
+            "median": 0,
+            "p10": 0,
+            "p90": 15,
+            "mean": 4.4
+          },
+          "starts_str": {
+            "median": 14,
+            "p10": 11,
+            "p90": 18,
+            "mean": 14.47
+          },
+          "starts_agi": {
+            "median": 9,
+            "p10": 7,
+            "p90": 13,
+            "mean": 9.89
+          },
+          "starts_int": {
+            "median": 7,
+            "p10": 4,
+            "p90": 10,
+            "mean": 6.92
+          },
+          "train_str": {
+            "median": 6,
+            "p10": 6,
+            "p90": 7,
+            "mean": 6.3
+          },
+          "train_agi": {
+            "median": 8,
+            "p10": 5,
+            "p90": 9,
+            "mean": 7.39
+          },
+          "train_int": {
+            "median": 8,
+            "p10": 5,
+            "p90": 9,
+            "mean": 7.36
+          },
+          "max_agi": {
+            "median": 13,
+            "p10": 13,
+            "p90": 16,
+            "mean": 14.22
+          },
+          "max_int": {
+            "median": 15,
+            "p10": 12,
+            "p90": 16,
+            "mean": 14.21
+          },
+          "maxbase_str": {
+            "median": 15,
+            "p10": 15,
+            "p90": 15,
+            "mean": 14.96
+          },
+          "maxbase_agi": {
+            "median": 13,
+            "p10": 13,
+            "p90": 13,
+            "mean": 12.96
+          },
+          "maxbase_int": {
+            "median": 12,
+            "p10": 12,
+            "p90": 12,
+            "mean": 11.96
+          }
+        },
+        "hybrid": {
+          "first_win": {
+            "reached": 100.0,
+            "median": 1,
+            "p10": 1,
+            "p90": 1
+          },
+          "first_invest": {
+            "reached": 100.0,
+            "median": 480,
+            "p10": 480,
+            "p90": 720
+          },
+          "first_recruit": {
+            "reached": 100.0,
+            "median": 480,
+            "p10": 480,
+            "p90": 720
+          },
+          "first_gear": {
+            "reached": 100.0,
+            "median": 1800,
+            "p10": 1440,
+            "p90": 2160
+          },
+          "gl2": {
+            "reached": 100.0,
+            "median": 2166,
+            "p10": 1805,
+            "p90": 3060
+          },
+          "ml2": {
+            "reached": 100.0,
+            "median": 486,
+            "p10": 360,
+            "p90": 1560
+          },
+          "win": {
+            "mean": 34.71,
+            "median": 35,
+            "p10": 32,
+            "p90": 37
+          },
+          "fail": {
+            "mean": 2.4,
+            "median": 2,
+            "p10": 0,
+            "p90": 4
+          },
+          "started": {
+            "mean": 37.35,
+            "median": 37,
+            "p10": 35,
+            "p90": 39
+          },
+          "earned": {
+            "mean": 682.11,
+            "median": 677,
+            "p10": 554,
+            "p90": 823
+          },
+          "gold": {
+            "mean": 406.75,
+            "median": 405,
+            "p10": 275,
+            "p90": 557
+          },
+          "gl": {
+            "mean": 3,
+            "median": 3,
+            "p10": 3,
+            "p90": 3
+          },
+          "roster": {
+            "mean": 3,
+            "median": 3,
+            "p10": 3,
+            "p90": 3
+          },
+          "trained": {
+            "mean": 19.09,
+            "median": 19,
+            "p10": 18,
+            "p90": 20
+          },
+          "gear": {
+            "mean": 5.19,
+            "median": 5,
+            "p10": 5,
+            "p90": 6
+          },
+          "max_str": {
+            "mean": 16.19,
+            "median": 15,
+            "p10": 15,
+            "p90": 19
+          },
+          "blocked": {
+            "mean": 0,
+            "median": 0,
+            "p10": 0,
+            "p90": 0
+          },
+          "expired": {
+            "mean": 1.45,
+            "median": 1,
+            "p10": 0,
+            "p90": 3
+          },
+          "urgent": {
+            "mean": 0.41,
+            "median": 0,
+            "p10": 0,
+            "p90": 1
+          },
+          "wait_minutes": {
+            "mean": 789.03,
+            "median": 694,
+            "p10": 0,
+            "p90": 1670
+          },
+          "declines": {
+            "mean": 0,
+            "median": 0,
+            "p10": 0,
+            "p90": 0
+          },
+          "training_minutes": {
+            "mean": 263.11,
+            "median": 265,
+            "p10": 247,
+            "p90": 281
+          },
+          "level": {
+            "mean": 3.17,
+            "median": 3,
+            "p10": 3,
+            "p90": 4
+          },
+          "loot": {
+            "mean": 2.53,
+            "median": 3,
+            "p10": 1,
+            "p90": 4
+          },
+          "idle_visits": {
+            "mean": 0.07,
+            "median": 0,
+            "p10": 0,
+            "p90": 0
+          },
+          "first_win_by_5": 100.0,
+          "first_invest_by_30": 0.0,
+          "first_invest_by_60": 0.0,
+          "gl2_by_1440": 0.0,
+          "first_recruit_by_60": 0.0,
+          "success_rate": 93.5,
+          "wins_by_mission": {
+            "1": 100,
+            "22": 271,
+            "3": 292,
+            "23": 266,
+            "21": 326,
+            "2": 357,
+            "6": 216,
+            "11": 182,
+            "12": 193,
+            "10": 136,
+            "24": 204,
+            "4": 208,
+            "16": 71,
+            "14": 93,
+            "8": 22,
+            "25": 139,
+            "5": 134,
+            "7": 57,
+            "13": 119,
+            "15": 15,
+            "20": 9,
+            "19": 17,
+            "18": 16,
+            "17": 4,
+            "9": 17,
+            "26": 7
+          },
+          "long": {
+            "median": 13,
+            "p10": 10,
+            "p90": 16,
+            "mean": 13.28
+          },
+          "long_finished": {
+            "median": 13,
+            "p10": 10,
+            "p90": 16,
+            "mean": 13.28
+          },
+          "long_gold": {
+            "median": 338,
+            "p10": 240,
+            "p90": 476,
+            "mean": 345.18
+          },
+          "gear_spend": {
+            "median": 210,
+            "p10": 210,
+            "p90": 270,
+            "mean": 220.2
+          },
+          "recruit_spend": {
+            "median": 62,
+            "p10": 59,
+            "p90": 65,
+            "mean": 61.66
+          },
+          "resale": {
+            "median": 5,
+            "p10": 0,
+            "p90": 15,
+            "mean": 6.5
+          },
+          "starts_str": {
+            "median": 18,
+            "p10": 14,
+            "p90": 21,
+            "mean": 17.54
+          },
+          "starts_agi": {
+            "median": 11,
+            "p10": 8,
+            "p90": 15,
+            "mean": 11.36
+          },
+          "starts_int": {
+            "median": 8,
+            "p10": 5,
+            "p90": 12,
+            "mean": 8.45
+          },
+          "train_str": {
+            "median": 6,
+            "p10": 6,
+            "p90": 7,
+            "mean": 6.33
+          },
+          "train_agi": {
+            "median": 8,
+            "p10": 6,
+            "p90": 9,
+            "mean": 7.48
+          },
+          "train_int": {
+            "median": 5,
+            "p10": 4,
+            "p90": 7,
+            "mean": 5.28
+          },
+          "max_agi": {
+            "median": 13,
+            "p10": 13,
+            "p90": 16,
+            "mean": 14.0
+          },
+          "max_int": {
+            "median": 13,
+            "p10": 11,
+            "p90": 15,
+            "mean": 12.94
+          },
+          "maxbase_str": {
+            "median": 15,
+            "p10": 15,
+            "p90": 15,
+            "mean": 14.99
+          },
+          "maxbase_agi": {
+            "median": 13,
+            "p10": 13,
+            "p90": 13,
+            "mean": 12.98
+          },
+          "maxbase_int": {
+            "median": 10,
+            "p10": 8,
+            "p90": 12,
+            "mean": 9.78
+          }
+        }
+      }
+    },
+    "long_trimmed": {
+      "frequent": {
+        "recruitment": {
+          "first_win": {
+            "reached": 100.0,
+            "median": 1,
+            "p10": 1,
+            "p90": 1
+          },
+          "first_invest": {
+            "reached": 100.0,
+            "median": 20,
+            "p10": 20,
+            "p90": 30
+          },
+          "first_recruit": {
+            "reached": 100.0,
+            "median": 20,
+            "p10": 20,
+            "p90": 30
+          },
+          "first_gear": {
+            "reached": 100.0,
+            "median": 35,
+            "p10": 30,
+            "p90": 40
+          },
+          "gl2": {
+            "reached": 100.0,
+            "median": 39,
+            "p10": 35,
+            "p90": 49
+          },
+          "ml2": {
+            "reached": 100.0,
+            "median": 20,
+            "p10": 18,
+            "p90": 26
+          },
+          "win": {
+            "mean": 117.17,
+            "median": 117,
+            "p10": 109,
+            "p90": 127
+          },
+          "fail": {
+            "mean": 13.96,
+            "median": 14,
+            "p10": 9,
+            "p90": 19
+          },
+          "started": {
+            "mean": 131.51,
+            "median": 132,
+            "p10": 125,
+            "p90": 137
+          },
+          "earned": {
+            "mean": 2108.75,
+            "median": 2108,
+            "p10": 1857,
+            "p90": 2336
+          },
+          "gold": {
+            "mean": 1755.78,
+            "median": 1773,
+            "p10": 1500,
+            "p90": 1977
+          },
+          "gl": {
+            "mean": 4.96,
+            "median": 5,
+            "p10": 5,
+            "p90": 5
+          },
+          "roster": {
+            "mean": 4,
+            "median": 4,
+            "p10": 4,
+            "p90": 4
+          },
+          "trained": {
+            "mean": 0.11,
+            "median": 0,
+            "p10": 0,
+            "p90": 0
+          },
+          "gear": {
+            "mean": 6.93,
+            "median": 7,
+            "p10": 6,
+            "p90": 8
+          },
+          "max_str": {
+            "mean": 13.88,
+            "median": 14,
+            "p10": 11,
+            "p90": 15
+          },
+          "blocked": {
+            "mean": 0.11,
+            "median": 0,
+            "p10": 0,
+            "p90": 0
+          },
+          "expired": {
+            "mean": 2.99,
+            "median": 3,
+            "p10": 1,
+            "p90": 5
+          },
+          "urgent": {
+            "mean": 3.84,
+            "median": 4,
+            "p10": 1,
+            "p90": 7
+          },
+          "wait_minutes": {
+            "mean": 2566.97,
+            "median": 2647,
+            "p10": 1525,
+            "p90": 3548
+          },
+          "declines": {
+            "mean": 0.11,
+            "median": 0,
+            "p10": 0,
+            "p90": 0
+          },
+          "training_minutes": {
+            "mean": 1.86,
+            "median": 0,
+            "p10": 0,
+            "p90": 0
+          },
+          "level": {
+            "mean": 4.95,
+            "median": 5,
+            "p10": 5,
+            "p90": 5
+          },
+          "loot": {
+            "mean": 9.36,
+            "median": 9,
+            "p10": 6,
+            "p90": 13
+          },
+          "idle_visits": {
+            "mean": 0.86,
+            "median": 1,
+            "p10": 0,
+            "p90": 2
+          },
+          "first_win_by_5": 100.0,
+          "first_invest_by_30": 96.0,
+          "first_invest_by_60": 100.0,
+          "gl2_by_1440": 100.0,
+          "first_recruit_by_60": 100.0,
+          "success_rate": 89.4,
+          "wins_by_mission": {
+            "1": 100,
+            "3": 804,
+            "4": 744,
+            "2": 960,
+            "5": 615,
+            "10": 645,
+            "7": 573,
+            "13": 325,
+            "21": 837,
+            "24": 582,
+            "23": 734,
+            "11": 641,
+            "15": 132,
+            "9": 127,
+            "6": 888,
+            "22": 740,
+            "12": 659,
+            "25": 323,
+            "20": 125,
+            "18": 133,
+            "26": 64,
+            "14": 393,
+            "16": 295,
+            "17": 63,
+            "8": 208,
+            "19": 7
+          },
+          "long": {
+            "median": 37,
+            "p10": 31,
+            "p90": 43,
+            "mean": 36.75
+          },
+          "long_finished": {
+            "median": 37,
+            "p10": 31,
+            "p90": 43,
+            "mean": 36.75
+          },
+          "long_gold": {
+            "median": 755,
+            "p10": 641,
+            "p90": 925,
+            "mean": 764.18
+          },
+          "gear_spend": {
+            "median": 300,
+            "p10": 270,
+            "p90": 360,
+            "mean": 314.7
+          },
+          "recruit_spend": {
+            "median": 93,
+            "p10": 88,
+            "p90": 97,
+            "mean": 92.72
+          },
+          "resale": {
+            "median": 50,
+            "p10": 20,
+            "p90": 90,
+            "mean": 54.45
+          },
+          "starts_str": {
+            "median": 57,
+            "p10": 49,
+            "p90": 64,
+            "mean": 56.83
+          },
+          "starts_agi": {
+            "median": 39,
+            "p10": 33,
+            "p90": 46,
+            "mean": 39.6
+          },
+          "starts_int": {
+            "median": 35,
+            "p10": 28,
+            "p90": 43,
+            "mean": 35.08
+          },
+          "train_str": {
+            "median": 0,
+            "p10": 0,
+            "p90": 0,
+            "mean": 0.11
+          },
+          "train_agi": {
+            "median": 0,
+            "p10": 0,
+            "p90": 0,
+            "mean": 0.0
+          },
+          "train_int": {
+            "median": 0,
+            "p10": 0,
+            "p90": 0,
+            "mean": 0.0
+          },
+          "max_agi": {
+            "median": 9,
+            "p10": 8,
+            "p90": 10,
+            "mean": 8.98
+          },
+          "max_int": {
+            "median": 10,
+            "p10": 7,
+            "p90": 11,
+            "mean": 9.2
+          },
+          "maxbase_str": {
+            "median": 11,
+            "p10": 10,
+            "p90": 11,
+            "mean": 10.7
+          },
+          "maxbase_agi": {
+            "median": 7,
+            "p10": 6,
+            "p90": 8,
+            "mean": 7.18
+          },
+          "maxbase_int": {
+            "median": 7,
+            "p10": 5,
+            "p90": 7,
+            "mean": 6.44
+          }
+        },
+        "hybrid": {
+          "first_win": {
+            "reached": 100.0,
+            "median": 1,
+            "p10": 1,
+            "p90": 1
+          },
+          "first_invest": {
+            "reached": 100.0,
+            "median": 20,
+            "p10": 20,
+            "p90": 30
+          },
+          "first_recruit": {
+            "reached": 100.0,
+            "median": 20,
+            "p10": 20,
+            "p90": 30
+          },
+          "first_gear": {
+            "reached": 100.0,
+            "median": 35,
+            "p10": 30,
+            "p90": 40
+          },
+          "gl2": {
+            "reached": 100.0,
+            "median": 39,
+            "p10": 35,
+            "p90": 49
+          },
+          "ml2": {
+            "reached": 100.0,
+            "median": 20,
+            "p10": 18,
+            "p90": 26
+          },
+          "win": {
+            "mean": 86,
+            "median": 86,
+            "p10": 80,
+            "p90": 93
+          },
+          "fail": {
+            "mean": 8.75,
+            "median": 9,
+            "p10": 6,
+            "p90": 12
+          },
+          "started": {
+            "mean": 95.08,
+            "median": 95,
+            "p10": 89,
+            "p90": 100
+          },
+          "earned": {
+            "mean": 1784.97,
+            "median": 1794,
+            "p10": 1570,
+            "p90": 1980
+          },
+          "gold": {
+            "mean": 1437.33,
+            "median": 1438,
+            "p10": 1207,
+            "p90": 1639
+          },
+          "gl": {
+            "mean": 4.55,
+            "median": 5,
+            "p10": 4,
+            "p90": 5
+          },
+          "roster": {
+            "mean": 4,
+            "median": 4,
+            "p10": 4,
+            "p90": 4
+          },
+          "trained": {
+            "mean": 32.59,
+            "median": 33,
+            "p10": 30,
+            "p90": 34
+          },
+          "gear": {
+            "mean": 6.42,
+            "median": 6,
+            "p10": 6,
+            "p90": 7
+          },
+          "max_str": {
+            "mean": 20.47,
+            "median": 21,
+            "p10": 17,
+            "p90": 23
+          },
+          "blocked": {
+            "mean": 0,
+            "median": 0,
+            "p10": 0,
+            "p90": 0
+          },
+          "expired": {
+            "mean": 2.89,
+            "median": 3,
+            "p10": 1,
+            "p90": 5
+          },
+          "urgent": {
+            "mean": 2,
+            "median": 2,
+            "p10": 0,
+            "p90": 3
+          },
+          "wait_minutes": {
+            "mean": 1841.2,
+            "median": 1744,
+            "p10": 1090,
+            "p90": 2899
+          },
+          "declines": {
+            "mean": 0,
+            "median": 0,
+            "p10": 0,
+            "p90": 0
+          },
+          "training_minutes": {
+            "mean": 600.84,
+            "median": 602,
+            "p10": 539,
+            "p90": 652
+          },
+          "level": {
+            "mean": 4.66,
+            "median": 5,
+            "p10": 4,
+            "p90": 5
+          },
+          "loot": {
+            "mean": 7.65,
+            "median": 7,
+            "p10": 5,
+            "p90": 11
+          },
+          "idle_visits": {
+            "mean": 0.86,
+            "median": 1,
+            "p10": 0,
+            "p90": 2
+          },
+          "first_win_by_5": 100.0,
+          "first_invest_by_30": 96.0,
+          "first_invest_by_60": 100.0,
+          "gl2_by_1440": 100.0,
+          "first_recruit_by_60": 100.0,
+          "success_rate": 90.8,
+          "wins_by_mission": {
+            "1": 100,
+            "3": 601,
+            "4": 550,
+            "2": 735,
+            "5": 365,
+            "10": 341,
+            "7": 258,
+            "21": 494,
+            "22": 501,
+            "13": 309,
+            "23": 542,
+            "24": 451,
+            "11": 522,
+            "12": 470,
+            "14": 316,
+            "6": 520,
+            "25": 347,
+            "19": 192,
+            "20": 172,
+            "9": 72,
+            "16": 243,
+            "15": 65,
+            "18": 177,
+            "26": 140,
+            "17": 30,
+            "8": 87
+          },
+          "long": {
+            "median": 27,
+            "p10": 22,
+            "p90": 31,
+            "mean": 26.78
+          },
+          "long_finished": {
+            "median": 27,
+            "p10": 22,
+            "p90": 31,
+            "mean": 26.78
+          },
+          "long_gold": {
+            "median": 634,
+            "p10": 496,
+            "p90": 748,
+            "mean": 643.76
+          },
+          "gear_spend": {
+            "median": 270,
+            "p10": 270,
+            "p90": 330,
+            "mean": 293.1
+          },
+          "recruit_spend": {
+            "median": 92,
+            "p10": 86,
+            "p90": 97,
+            "mean": 92.39
+          },
+          "resale": {
+            "median": 35,
+            "p10": 15,
+            "p90": 65,
+            "mean": 37.85
+          },
+          "starts_str": {
+            "median": 39,
+            "p10": 31,
+            "p90": 44,
+            "mean": 38.48
+          },
+          "starts_agi": {
+            "median": 31,
+            "p10": 25,
+            "p90": 35,
+            "mean": 30.63
+          },
+          "starts_int": {
+            "median": 25,
+            "p10": 21,
+            "p90": 31,
+            "mean": 25.97
+          },
+          "train_str": {
+            "median": 14,
+            "p10": 12,
+            "p90": 16,
+            "mean": 14.35
+          },
+          "train_agi": {
+            "median": 10,
+            "p10": 7,
+            "p90": 11,
+            "mean": 9.4
+          },
+          "train_int": {
+            "median": 9,
+            "p10": 7,
+            "p90": 11,
+            "mean": 8.84
+          },
+          "max_agi": {
+            "median": 15,
+            "p10": 15,
+            "p90": 18,
+            "mean": 16.32
+          },
+          "max_int": {
+            "median": 17,
+            "p10": 14,
+            "p90": 18,
+            "mean": 16.06
+          },
+          "maxbase_str": {
+            "median": 17,
+            "p10": 17,
+            "p90": 19,
+            "mean": 17.55
+          },
+          "maxbase_agi": {
+            "median": 15,
+            "p10": 15,
+            "p90": 15,
+            "mean": 15.12
+          },
+          "maxbase_int": {
+            "median": 14,
+            "p10": 14,
+            "p90": 14,
+            "mean": 14.01
+          }
+        }
+      },
+      "casual": {
+        "recruitment": {
+          "first_win": {
+            "reached": 100.0,
+            "median": 1,
+            "p10": 1,
+            "p90": 1
+          },
+          "first_invest": {
+            "reached": 100.0,
+            "median": 720,
+            "p10": 480,
+            "p90": 720
+          },
+          "first_recruit": {
+            "reached": 100.0,
+            "median": 720,
+            "p10": 480,
+            "p90": 720
+          },
+          "first_gear": {
+            "reached": 100.0,
+            "median": 1440,
+            "p10": 720,
+            "p90": 2160
+          },
+          "gl2": {
+            "reached": 100.0,
+            "median": 1560,
+            "p10": 840,
+            "p90": 1920
+          },
+          "ml2": {
+            "reached": 100.0,
+            "median": 486,
+            "p10": 360,
+            "p90": 720
+          },
+          "win": {
+            "mean": 53.17,
+            "median": 53,
+            "p10": 49,
+            "p90": 58
+          },
+          "fail": {
+            "mean": 4.96,
+            "median": 5,
+            "p10": 2,
+            "p90": 7
+          },
+          "started": {
+            "mean": 58.43,
+            "median": 58,
+            "p10": 55,
+            "p90": 62
+          },
+          "earned": {
+            "mean": 930.89,
+            "median": 922,
+            "p10": 787,
+            "p90": 1082
+          },
+          "gold": {
+            "mean": 629.29,
+            "median": 627,
+            "p10": 524,
+            "p90": 741
+          },
+          "gl": {
+            "mean": 3.62,
+            "median": 4,
+            "p10": 3,
+            "p90": 4
+          },
+          "roster": {
+            "mean": 3.42,
+            "median": 3,
+            "p10": 3,
+            "p90": 4
+          },
+          "trained": {
+            "mean": 0.01,
+            "median": 0,
+            "p10": 0,
+            "p90": 0
+          },
+          "gear": {
+            "mean": 5.56,
+            "median": 5,
+            "p10": 5,
+            "p90": 6
+          },
+          "max_str": {
+            "mean": 13.71,
+            "median": 14,
+            "p10": 11,
+            "p90": 15
+          },
+          "blocked": {
+            "mean": 0.01,
+            "median": 0,
+            "p10": 0,
+            "p90": 0
+          },
+          "expired": {
+            "mean": 1.72,
+            "median": 2,
+            "p10": 0,
+            "p90": 3
+          },
+          "urgent": {
+            "mean": 1.21,
+            "median": 1,
+            "p10": 0,
+            "p90": 3
+          },
+          "wait_minutes": {
+            "mean": 1597.32,
+            "median": 1394,
+            "p10": 675,
+            "p90": 2774
+          },
+          "declines": {
+            "mean": 0.01,
+            "median": 0,
+            "p10": 0,
+            "p90": 0
+          },
+          "training_minutes": {
+            "mean": 0.13,
+            "median": 0,
+            "p10": 0,
+            "p90": 0
+          },
+          "level": {
+            "mean": 3.92,
+            "median": 4,
+            "p10": 4,
+            "p90": 4
+          },
+          "loot": {
+            "mean": 3.94,
+            "median": 4,
+            "p10": 2,
+            "p90": 7
+          },
+          "idle_visits": {
+            "mean": 0.07,
+            "median": 0,
+            "p10": 0,
+            "p90": 0
+          },
+          "first_win_by_5": 100.0,
+          "first_invest_by_30": 0.0,
+          "first_invest_by_60": 0.0,
+          "gl2_by_1440": 20.0,
+          "first_recruit_by_60": 0.0,
+          "success_rate": 91.5,
+          "wins_by_mission": {
+            "1": 100,
+            "22": 408,
+            "3": 405,
+            "21": 472,
+            "23": 379,
+            "2": 468,
+            "4": 340,
+            "6": 381,
+            "25": 185,
+            "5": 214,
+            "12": 312,
+            "11": 300,
+            "16": 94,
+            "13": 140,
+            "14": 166,
+            "15": 40,
+            "7": 158,
+            "26": 22,
+            "24": 308,
+            "10": 290,
+            "9": 48,
+            "8": 35,
+            "17": 10,
+            "18": 20,
+            "20": 22
+          },
+          "long": {
+            "median": 20,
+            "p10": 15,
+            "p90": 25,
+            "mean": 19.86
+          },
+          "long_finished": {
+            "median": 20,
+            "p10": 15,
+            "p90": 25,
+            "mean": 19.86
+          },
+          "long_gold": {
+            "median": 398,
+            "p10": 279,
+            "p90": 544,
+            "mean": 407.55
+          },
+          "gear_spend": {
+            "median": 210,
+            "p10": 210,
+            "p90": 270,
+            "mean": 240.3
+          },
+          "recruit_spend": {
+            "median": 65,
+            "p10": 59,
+            "p90": 96,
+            "mean": 74.75
+          },
+          "resale": {
+            "median": 10,
+            "p10": 0,
+            "p90": 30,
+            "mean": 13.45
+          },
+          "starts_str": {
+            "median": 28,
+            "p10": 23,
+            "p90": 32,
+            "mean": 27.45
+          },
+          "starts_agi": {
+            "median": 17,
+            "p10": 13,
+            "p90": 21,
+            "mean": 16.98
+          },
+          "starts_int": {
+            "median": 14,
+            "p10": 10,
+            "p90": 18,
+            "mean": 14.0
+          },
+          "train_str": {
+            "median": 0,
+            "p10": 0,
+            "p90": 0,
+            "mean": 0.01
+          },
+          "train_agi": {
+            "median": 0,
+            "p10": 0,
+            "p90": 0,
+            "mean": 0.0
+          },
+          "train_int": {
+            "median": 0,
+            "p10": 0,
+            "p90": 0,
+            "mean": 0.0
+          },
+          "max_agi": {
+            "median": 9,
+            "p10": 7,
+            "p90": 11,
+            "mean": 8.79
+          },
+          "max_int": {
+            "median": 9,
+            "p10": 5,
+            "p90": 11,
+            "mean": 8.54
+          },
+          "maxbase_str": {
+            "median": 11,
+            "p10": 10,
+            "p90": 11,
+            "mean": 10.73
+          },
+          "maxbase_agi": {
+            "median": 7,
+            "p10": 6,
+            "p90": 8,
+            "mean": 6.97
+          },
+          "maxbase_int": {
+            "median": 6,
+            "p10": 4,
+            "p90": 7,
+            "mean": 6.06
+          }
+        },
+        "hybrid": {
+          "first_win": {
+            "reached": 100.0,
+            "median": 1,
+            "p10": 1,
+            "p90": 1
+          },
+          "first_invest": {
+            "reached": 100.0,
+            "median": 720,
+            "p10": 480,
+            "p90": 720
+          },
+          "first_recruit": {
+            "reached": 100.0,
+            "median": 720,
+            "p10": 480,
+            "p90": 720
+          },
+          "first_gear": {
+            "reached": 100.0,
+            "median": 1800,
+            "p10": 1440,
+            "p90": 2880
+          },
+          "gl2": {
+            "reached": 100.0,
+            "median": 2280,
+            "p10": 1805,
+            "p90": 3060
+          },
+          "ml2": {
+            "reached": 100.0,
+            "median": 486,
+            "p10": 360,
+            "p90": 720
+          },
+          "win": {
+            "mean": 34.02,
+            "median": 34,
+            "p10": 31,
+            "p90": 37
+          },
+          "fail": {
+            "mean": 2.72,
+            "median": 3,
+            "p10": 1,
+            "p90": 4
+          },
+          "started": {
+            "mean": 37.02,
+            "median": 37,
+            "p10": 35,
+            "p90": 38
+          },
+          "earned": {
+            "mean": 593.83,
+            "median": 589,
+            "p10": 506,
+            "p90": 683
+          },
+          "gold": {
+            "mean": 316.5,
+            "median": 308,
+            "p10": 219,
+            "p90": 413
+          },
+          "gl": {
+            "mean": 3,
+            "median": 3,
+            "p10": 3,
+            "p90": 3
+          },
+          "roster": {
+            "mean": 3,
+            "median": 3,
+            "p10": 3,
+            "p90": 3
+          },
+          "trained": {
+            "mean": 18.92,
+            "median": 19,
+            "p10": 18,
+            "p90": 20
+          },
+          "gear": {
+            "mean": 5.22,
+            "median": 5,
+            "p10": 5,
+            "p90": 6
+          },
+          "max_str": {
+            "mean": 16.43,
+            "median": 15,
+            "p10": 15,
+            "p90": 19
+          },
+          "blocked": {
+            "mean": 0,
+            "median": 0,
+            "p10": 0,
+            "p90": 0
+          },
+          "expired": {
+            "mean": 1.58,
+            "median": 1,
+            "p10": 0,
+            "p90": 3
+          },
+          "urgent": {
+            "mean": 0.36,
+            "median": 0,
+            "p10": 0,
+            "p90": 1
+          },
+          "wait_minutes": {
+            "mean": 736.4,
+            "median": 680,
+            "p10": 0,
+            "p90": 1394
+          },
+          "declines": {
+            "mean": 0,
+            "median": 0,
+            "p10": 0,
+            "p90": 0
+          },
+          "training_minutes": {
+            "mean": 261.34,
+            "median": 259,
+            "p10": 245,
+            "p90": 279
+          },
+          "level": {
+            "mean": 3.16,
+            "median": 3,
+            "p10": 3,
+            "p90": 4
+          },
+          "loot": {
+            "mean": 2.51,
+            "median": 2,
+            "p10": 1,
+            "p90": 4
+          },
+          "idle_visits": {
+            "mean": 0.07,
+            "median": 0,
+            "p10": 0,
+            "p90": 0
+          },
+          "first_win_by_5": 100.0,
+          "first_invest_by_30": 0.0,
+          "first_invest_by_60": 0.0,
+          "gl2_by_1440": 0.0,
+          "first_recruit_by_60": 0.0,
+          "success_rate": 92.6,
+          "wins_by_mission": {
+            "1": 100,
+            "22": 247,
+            "3": 289,
+            "23": 232,
+            "21": 327,
+            "2": 353,
+            "6": 228,
+            "11": 177,
+            "10": 175,
+            "24": 183,
+            "4": 206,
+            "12": 182,
+            "13": 120,
+            "16": 74,
+            "20": 9,
+            "18": 17,
+            "5": 121,
+            "25": 131,
+            "8": 18,
+            "14": 94,
+            "7": 62,
+            "19": 21,
+            "9": 14,
+            "15": 12,
+            "17": 4,
+            "26": 6
+          },
+          "long": {
+            "median": 12,
+            "p10": 9,
+            "p90": 17,
+            "mean": 12.57
+          },
+          "long_finished": {
+            "median": 12,
+            "p10": 9,
+            "p90": 17,
+            "mean": 12.57
+          },
+          "long_gold": {
+            "median": 246,
+            "p10": 168,
+            "p90": 347,
+            "mean": 254.62
+          },
+          "gear_spend": {
+            "median": 210,
+            "p10": 210,
+            "p90": 270,
+            "mean": 222.6
+          },
+          "recruit_spend": {
+            "median": 61,
+            "p10": 58,
+            "p90": 65,
+            "mean": 61.38
+          },
+          "resale": {
+            "median": 5,
+            "p10": 0,
+            "p90": 20,
+            "mean": 6.65
+          },
+          "starts_str": {
+            "median": 17,
+            "p10": 14,
+            "p90": 21,
+            "mean": 17.66
+          },
+          "starts_agi": {
+            "median": 11,
+            "p10": 8,
+            "p90": 15,
+            "mean": 11.21
+          },
+          "starts_int": {
+            "median": 8,
+            "p10": 5,
+            "p90": 11,
+            "mean": 8.15
+          },
+          "train_str": {
+            "median": 6,
+            "p10": 6,
+            "p90": 7,
+            "mean": 6.33
+          },
+          "train_agi": {
+            "median": 8,
+            "p10": 5,
+            "p90": 9,
+            "mean": 7.54
+          },
+          "train_int": {
+            "median": 5,
+            "p10": 4,
+            "p90": 7,
+            "mean": 5.05
+          },
+          "max_agi": {
+            "median": 13,
+            "p10": 13,
+            "p90": 16,
+            "mean": 14.11
+          },
+          "max_int": {
+            "median": 13,
+            "p10": 11,
+            "p90": 15,
+            "mean": 13.02
+          },
+          "maxbase_str": {
+            "median": 15,
+            "p10": 15,
+            "p90": 15,
+            "mean": 14.99
+          },
+          "maxbase_agi": {
+            "median": 13,
+            "p10": 13,
+            "p90": 13,
+            "mean": 12.97
+          },
+          "maxbase_int": {
+            "median": 9,
+            "p10": 8,
+            "p90": 12,
+            "mean": 9.66
+          }
+        }
+      }
+    }
+  }
+}
