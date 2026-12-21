@@ -18,7 +18,7 @@ Product Owner approved Greenlight Review and TypeScript/React/Node.js/PostgreSQL
 | Browser visual/interaction smoke | BLOCKED | System Chromium wrapper lacks executable; no desktop/mobile render or click verified. |
 | Real PostgreSQL DB transaction test | PASS | PostgreSQL server 17.12 via isolated temporary embedded-postgres binaries; actual connection and rollback checked. Temporary DB destroyed after shutdown. Docker Compose not executed because Docker CLI is absent. Initial socket failure resolved by configuring test PostgreSQL to use loopback TCP only. |
 | Worker startup/connectivity and shutdown | PASS | Actual isolated PostgreSQL dev DB; no event processing. |
-| CI workflow on GitHub | NOT RUN | Remote verified and initialized; first workflow run pending after foundation import. Local equivalent commands passed. |
+| CI workflow on GitHub | NOT RUN | Remote verified and foundation imported; no push workflow run returned for commit 1f3de5d9304162c4bb78809876addb5f7cb5def9. Added manual workflow dispatch option; actual runner not verified. Local equivalent commands passed. |
 | Game QA v0.1 | NOT RUN | MS0 checks are not game test passes. |
 
 The initial local test command used a tsx CLI IPC pipe which this environment does not permit; switching to Node's supported tsx import hook fixed it. Lint initially found an undefined process global in the integration runner; explicit import fixed it. Clean installation from the lockfile succeeded. npm emitted a warning about the esbuild postinstall approval list; tests and build succeeded with the platform binary already installed. No claim of full dependency security review.
@@ -26,10 +26,13 @@ The initial local test command used a tsx CLI IPC pipe which this environment do
 ## Task states and gate
 | DEV | State | Remaining |
 | --- | --- | --- |
-| DEV-001 | In progress | Approved scope/stack/owner/name, local repo and baseline docs; GitHub repository/access verified; foundation import pending verification. |
+| DEV-001 | In progress | Approved scope/stack/owner/name, local repo and baseline docs; GitHub repository/access and foundation import verified (51 files; matching Git tree). |
 | DEV-002 | Local validated, review pending | Fresh install/check, real DB and worker shown; intended Docker Compose flow and actual browser render not executed. |
 | DEV-003 | In progress | Workflow configured/local check passed; remote CI and branch/review protections unverified. |
 | DEV-004 | Local foundation validated | Clock/random fixtures, dedicated DB guard and nonproduction guard; synthetic domain fixtures only when MS1 model exists. |
 | DEV-005 | Draft | ADRs and local-first setup choices; D02 session/name/banner and D03 schema/transaction/event/API contracts need approved next-step design; D11 remote staging/budget deferred. |
 
-MS0 is NOT done. Next: verify the foundation import and initial CI run, review remaining DEV-005/Q0 decisions, and only then proceed to DEV-006. No gameplay, paid provider, public release or real accounts established. Keep core implementation dependent on Q0.
+MS0 is NOT done. Next: verify the initial CI run, review remaining DEV-005/Q0 decisions, and only then proceed to DEV-006. No gameplay, paid provider, public release or real accounts established. Keep core implementation dependent on Q0.
+
+## Repository import verification
+The private remote `jerryokab/guildmaster` was initialized with a README and the complete 51-file local Git tree `f315ed1d9c802d68674c912b8f415b2828f6943e` was imported at commit `1f3de5d9304162c4bb78809876addb5f7cb5def9`. Local and remote tree hashes matched exactly. GitHub is now the canonical project repository. The independent local seed history is retained as a backup, not a synchronized checkout. Branch review and protection are not yet enforced or verified.
