@@ -36,6 +36,11 @@ jobs:
           docker compose -p guildmaster-ci up -d --wait --wait-timeout 90 db
           docker compose -p guildmaster-ci exec -T db psql -U guildmaster -d guildmaster_dev -Atc "SELECT current_database();"
           docker compose -p guildmaster-ci exec -T db psql -U guildmaster -d guildmaster_test -Atc "SELECT current_database();"
+      - name: Apply development migrations and verify rerun
+        run: |
+          npm run db:migrate
+          npm run db:migrate
+          test "$(docker compose -p guildmaster-ci exec -T db psql -U guildmaster -d guildmaster_dev -Atc 'SELECT count(*) FROM guildmaster.schema_migrations')" = "$(find packages/persistence/migrations -maxdepth 1 -name '*.sql' | wc -l | tr -d ' ')"
       - name: PostgreSQL integration test
         env:
           NODE_OPTIONS: --trace-deprecation

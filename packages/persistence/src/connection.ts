@@ -1,5 +1,5 @@
 import pg from 'pg';
-import { assertTestEnvironment } from '../../application/src/environment.js';
+import { assertTestEnvironment, readEnvironment } from '../../application/src/environment.js';
 
 export function createPool(connectionString: string) {
   if (!connectionString) throw new Error('Database connection required.');
@@ -17,8 +17,20 @@ export function createTestPool(connectionString: string | undefined, environment
   if (!connectionString) throw new Error('TEST_DATABASE_URL is required.');
   const url = new URL(connectionString);
   if (!['postgres:', 'postgresql:'].includes(url.protocol)) throw new Error('PostgreSQL URL required.');
-  if (!['127.0.0.1', 'localhost', '[::1]'].includes(url.hostname) || url.pathname !== '/guildmaster_test') {
+  if (!['127.0.0.1', 'localhost', '[::1]'].includes(url.hostname) || url.pathname !== '/guildmaster_test' || url.search || url.hash) {
     throw new Error('Test database must be a dedicated local guildmaster_test database.');
+  }
+  return createPool(connectionString);
+}
+
+export function createLocalMigrationPool(connectionString: string | undefined, environment = process.env.APP_ENV) {
+  if (readEnvironment(environment) !== 'development') throw new Error('Migrations CLI is development-only.');
+  if (!connectionString) throw new Error('DATABASE_URL is required.');
+  const url = new URL(connectionString);
+  if (!['postgres:', 'postgresql:'].includes(url.protocol) ||
+      !['127.0.0.1', 'localhost', '[::1]'].includes(url.hostname) ||
+      url.pathname !== '/guildmaster_dev' || url.search || url.hash) {
+    throw new Error('Migration CLI requires a dedicated local guildmaster_dev database.');
   }
   return createPool(connectionString);
 }
