@@ -1,2 +1,2 @@
 # Releases
-No release has been published. MS0 is foundation setup only; the web entry point is a connection-check harness, not a game.
+No release has been published. MS1 foundation includes functional guild founding, roster and recruitment UI in an explicitly isolated synthetic local test environment. Ordinary API startup remains health-only; real sign-in, external distribution and gameplay activity loop are not enabled. The MS1 Q1 review is a dev milestone gate, not a release or version tag. See [MS1 review](qa/ms1-review.md).

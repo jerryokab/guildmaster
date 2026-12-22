@@ -1,3 +1,6 @@
+import type { GuildView } from '../../packages/contracts/src/guild.js';
+import type { RecruitView, RosterView } from '../../packages/contracts/src/member.js';
+import type { HireResult } from '../../packages/contracts/src/recruitment.js';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import test from 'node:test';
@@ -939,6 +942,146 @@ test('DEV-013 HTTP verified founding, roster and recruitment; two isolated accou
       assert.equal((await api.inject({method:'GET',url:'/api/guild/'+b.json().id+'/members'})).json().members.length,0);
       token='0';
       assert.equal((await api.inject({method:'GET',url:'/api/guild'})).json().id,a.id);
+    }finally{await api.close();}
+  });
+});
+
+test('DEV-014 Q1: blank DB, two founded and recruited guilds, separate sessions, all current routes reject unverified identity and forged commands',async()=>{
+  await withSchema(async(pool,schema,q)=>{
+    const migrations=await loadMigrations();
+    assert.equal(migrations.length,7);
+    assert.equal(await runMigrations(pool,migrations,schema),7);
+    assert.equal(await runMigrations(pool,migrations,schema),0);
+    assert.equal((await history(pool,q)).length,7);
+    const catalog=await loadCatalog();
+    await registerCatalog(pool,catalog,schema);
+    const accounts=[randomUUID(),randomUUID()];
+    const issuer='dev014-fixture';
+    for(const [i,id] of accounts.entries()){
+      await pool.query('INSERT INTO '+q+'.accounts(id) VALUES ($1)',[id]);
+      await pool.query('INSERT INTO '+q+'.account_identities VALUES ($1,$2,$3)',[issuer,String(i),id]);
+    }
+    const session=(subject:string,expiresAt=Date.now()+600000,revoked=false)=>({issuer,subject,expiresAt,revoked});
+    const verifier=createTestVerifier(new Map([
+      ['a',session('0')],['a-return',session('0')],['b',session('1')],['b-return',session('1')],
+      ['expired',session('0',Date.now()-1)],['revoked',session('1',Date.now()+600000,true)],['unmapped',session('2')]
+    ]));
+    let token:string|undefined;
+    const api=createApi(false,{pool,catalog,schema,principal:()=>resolvePrincipal(verifier,accountLookup(pool,schema),token)});
+    type Req={method:'GET'|'POST';url:string;payload?:Record<string,unknown>};
+    const get=(url:string):Req=>({method:'GET',url});
+    const post=(url:string,payload:Record<string,unknown>):Req=>({method:'POST',url,payload});
+    async function check(req:Req,status:number,code?:string){
+      const response=await api.inject(req);
+      assert.equal(response.statusCode,status,req.method+' '+req.url+' '+response.body);
+      assert.equal(response.headers['cache-control'],'no-store');
+      if(code){
+        const body=response.json();
+        assert.equal(body.error.code,code);
+        assert.equal(body.error.messageKey,'error.'+code.toLowerCase());
+        assert.ok(body.error.requestId);
+        assert.deepEqual(Object.keys(body),['error']);
+      }
+      for(const account of accounts)assert.ok(!response.body.includes(account),'Private account ID leaked');
+      return response;
+    }
+    const founding=(name:string,color:string,pattern:string)=>({client_request_id:'create',payload:{name,banner:{color,pattern}}});
+    const hire=(price:string,client_request_id='hire')=>({client_request_id,payload:{expected_price:price}});
+    const tables=['guilds','guild_founding_profiles','members','member_attributes','economy_ledger','recruitment_pools','recruitment_candidates','recruitment_candidate_attributes','command_receipts'];
+    async function snapshot(){
+      const state:Record<string,unknown>={};
+      for(const table of tables){
+        state[table]=(await pool.query('SELECT to_jsonb(t) AS row FROM '+q+'.'+table+' t ORDER BY to_jsonb(t)::text')).rows;
+      }
+      return state;
+    }
+    try{
+      const empty=await snapshot();
+      token='a';
+      await check(get('/api/guild'),404,'NOT_FOUND');
+      await check(post('/api/guild',founding('Å-','red','solid')),400,'INVALID_GUILD_NAME');
+      await check(post('/api/guild',founding('Ironwood','invalid','solid')),400,'INVALID_BANNER');
+      await check(post('/api/guild',{client_request_id:'forged',payload:{name:'Ironwood',banner:{color:'red',pattern:'solid'},gold_balance:'999',owner_account_id:accounts[1]}}),400,'INVALID_REQUEST');
+      assert.deepEqual(await snapshot(),empty,'Invalid founding changed persisted state');
+
+      const founded=[];
+      for(const [i,key] of ['a','b'].entries()){
+        token=key;
+        const payload=i===0?founding('Ironwood','red','striped'):founding('Silveroak','blue','divided');
+        const guild=(await check(post('/api/guild',payload),200)).json<GuildView>();
+        assert.equal(guild.name,payload.payload.name);
+        assert.deepEqual(guild.banner,payload.payload.banner);
+        assert.equal(guild.start_region_id,'region.grasslands');
+        assert.equal(guild.level,'1');assert.equal(guild.xp,'0');assert.equal(guild.gold_balance,'0');
+        assert.equal(guild.member_count,0);assert.equal(guild.member_capacity,2);
+        const base='/api/guild/'+guild.id;
+        const offers=(await check(get(base+'/recruitment'),200)).json<RecruitView>();
+        assert.equal(offers.candidates.length,3);assert.ok(offers.candidates.every(x=>x.price==='0'));
+        assert.equal((await check(get(base+'/members'),200)).json<RosterView>().members.length,0);
+        const second=(await check(get(base+'/recruitment'),200)).json<RecruitView>();
+        assert.equal(second.pool_id,offers.pool_id);assert.deepEqual(second.candidates,offers.candidates);
+        const candidate=offers.candidates.reduce((a,b)=>a.attributes.reduce((n,x)=>n+Number(x.value),0)>=b.attributes.reduce((n,x)=>n+Number(x.value),0)?a:b);
+        const hirePath=base+'/recruitment/'+candidate.id+'/hire';
+        const result=(await check(post(hirePath,hire('0')),200)).json<HireResult>();
+        assert.equal(result.paid_gold,'0');assert.equal(result.gold_balance,'0');assert.equal(result.member_count,1);
+        assert.equal(result.name,candidate.name);assert.equal(result.class_id,candidate.class_id);
+        assert.equal(result.level,'1');assert.equal(result.xp,'0');
+        assert.deepEqual(result.attributes,candidate.attributes.map(({id,value,version})=>({id,value,version})));
+        token=key+'-return';
+        const own=(await check(get('/api/guild'),200)).json<GuildView>();
+        assert.equal(own.id,guild.id);assert.equal(own.member_count,1);assert.equal(own.gold_balance,'0');
+        assert.equal(own.level,'1');assert.equal(own.xp,'0');assert.deepEqual(own.banner,guild.banner);
+        const roster=(await check(get(base+'/members'),200)).json<RosterView>();
+        assert.deepEqual(roster.guild,own);assert.equal(roster.members.length,1);
+        assert.equal(roster.members[0]?.id,result.member_id);assert.equal(roster.members[0]?.name,candidate.name);
+        assert.deepEqual(roster.members[0]?.attributes,candidate.attributes);
+        assert.deepEqual((await check(post(hirePath,hire('0')),200)).json(),result);
+        assert.deepEqual((await check(post('/api/guild',payload),200)).json(),guild);
+        const remaining=(await check(get(base+'/recruitment'),200)).json<RecruitView>();
+        assert.equal(remaining.pool_id,offers.pool_id);assert.equal(remaining.candidates.length,2);
+        for(const c of remaining.candidates){
+          const sum=c.attributes.reduce((n,x)=>n+Number(x.value),0);
+          assert.equal(c.price,String(Math.floor((30*(100+(sum-20)*5)+50)/100)));
+          assert.notEqual(c.id,candidate.id);
+        }
+        founded.push({guild,base,hirePath,result,remaining});
+      }
+      const [a,b]=founded;assert.ok(a&&b);
+      assert.notEqual(a.guild.id,b.guild.id);assert.notEqual(a.result.member_id,b.result.member_id);
+      assert.notEqual(a.remaining.pool_id,b.remaining.pool_id);
+      assert.equal((await pool.query('SELECT * FROM '+q+'.economy_ledger')).rowCount,0);
+      assert.equal((await pool.query('SELECT * FROM '+q+'.members')).rowCount,2);
+      assert.equal((await pool.query('SELECT * FROM '+q+'.member_attributes')).rowCount,6);
+      assert.equal((await pool.query('SELECT * FROM '+q+'.command_receipts')).rowCount,4);
+      const before=await snapshot();
+      const offer=a.remaining.candidates[0]!,other=b.remaining.candidates[0]!;
+      const currentPath=a.base+'/recruitment/'+offer.id+'/hire';
+      const endpoints=[get('/api/guild'),post('/api/guild',founding('Unauthorized','red','solid')),get(a.base+'/members'),get(a.base+'/recruitment'),post(currentPath,hire(offer.price,'bad-session'))];
+      for(const bad of [undefined,'unknown','expired','revoked','unmapped']){
+        token=bad;
+        for(const endpoint of endpoints)await check(endpoint,401,'UNAUTHENTICATED');
+      }
+      token='b-return';
+      await check(get(a.base+'/members'),404,'NOT_FOUND');
+      await check(get(a.base+'/recruitment'),404,'NOT_FOUND');
+      await check(post(currentPath,hire(offer.price,'foreign')),404,'NOT_FOUND');
+      token='a-return';
+      await check(post(a.base+'/recruitment/'+other.id+'/hire',hire(other.price,'foreign-child')),404,'NOT_FOUND');
+      await check(get('/api/guild/'+randomUUID()+'/members'),404,'NOT_FOUND');
+      await check(get('/api/guild/not-a-uuid/recruitment'),400,'INVALID_REQUEST');
+      await check(post(currentPath,{client_request_id:'forged',payload:{expected_price:offer.price,xp:999,seed:1}}),400,'INVALID_REQUEST');
+      await check(post(currentPath,hire('-1','negative')),400,'INVALID_REQUEST');
+      await check(post(currentPath,hire('0','stale-free')),409,'PRICE_CHANGED');
+      await check(post(currentPath,hire(offer.price,'insufficient')),409,'INSUFFICIENT_GOLD');
+      await check(post(a.hirePath,hire('0','duplicate')),409,'CANDIDATE_UNAVAILABLE');
+      await check(post(a.hirePath,hire('1')),409,'RECEIPT_CONFLICT');
+      assert.deepEqual(await snapshot(),before,'Rejected requests changed persisted state');
+      // The ordinary API composition exposes health only, even when called with fixture data.
+      const ordinary=createApi();
+      try{
+        assert.equal((await ordinary.inject({method:'GET',url:'/api/health'})).statusCode,200);
+        for(const endpoint of endpoints)assert.equal((await ordinary.inject(endpoint)).statusCode,404);
+      }finally{await ordinary.close();}
     }finally{await api.close();}
   });
 });
