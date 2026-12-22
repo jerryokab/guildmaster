@@ -119,6 +119,8 @@ export function Game(){
   const firstFree=recruit?.candidates.some(c=>c.price==='0')??false;
   return <main className="game">
     <header className="masthead"><h1>Guildmaster</h1><button onClick={()=>void refresh()} disabled={disabled}>Refresh</button></header>
+    {guild&&<nav className="navigation" aria-label="Guild navigation">{(['Guild','Roster','Recruit'] as const).map(x=><button key={x} aria-current={page===x?'page':undefined} onClick={()=>setPage(x)}>{x==='Roster'?'Members':x}</button>)}</nav>}
+    <div className="game-scroll">
     {error&&<p role="alert" className="error">{error}</p>}
     <p role="status" className="status">{busy?'Contacting server…':notice}</p>
     {retry&&<button className="primary" disabled={busy} onClick={()=>void run(retry)}>Retry same action</button>}
@@ -127,7 +129,6 @@ export function Game(){
     {guild&&recruit&&snapshot&&<>
       <section className="panel guild-summary" aria-label="Guild summary"><div><h2>{guild.name}</h2><p className="muted">{capitalize(guild.banner.color)} · {capitalize(guild.banner.pattern)} banner</p></div>
         <dl className="metrics"><div><dt>Guild level</dt><dd>{guild.level}</dd></div><div><dt>Guild XP</dt><dd>{guild.xp}</dd></div><div><dt>Gold</dt><dd>{guild.gold_balance}</dd></div><div><dt>Members</dt><dd>{guild.member_count} / {guild.member_capacity}</dd></div></dl></section>
-      <nav className="navigation" aria-label="Guild navigation">{(['Guild','Roster','Recruit'] as const).map(x=><button key={x} aria-current={page===x?'page':undefined} onClick={()=>setPage(x)}>{x==='Roster'?'Members':x}</button>)}</nav>
       {page==='Guild'&&<section className="panel"><h2>Guild</h2>{guild.member_count===0?<><p>Your guild has no members yet.</p><button className="primary" onClick={()=>setPage('Recruit')}>Recruit your first member — Free</button></>:<><p>{guild.member_count} member{guild.member_count===1?'':'s'} in your guild.</p><button onClick={()=>setPage('Roster')}>View members</button></>}</section>}
       {page==='Roster'&&<section><div className="section-title"><h2>Members</h2><button onClick={()=>setPage('Recruit')}>Recruit</button></div>
         {snapshot.roster.members.length===0&&<p>No members. Recruit your first member for free.</p>}
@@ -143,5 +144,6 @@ export function Game(){
             {reason&&<p className="muted">{reason}</p>}<button className="primary" disabled={disabled||remaining===0||!!reason} onClick={()=>hire(c)}>Recruit {c.name}</button></article>;
         })}</div></section>}
     </>}
+    </div>
   </main>;
 }
