@@ -5,6 +5,7 @@ import type pg from 'pg';
 import { createTestPool } from '../../packages/persistence/src/connection.js';
 import { loadMigrations, migrationSchema, runMigrations } from '../../packages/persistence/src/migrations.js';
 import { findOwnedGuild } from '../../packages/persistence/src/guild-ownership.js';
+import { applyGoldMovement } from '../../packages/persistence/src/gold-ledger.js';
 
 async function withSchema(fn: (pool: pg.Pool, schema: string, quoted: string) => Promise<void>) {
   const pool = createTestPool(process.env.TEST_DATABASE_URL);
@@ -442,5 +443,79 @@ test('DEV-006C grants, reports and scoped receipts are immutable, transaction ro
     assert.equal((await pool.query('SELECT xp::text AS xp FROM '+q+'.guilds WHERE id=$1',[a.guild])).rows[0]?.xp,'5');
     assert.equal((await pool.query('SELECT xp::text AS xp FROM '+q+'.members WHERE id=$1',[m])).rows[0]?.xp,'3');
     assert.deepEqual((await pool.query('SELECT snapshot FROM '+q+'.mission_reports WHERE id=$1',[report])).rows,[{snapshot:{text:'Fixture report'}}]);
+  });
+});
+
+async function assertGoldLedger(pool: pg.Pool, q: string, guild: string, balance: bigint, entries: number) {
+  const result = await pool.query<{balance:string; total:string; entries:string}>(
+    'SELECT g.gold_balance::text AS balance, coalesce(sum(l.amount),0)::text AS total, count(l.id)::text AS entries FROM ' +
+    q + '.guilds g LEFT JOIN ' + q + '.economy_ledger l ON l.guild_id=g.id WHERE g.id=$1 GROUP BY g.id', [guild]
+  );
+  assert.deepEqual(result.rows,[{balance:balance.toString(),total:balance.toString(),entries:String(entries)}]);
+}
+
+test('DEV-009 R-18: checked ledger credits, debits, independent guilds and exact replay', async () => {
+  await withSchema(async (pool,schema,q) => {
+    await runMigrations(pool,await loadMigrations(),schema);
+    const a=await insertGuild(pool,q), b=await insertGuild(pool,q);
+    const credit={amount:30n,causeType:'fixture-reward',causeId:randomUUID(),grantKey:'credit'};
+    const spend={amount:-30n,causeType:'fixture-spend',causeId:randomUUID(),grantKey:'spend'};
+    assert.deepEqual(await applyGoldMovement(pool,a.guild,credit,schema),{balance:30n,replayed:false});
+    await assertGoldLedger(pool,q,a.guild,30n,1);
+    assert.deepEqual(await applyGoldMovement(pool,a.guild,credit,schema),{balance:30n,replayed:true});
+    await assertGoldLedger(pool,q,a.guild,30n,1);
+    await assert.rejects(applyGoldMovement(pool,a.guild,{...credit,amount:31n},schema),/grant key conflict/);
+    await assert.rejects(applyGoldMovement(pool,a.guild,{...credit,causeType:'other'},schema),/grant key conflict/);
+    await assert.rejects(applyGoldMovement(pool,a.guild,{...credit,causeId:randomUUID()},schema),/grant key conflict/);
+    await assert.rejects(applyGoldMovement(pool,a.guild,{...spend,amount:-31n},schema),/insufficient/);
+    await assert.rejects(applyGoldMovement(pool,a.guild,{...spend,amount:0n},schema),/nonzero/);
+    await assert.rejects(applyGoldMovement(pool,randomUUID(),credit,schema),/guild not found/);
+    await assertGoldLedger(pool,q,a.guild,30n,1);
+    assert.deepEqual(await applyGoldMovement(pool,a.guild,spend,schema),{balance:0n,replayed:false});
+    await assertGoldLedger(pool,q,a.guild,0n,2);
+    // Replay returns current balance, never a new ledger movement or historical receipt.
+    assert.deepEqual(await applyGoldMovement(pool,a.guild,credit,schema),{balance:0n,replayed:true});
+    assert.deepEqual(await applyGoldMovement(pool,b.guild,credit,schema),{balance:30n,replayed:false});
+    await assertGoldLedger(pool,q,a.guild,0n,2);
+    await assertGoldLedger(pool,q,b.guild,30n,1);
+  });
+});
+
+test('DEV-009 R-18: concurrent same grant deduplicated and competing spends cannot overspend', async () => {
+  await withSchema(async (pool,schema,q) => {
+    await runMigrations(pool,await loadMigrations(),schema);
+    const {guild}=await insertGuild(pool,q);
+    const credit={amount:10n,causeType:'fixture-reward',causeId:randomUUID(),grantKey:'concurrent-credit'};
+    const credits=await Promise.all([applyGoldMovement(pool,guild,credit,schema),applyGoldMovement(pool,guild,credit,schema)]);
+    assert.deepEqual(credits.map(x=>x.replayed).sort(),[false,true]);
+    assert.ok(credits.every(x=>x.balance===10n));
+    await assertGoldLedger(pool,q,guild,10n,1);
+    const spend={amount:-8n,causeType:'fixture-spend',causeId:randomUUID(),grantKey:'spend-one'};
+    const results=await Promise.allSettled([applyGoldMovement(pool,guild,spend,schema),applyGoldMovement(pool,guild,{...spend,causeId:randomUUID(),grantKey:'spend-two'},schema)]);
+    assert.equal(results.filter(x=>x.status==='fulfilled').length,1);
+    const failure=results.find(x=>x.status==='rejected');
+    assert.ok(failure?.reason instanceof Error);
+    assert.match(failure.reason.message,/insufficient/);
+    await assertGoldLedger(pool,q,guild,2n,2);
+  });
+});
+
+test('DEV-009 R-18: failed balance update rolls back ledger, retry succeeds and bigint remains exact', async () => {
+  await withSchema(async (pool,schema,q) => {
+    await runMigrations(pool,await loadMigrations(),schema);
+    const {guild}=await insertGuild(pool,q);
+    const credit={amount:9_007_199_254_740_993n,causeType:'fixture-reward',causeId:randomUUID(),grantKey:'large-credit'};
+    await pool.query('CREATE FUNCTION '+q+'.reject_test_gold() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION \'injected gold update failure\'; END; $$');
+    await pool.query('CREATE TRIGGER reject_test_gold BEFORE UPDATE OF gold_balance ON '+q+'.guilds FOR EACH ROW EXECUTE FUNCTION '+q+'.reject_test_gold()');
+    await assert.rejects(applyGoldMovement(pool,guild,credit,schema),/injected gold update failure/);
+    await assertGoldLedger(pool,q,guild,0n,0);
+    await pool.query('DROP TRIGGER reject_test_gold ON '+q+'.guilds');
+    assert.deepEqual(await applyGoldMovement(pool,guild,credit,schema),{balance:credit.amount,replayed:false});
+    await assertGoldLedger(pool,q,guild,credit.amount,1);
+    const topup={amount:9_223_372_036_854_775_807n-credit.amount,causeType:'fixture-reward',causeId:randomUUID(),grantKey:'topup'};
+    assert.deepEqual(await applyGoldMovement(pool,guild,topup,schema),{balance:9_223_372_036_854_775_807n,replayed:false});
+    await assertGoldLedger(pool,q,guild,9_223_372_036_854_775_807n,2);
+    await assert.rejects(applyGoldMovement(pool,guild,{...topup,amount:1n,grantKey:'overflow'},schema),/overflow/);
+    await assertGoldLedger(pool,q,guild,9_223_372_036_854_775_807n,2);
   });
 });

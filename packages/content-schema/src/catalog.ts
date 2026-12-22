@@ -1,4 +1,4 @@
-import { boolean, dictionary, integer, list, literal, object, oneOf, positiveFinite, reject, text, token } from './schema.js';
+import { boolean, dictionary, integer, list, literal, object, oneOf, reject, text, token } from './schema.js';
 export { CatalogValidationError } from './schema.js';
 
 const positive = integer(1);
@@ -40,7 +40,16 @@ const parseDefinitions = object({
     failureRecoverySeconds: nonnegative
   }))
 });
-const curve = object({ base: positive, exponent: positiveFinite });
+// Exact decimal exponents supported by ms1-rules-v1 (positive tenths 0.1–10).
+export function isSupportedXpExponent(input: unknown): input is number {
+  return typeof input === 'number' && Number.isFinite(input) && input >= 0.1 && input <= 10 &&
+    Math.round(input * 10) / 10 === input;
+}
+function xpExponent(input: unknown, path: string): number {
+  if (!isSupportedXpExponent(input)) reject(path, 'expected XP exponent in positive tenths 0.1–10');
+  return input;
+}
+const curve = object({ base: positive, exponent: xpExponent });
 const parseBalance = object({
   recruitment: object({
     candidateCount: positive, rotationSeconds: positive, standardPriceGold: nonnegative,

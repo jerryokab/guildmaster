@@ -113,6 +113,8 @@ const invalidCases: Array<{ name: string; path: string[]; value: unknown; errorP
   {name:'capacity decreases',path:['balance','guild','capacitySteps','1','slots'],value:1,errorPath:'catalog.balance.guild.capacitySteps[1].slots'},
   {name:'zero training threshold',path:['balance','training','points','0','baseValue'],value:0,errorPath:'catalog.balance.training.points[0].baseValue'},
   {name:'duplicate training threshold',path:['balance','training','points','1','baseValue'],value:1,errorPath:'catalog.balance.training.points[1].baseValue'},
+  {name:'unsupported XP exponent precision',path:['balance','xp','guild','exponent'],value:1.55,errorPath:'catalog.balance.xp.guild.exponent'},
+  {name:'unsupported XP exponent range',path:['balance','xp','member','exponent'],value:10.1,errorPath:'catalog.balance.xp.member.exponent'},
   {name:'invalid XP curve',path:['balance','xp','guild','exponent'],value:Infinity,errorPath:'catalog.balance.xp.guild.exponent'},
   {name:'unsupported chance precision',path:['balance','chance','displayDecimals'],value:2,errorPath:'catalog.balance.chance.displayDecimals'},
   {name:'duplicate risk threshold',path:['balance','chance','risk','1','minPercent'],value:100,errorPath:'catalog.balance.chance.risk[1].minPercent'},
