@@ -1,2 +1,2 @@
 # Content schema boundary
-MS0 placeholder. Typed and versioned catalogue validation is DEV-007 (MS1); no gameplay content is active yet.
+DEV-007, ADR-0010. Pure strict TypeScript runtime validation: `validateCatalog(unknown)` returns a typed bundle or CatalogValidationError with field path. `loadCatalog()` reads the four known files in the baseline release; trusted tooling may select a release directory. No runtime/game engine integration or DB import yet. `npm test` checks the actual release and negative/synthetic contracts. Unsupported mechanics must be added explicitly to future schema and rule-handler versions.

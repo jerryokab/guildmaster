@@ -1,0 +1,78 @@
+{
+  "schemaVersion": 1,
+  "releaseId": "ms1-v1",
+  "rulesVersionId": "ms1-rules-v1",
+  "saveSchemaVersion": 1,
+  "definitions": [
+    {
+      "kind": "attribute",
+      "id": "strength",
+      "version": 1
+    },
+    {
+      "kind": "attribute",
+      "id": "agility",
+      "version": 1
+    },
+    {
+      "kind": "attribute",
+      "id": "intelligence",
+      "version": 1
+    },
+    {
+      "kind": "class",
+      "id": "class.knight",
+      "version": 1
+    },
+    {
+      "kind": "category",
+      "id": "combat",
+      "version": 1
+    },
+    {
+      "kind": "category",
+      "id": "rescue",
+      "version": 1
+    },
+    {
+      "kind": "category",
+      "id": "scouting",
+      "version": 1
+    },
+    {
+      "kind": "category",
+      "id": "investigation",
+      "version": 1
+    },
+    {
+      "kind": "category",
+      "id": "escort",
+      "version": 1
+    },
+    {
+      "kind": "effect",
+      "id": "attribute_bonus",
+      "version": 1
+    },
+    {
+      "kind": "mission",
+      "id": "M001",
+      "version": 1
+    },
+    {
+      "kind": "mission",
+      "id": "M002",
+      "version": 1
+    },
+    {
+      "kind": "mission",
+      "id": "M003",
+      "version": 1
+    },
+    {
+      "kind": "mission",
+      "id": "M004",
+      "version": 1
+    }
+  ]
+}

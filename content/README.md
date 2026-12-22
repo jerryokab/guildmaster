@@ -1,2 +1,2 @@
 # Content
-MS0 contains no active content. Approved work-in-progress source material lives in docs/design. MS1 will transcribe definitions, balance, and English language resources.
+The MS1 development catalog is `releases/ms1-v1/`: manifest, definitions, balance, and English text resources. Source is docs/design/Content-Package.md and Balance-Design-Document.md; ADR-0010 defines the reviewed scope. Only M001–M004, the first class profile, attributes/categories/effect declaration and working balance configuration are included. Keep earlier release directories immutable and append a new version for revisions. No item or side/choice activation, DB seeding, runtime integration or published game. The original source documents are preserved.

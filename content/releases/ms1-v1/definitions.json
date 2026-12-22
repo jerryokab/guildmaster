@@ -1,0 +1,224 @@
+{
+  "attributes": [
+    {
+      "id": "strength",
+      "version": 1,
+      "labelKey": "attribute.strength.label"
+    },
+    {
+      "id": "agility",
+      "version": 1,
+      "labelKey": "attribute.agility.label"
+    },
+    {
+      "id": "intelligence",
+      "version": 1,
+      "labelKey": "attribute.intelligence.label"
+    }
+  ],
+  "classes": [
+    {
+      "id": "class.knight",
+      "version": 1,
+      "labelKey": "class.knight.label",
+      "recruitable": true,
+      "profile": {
+        "totalMin": 18,
+        "totalMax": 22,
+        "attributes": [
+          {
+            "attributeId": "strength",
+            "min": 7,
+            "typical": 9,
+            "max": 11
+          },
+          {
+            "attributeId": "agility",
+            "min": 4,
+            "typical": 6,
+            "max": 8
+          },
+          {
+            "attributeId": "intelligence",
+            "min": 3,
+            "typical": 5,
+            "max": 7
+          }
+        ]
+      }
+    }
+  ],
+  "categories": [
+    {
+      "id": "combat",
+      "version": 1,
+      "labelKey": "category.combat.label"
+    },
+    {
+      "id": "rescue",
+      "version": 1,
+      "labelKey": "category.rescue.label"
+    },
+    {
+      "id": "scouting",
+      "version": 1,
+      "labelKey": "category.scouting.label"
+    },
+    {
+      "id": "investigation",
+      "version": 1,
+      "labelKey": "category.investigation.label"
+    },
+    {
+      "id": "escort",
+      "version": 1,
+      "labelKey": "category.escort.label"
+    }
+  ],
+  "effects": [
+    {
+      "id": "attribute_bonus",
+      "version": 1,
+      "handler": "attribute_bonus",
+      "labelKey": "effect.attribute_bonus.label"
+    }
+  ],
+  "missions": [
+    {
+      "id": "M001",
+      "version": 1,
+      "titleKey": "mission.M001.title",
+      "offerKey": "mission.M001.offer",
+      "successKey": "mission.M001.success",
+      "failureKey": "mission.M001.failure",
+      "categoryId": "combat",
+      "allowedClassIds": [
+        "class.knight"
+      ],
+      "memberLevelMin": 1,
+      "guildLevelMin": 1,
+      "participants": {
+        "min": 1,
+        "max": 1
+      },
+      "mainAttributes": [
+        {
+          "attributeId": "strength",
+          "weight": 1
+        }
+      ],
+      "difficulty": 7,
+      "durationSeconds": 60,
+      "repeatability": "intro_once",
+      "ruleType": "attribute_ratio",
+      "successRewards": {
+        "gold": 5,
+        "memberXp": 10,
+        "guildXp": 3
+      },
+      "failureRecoverySeconds": 0
+    },
+    {
+      "id": "M002",
+      "version": 1,
+      "titleKey": "mission.M002.title",
+      "offerKey": "mission.M002.offer",
+      "successKey": "mission.M002.success",
+      "failureKey": "mission.M002.failure",
+      "categoryId": "combat",
+      "allowedClassIds": [
+        "class.knight"
+      ],
+      "memberLevelMin": 1,
+      "guildLevelMin": 1,
+      "participants": {
+        "min": 1,
+        "max": 1
+      },
+      "mainAttributes": [
+        {
+          "attributeId": "strength",
+          "weight": 1
+        }
+      ],
+      "difficulty": 9,
+      "durationSeconds": 300,
+      "repeatability": "repeatable",
+      "ruleType": "attribute_ratio",
+      "successRewards": {
+        "gold": 10,
+        "memberXp": 15,
+        "guildXp": 5
+      },
+      "failureRecoverySeconds": 180
+    },
+    {
+      "id": "M003",
+      "version": 1,
+      "titleKey": "mission.M003.title",
+      "offerKey": "mission.M003.offer",
+      "successKey": "mission.M003.success",
+      "failureKey": "mission.M003.failure",
+      "categoryId": "rescue",
+      "allowedClassIds": [
+        "class.knight"
+      ],
+      "memberLevelMin": 1,
+      "guildLevelMin": 1,
+      "participants": {
+        "min": 1,
+        "max": 1
+      },
+      "mainAttributes": [
+        {
+          "attributeId": "agility",
+          "weight": 1
+        }
+      ],
+      "difficulty": 7,
+      "durationSeconds": 180,
+      "repeatability": "repeatable",
+      "ruleType": "attribute_ratio",
+      "successRewards": {
+        "gold": 10,
+        "memberXp": 15,
+        "guildXp": 5
+      },
+      "failureRecoverySeconds": 0
+    },
+    {
+      "id": "M004",
+      "version": 1,
+      "titleKey": "mission.M004.title",
+      "offerKey": "mission.M004.offer",
+      "successKey": "mission.M004.success",
+      "failureKey": "mission.M004.failure",
+      "categoryId": "investigation",
+      "allowedClassIds": [
+        "class.knight"
+      ],
+      "memberLevelMin": 1,
+      "guildLevelMin": 1,
+      "participants": {
+        "min": 1,
+        "max": 1
+      },
+      "mainAttributes": [
+        {
+          "attributeId": "intelligence",
+          "weight": 1
+        }
+      ],
+      "difficulty": 7,
+      "durationSeconds": 240,
+      "repeatability": "repeatable",
+      "ruleType": "attribute_ratio",
+      "successRewards": {
+        "gold": 10,
+        "memberXp": 15,
+        "guildXp": 5
+      },
+      "failureRecoverySeconds": 0
+    }
+  ]
+}

@@ -1,0 +1,114 @@
+{
+  "recruitment": {
+    "candidateCount": 3,
+    "rotationSeconds": 21600,
+    "standardPriceGold": 30,
+    "firstPriceGold": 0,
+    "pricePercentPerPoint": 5,
+    "memberStartLevel": 1,
+    "memberStartXp": 0
+  },
+  "guild": {
+    "startingGold": 0,
+    "startingLevel": 1,
+    "startingXp": 0,
+    "capacitySteps": [
+      {
+        "level": 1,
+        "slots": 2
+      },
+      {
+        "level": 2,
+        "slots": 3
+      },
+      {
+        "level": 4,
+        "slots": 4
+      },
+      {
+        "level": 6,
+        "slots": 5
+      },
+      {
+        "level": 8,
+        "slots": 6
+      },
+      {
+        "level": 10,
+        "slots": 7
+      }
+    ]
+  },
+  "xp": {
+    "member": {
+      "base": 50,
+      "exponent": 1.5
+    },
+    "guild": {
+      "base": 40,
+      "exponent": 1.6
+    }
+  },
+  "training": {
+    "gain": 1,
+    "priceGold": 0,
+    "points": [
+      {
+        "baseValue": 1,
+        "seconds": 120
+      },
+      {
+        "baseValue": 5,
+        "seconds": 300
+      },
+      {
+        "baseValue": 10,
+        "seconds": 900
+      },
+      {
+        "baseValue": 20,
+        "seconds": 2700
+      },
+      {
+        "baseValue": 30,
+        "seconds": 5400
+      },
+      {
+        "baseValue": 50,
+        "seconds": 14400
+      }
+    ],
+    "tailSecondsPerPoint": 600
+  },
+  "mission": {
+    "failureMemberXpPercent": 20,
+    "boardSlots": 5,
+    "urgentPercent": 5,
+    "declineRefillSeconds": 900
+  },
+  "chance": {
+    "displayDecimals": 1,
+    "risk": [
+      {
+        "minPercent": 100,
+        "labelKey": "risk.100.label"
+      },
+      {
+        "minPercent": 80,
+        "labelKey": "risk.80.label"
+      },
+      {
+        "minPercent": 60,
+        "labelKey": "risk.60.label"
+      },
+      {
+        "minPercent": 40,
+        "labelKey": "risk.40.label"
+      },
+      {
+        "minPercent": 0,
+        "labelKey": "risk.0.label"
+      }
+    ]
+  }
+}
