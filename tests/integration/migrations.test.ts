@@ -18,6 +18,10 @@ import { loadCatalog } from '../../packages/content-schema/src/load.js';
 import { createApi } from '../../apps/api/src/server.js';
 import { commandErrorResponse } from '../../apps/api/src/command-errors.js';
 
+import { registerCatalog } from '../../packages/persistence/src/catalog-registry.js';
+import { readRecruitment, hireCandidate } from '../../packages/persistence/src/recruitment.js';
+import { createTestClock } from '../../packages/test-support/src/fixtures.js';
+
 async function withSchema(fn: (pool: pg.Pool, schema: string, quoted: string) => Promise<void>) {
   const pool = createTestPool(process.env.TEST_DATABASE_URL);
   const schema = 'guildmaster_test_' + randomUUID().replaceAll('-', '');
@@ -727,5 +731,147 @@ test('DEV-011 isolated API injection exposes safe founding DTO and rejects inval
       assert.equal(duplicate.statusCode,409);
       assert.equal(duplicate.json().error.code,'GUILD_EXISTS');
     } finally { await app.close(); }
+  });
+});
+
+test('DEV-012 migration 0007 preserves version-6 data and registration rejects changed same release',async()=>{
+  await withSchema(async(pool,schema,q)=>{
+    const sources=await loadMigrations();
+    await runMigrations(pool,sources.slice(0,6),schema);
+    const old=await insertGuild(pool,q);
+    const before=await findOwnedGuild(pool,old.account,old.guild,schema);
+    const oldHistory=await history(pool,q);
+    await assert.rejects(runMigrations(pool,[...sources.slice(0,6),{...sources[6]!,sql:sources[6]!.sql+'\nSELECT * FROM missing_table;'}],schema),{code:'42P01'});
+    assert.deepEqual(await history(pool,q),oldHistory);
+    assert.equal(await runMigrations(pool,sources,schema),1);
+    assert.equal(await runMigrations(pool,sources,schema),0);
+    assert.deepEqual(await findOwnedGuild(pool,old.account,old.guild,schema),before);
+    const c=await loadCatalog();
+    await Promise.all([registerCatalog(pool,c,schema),registerCatalog(pool,c,schema)]);
+    assert.equal((await pool.query('SELECT * FROM '+q+'.content_definitions')).rowCount,c.manifest.definitions.length);
+    const changed=structuredClone(c);changed.balance.recruitment.standardPriceGold=31;
+    await assert.rejects(registerCatalog(pool,changed,schema),/catalog not registered or version mismatch/);
+    const differentRelease=structuredClone(c);differentRelease.manifest.releaseId='test-release-conflict';
+    differentRelease.definitions.classes[0]!.profile.attributes[0]!.typical=8;
+    await assert.rejects(registerCatalog(pool,differentRelease,schema),/immutable content definition mismatch/);
+    assert.equal((await pool.query('SELECT * FROM '+q+'.content_releases')).rowCount,1);
+  });
+});
+
+test('DEV-012 stable pool, first free, paid hire, stale quote, isolation, slot race and rollback',async()=>{
+  await withSchema(async(pool,schema,q)=>{
+    await runMigrations(pool,await loadMigrations(),schema);
+    const catalog=await loadCatalog();await registerCatalog(pool,catalog,schema);
+    async function owner(label:string){
+      const account=randomUUID();
+      await pool.query('INSERT INTO '+q+'.accounts(id) VALUES ($1)',[account]);
+      await pool.query('INSERT INTO '+q+'.account_identities VALUES ($1,$2,$3)',['test-issuer',label,account]);
+      const verifier=createTestVerifier(new Map([['token',{issuer:'test-issuer',subject:label,expiresAt:Date.now()+600000,revoked:false}]]),'test');
+      const p=await resolvePrincipal(verifier,accountLookup(pool,schema),'token');
+      const p2=await resolvePrincipal(verifier,accountLookup(pool,schema),'token');
+      const guild=await createGuild(pool,p,catalog,{client_request_id:'create',payload:{name:'IronGuard',banner:{color:'red',pattern:'solid'}}},schema);
+      return {p,p2,guild:guild.id};
+    }
+    const a=await owner('alice'),b=await owner('bob');
+    const anchor=(await pool.query<{created_at:Date}>('SELECT created_at FROM '+q+'.guilds WHERE id=$1',[a.guild])).rows[0]!.created_at;
+    // Use a trusted injected fixture clock, advanced across exact boundaries.
+    const clock=createTestClock(new Date(anchor.getTime()+1000),'test');
+    let draws=0;
+    // Select the center-total tuple (index found from the approved ordered feasible set).
+    let seq=0;
+    const random={next:()=>{draws++;const i=seq++;return i%3===2?(i===2?0.99:0.5):0;}};
+    const services={clock:clock.clock,random};
+    const read=(x:typeof a,p=x.p)=>readRecruitment(pool,p,x.guild,catalog,services,schema);
+    const hire=(x:typeof a,id:string,key:string,price:string,p=x.p)=>hireCandidate(pool,p,x.guild,id,catalog,{client_request_id:key,payload:{expected_price:price}},services,schema);
+    const [first,again]=await Promise.all([read(a),read(a,a.p2)]);
+    assert.deepEqual(again,first);assert.equal(draws,9);
+    assert.equal(first.candidates.length,3);assert.ok(first.candidates.every(x=>x.price==='0'));
+    assert.equal(first.member_count,0);assert.equal(first.gold_balance,'0');assert.equal(first.member_capacity,2);
+    assert.equal(new Set(first.candidates.map(c=>c.name)).size,3);
+    await assert.rejects(readRecruitment(pool,b.p,a.guild,catalog,services,schema),/NOT_FOUND/);
+    await assert.rejects(readRecruitment(pool,{accountId:randomUUID()},a.guild,catalog,services,schema),/UNAUTHENTICATED/);
+    const top=first.candidates[0]!;
+    assert.equal(top.attributes.reduce((n,x)=>n+Number(x.value),0),22);
+    await assert.rejects(hire(b,top.id,'foreign','0'),/NOT_FOUND/);
+    const firstResult=await hire(a,top.id,'free','0');
+    assert.equal(firstResult.paid_gold,'0');assert.equal(firstResult.gold_balance,'0');assert.equal(firstResult.member_count,1);
+    assert.equal(firstResult.level,'1');assert.equal(firstResult.xp,'0');assert.deepEqual(firstResult.attributes,top.attributes);
+    assert.equal(firstResult.class_id,top.class_id);
+    assert.deepEqual(await hire(a,top.id,'free','0',a.p2),firstResult);
+    await assert.rejects(hire(a,top.id,'free','1'),/RECEIPT_CONFLICT/);
+    await assert.rejects(hire(a,top.id,'duplicate','0'),/CANDIDATE_UNAVAILABLE/);
+    const left=await read(a);
+    assert.equal(left.pool_id,first.pool_id);assert.equal(left.candidates.length,2);
+    const [x,y]=left.candidates;assert.ok(x&&y);
+    assert.equal(x.price,'30');assert.equal(y.price,'30');
+    await assert.rejects(hire(a,x.id,'stale-free','0'),/PRICE_CHANGED/);
+    await assert.rejects(hire(a,x.id,'no-funds','30'),/INSUFFICIENT_GOLD/);
+    await applyGoldMovement(pool,a.guild,{amount:29n,causeType:'fixture',causeId:randomUUID(),grantKey:'fixture-credit1'},schema);
+    await assert.rejects(hire(a,x.id,'29','30'),/INSUFFICIENT_GOLD/);
+    await applyGoldMovement(pool,a.guild,{amount:1n,causeType:'fixture',causeId:randomUUID(),grantKey:'fixture-credit2'},schema);
+    // A receipt write failure occurs after member/attr/ledger/balance/candidate writes.
+    await pool.query('ALTER TABLE '+q+".command_receipts ADD CONSTRAINT fixture_reject_receipt CHECK (client_request_id <> 'broken')");
+    await assert.rejects(hire(a,x.id,'broken','30'),{code:'23514'});
+    assert.equal((await read(a)).gold_balance,'30');assert.equal((await read(a)).member_count,1);
+    assert.deepEqual((await read(a)).candidates,left.candidates);
+    assert.equal((await pool.query('SELECT * FROM '+q+'.economy_ledger WHERE guild_id=$1 AND amount<0',[a.guild])).rowCount,0);
+    assert.equal((await pool.query('SELECT * FROM '+q+'.member_attributes WHERE guild_id=$1',[a.guild])).rowCount,3);
+    await pool.query('ALTER TABLE '+q+'.command_receipts DROP CONSTRAINT fixture_reject_receipt');
+    const race=await Promise.allSettled([hire(a,x.id,'broken','30'),hire(a,y.id,'race','30',a.p2)]);
+    assert.equal(race.filter(r=>r.status==='fulfilled').length,1);
+    const rejected=race.find(r=>r.status==='rejected');assert.ok(rejected&&rejected.status==='rejected');assert.match(String(rejected.reason),/GUILD_FULL/);
+    const full=await read(a);assert.equal(full.gold_balance,'0');assert.equal(full.member_count,2);assert.equal(full.candidates.length,1);
+    await applyGoldMovement(pool,a.guild,{amount:100n,causeType:'fixture',causeId:randomUUID(),grantKey:'fixture-credit3'},schema);
+    await assert.rejects(hire(a,full.candidates[0]!.id,'full','30'),/GUILD_FULL/);
+    assert.equal((await pool.query('SELECT sum(amount)::text AS total FROM '+q+'.economy_ledger WHERE guild_id=$1',[a.guild])).rows[0]?.total,'100');
+    assert.equal((await read(a)).gold_balance,'100');
+    await assert.rejects(pool.query('UPDATE '+q+'.recruitment_candidates SET name=$2 WHERE id=$1',[top.id,'Changed']),{code:'55000'});
+    await assert.rejects(pool.query('UPDATE '+q+'.recruitment_candidates SET hired_member_id=NULL WHERE id=$1',[top.id]),{code:'55000'});
+    await assert.rejects(pool.query('DELETE FROM '+q+'.recruitment_pools WHERE id=$1',[first.pool_id]),{code:'55000'});
+    // One millisecond before, exactly at, and several unseen epochs later.
+    clock.advanceBy(21600000-1001);
+    assert.equal((await read(a)).pool_id,first.pool_id);
+    clock.advanceBy(1);
+    const rotated=await read(a);assert.notEqual(rotated.pool_id,first.pool_id);assert.equal(rotated.candidates.length,3);
+    assert.ok(rotated.candidates.every(c=>c.price==='30'&&!first.candidates.some(old=>old.id===c.id)));
+    await assert.rejects(hire(a,full.candidates[0]!.id,'expired','30'),/CANDIDATE_UNAVAILABLE/);
+    assert.deepEqual(await hire(a,top.id,'free','0'),firstResult);
+    clock.advanceBy(3*86400000);
+    const offline=await read(a);assert.notEqual(offline.pool_id,rotated.pool_id);
+    assert.equal((await pool.query('SELECT * FROM '+q+'.recruitment_pools WHERE guild_id=$1',[a.guild])).rowCount,3);
+    const other=await read(b);
+    assert.equal(other.member_count,0);assert.ok(other.candidates.every(c=>c.price==='0'));
+    const freeRace=await Promise.allSettled([hire(b,other.candidates[0]!.id,'free-a','0'),hire(b,other.candidates[1]!.id,'free-b','0',b.p2)]);
+    assert.equal(freeRace.filter(r=>r.status==='fulfilled').length,1);
+    const freeRejected=freeRace.find(r=>r.status==='rejected');assert.ok(freeRejected&&freeRejected.status==='rejected');assert.match(String(freeRejected.reason),/PRICE_CHANGED/);
+    // Synthetic dismissal state only; no dismissal use case shipped. Never reset first-free.
+    await pool.query('UPDATE '+q+'.members SET dismissed_at=created_at WHERE guild_id=$1',[b.guild]);
+    const history=await read(b);assert.equal(history.member_count,0);assert.ok(history.candidates.every(x=>x.price==='30'));
+  });
+});
+
+test('DEV-012 synthetic second class can be registered and recruited without changing rule code',async()=>{
+  await withSchema(async(pool,schema,q)=>{
+    await runMigrations(pool,await loadMigrations(),schema);
+    const c=await loadCatalog(), extra=structuredClone(c.definitions.classes[0]!);
+    c.manifest.releaseId='synthetic-recruitment';
+    extra.id='class.synthetic';extra.labelKey='class.synthetic.label';
+    c.en.texts[extra.labelKey]='Synthetic';
+    c.definitions.classes.push(extra);c.manifest.definitions.push({kind:'class',id:extra.id,version:extra.version});
+    await registerCatalog(pool,c,schema);
+    const account=randomUUID();
+    await pool.query('INSERT INTO '+q+'.accounts(id) VALUES ($1)',[account]);
+    await pool.query('INSERT INTO '+q+'.account_identities VALUES ($1,$2,$3)',['test-issuer','synthetic',account]);
+    const verifier=createTestVerifier(new Map([['token',{issuer:'test-issuer',subject:'synthetic',expiresAt:Date.now()+600000,revoked:false}]]),'test');
+    const p=await resolvePrincipal(verifier,accountLookup(pool,schema),'token');
+    const guild=await createGuild(pool,p,c,{client_request_id:'create',payload:{name:'Synthetic',banner:{color:'red',pattern:'solid'}}},schema);
+    const now=new Date(Date.now()+1000), services={clock:{now:()=>now},random:{next:()=>0.99}};
+    const list=await readRecruitment(pool,p,guild.id,c,services,schema);
+    assert.ok(list.candidates.every(x=>x.class_id===extra.id));
+    const candidate=list.candidates[0]!;
+    const hired=await hireCandidate(pool,p,guild.id,candidate.id,c,{client_request_id:'hire',payload:{expected_price:'0'}},services,schema);
+    assert.equal(hired.class_id,extra.id);
+    assert.deepEqual(hired.attributes,candidate.attributes);
+    assert.equal((await pool.query('SELECT class_definition_id FROM '+q+'.members WHERE id=$1',[hired.member_id])).rows[0]?.class_definition_id,extra.id);
   });
 });
