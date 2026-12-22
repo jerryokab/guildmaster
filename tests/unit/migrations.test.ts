@@ -6,7 +6,8 @@ import { createLocalMigrationPool, createTestPool } from '../../packages/persist
 test('migration manifest is contiguous and checksummed', async () => {
   const sources = await loadMigrations();
   const entries = validateMigrations(sources);
-  assert.deepEqual(entries.map(m => m.version), [1, 2]);
+  assert.deepEqual(entries.slice(0, 4).map(m => m.version), [1, 2, 3, 4]);
+  assert.deepEqual(entries.map(m => m.version), sources.map((_, i) => i + 1));
   assert.match(entries[0]!.checksum, /^[a-f0-9]{64}$/);
   assert.notEqual(entries[0]!.checksum, validateMigrations([{name: sources[0]!.name, sql: sources[0]!.sql + '\n'}])[0]!.checksum);
   for (const invalid of [[], sources.slice(1), [...sources, sources[0]!], [{name: '0001_invalid.sql', sql: ' '}],
