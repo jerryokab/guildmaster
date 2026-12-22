@@ -1,6 +1,6 @@
 # Roadmap
 
-## Current stage: MS1 Domain Foundation — DEV-013 (first functional UI)
+## Current stage: MS1 Domain Foundation — DEV-014 (Q1 foundation review)
 Product Owner approved Greenlight and stack. Private remote and exact foundation tree verified in jerryokab/guildmaster. MS0 gate approved for transition to MS1 technical preparation on 2026-12-22; see [MS0 review](qa/ms0-review.md). No public release, real accounts or gameplay.
 
 - DEV-001: Pass; approved scope/stack/private repo and matching foundation import, documented review workflow.
@@ -16,3 +16,5 @@ DEV-012 accepted [PR #23](https://github.com/jerryokab/guildmaster/pull/23#issue
 DEV-013 implementation: scoped roster/read models, verified-principal HTTP adapter, responsive English founding/Guild/Members/Recruit UI and isolated browser fixture composition; [QA](qa/dev-013.md). Acceptance requires exact-head CI, technical/QA review and postmerge verification in PR conversation. Next DEV-014 Q1 foundation gate. No real login, deployed gameplay API, final graphics or publication.
 
 DEV-013 PR #25 / CI #113 passed, merged; main CI #114 found a mobile navigation overlap. DEV-013 acceptance pending follow-up responsive layout fix and green main CI. No progression to DEV-014 until then.
+
+DEV-013 accepted after [PR #26](https://github.com/jerryokab/guildmaster/pull/26#issuecomment-7951955815) / [main CI #118](https://github.com/jerryokab/guildmaster/actions/runs/51064215266), 76 unit / 22 real PostgreSQL, Chrome desktop and emulated mobile; all candidate buttons reachable. DEV-014 Q0: [gate plan](qa/dev-014-q0.md). No MS1 acceptance until Q1 pass; next DEV-015 only after gate.
