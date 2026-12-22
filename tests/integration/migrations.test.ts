@@ -875,3 +875,70 @@ test('DEV-012 synthetic second class can be registered and recruited without cha
     assert.equal((await pool.query('SELECT class_definition_id FROM '+q+'.members WHERE id=$1',[hired.member_id])).rows[0]?.class_definition_id,extra.id);
   });
 });
+
+test('DEV-013 HTTP verified founding, roster and recruitment; two isolated accounts and safe errors',async()=>{
+  await withSchema(async(pool,schema,q)=>{
+    await runMigrations(pool,await loadMigrations(),schema);
+    const catalog=await loadCatalog();
+    await registerCatalog(pool,catalog,schema);
+    const accounts=[randomUUID(),randomUUID()];
+    for(const [i,id] of accounts.entries()){
+      await pool.query('INSERT INTO '+q+'.accounts(id) VALUES ($1)',[id]);
+      await pool.query('INSERT INTO '+q+'.account_identities VALUES ($1,$2,$3)',['dev013-fixture',String(i),id]);
+    }
+    const verifier=createTestVerifier(new Map(accounts.map((_,i)=>[String(i),{issuer:'dev013-fixture',subject:String(i),expiresAt:Date.now()+600000,revoked:false}])));
+    let token:string|undefined;
+    // Injection-only server-side fixture selection; no identity from HTTP.
+    const api=createApi(false,{pool,catalog,schema,principal:()=>resolvePrincipal(verifier,accountLookup(pool,schema),token)});
+    const founding=(name:string)=>({client_request_id:'create',payload:{name,banner:{color:'blue',pattern:'solid'}}});
+    try{
+      assert.equal((await api.inject({method:'GET',url:'/api/guild'})).statusCode,401);
+      token='0';
+      const absent=await api.inject({method:'GET',url:'/api/guild'});
+      assert.equal(absent.statusCode,404);
+      assert.equal(absent.json().error.code,'NOT_FOUND');
+      assert.equal((await api.inject({method:'POST',url:'/api/guild',payload:founding('Å-')})).statusCode,400);
+      const made=await api.inject({method:'POST',url:'/api/guild',payload:founding('Ironwood')});
+      assert.equal(made.statusCode,200);
+      const a=made.json();
+      assert.equal(a.gold_balance,'0');assert.equal(a.member_count,0);
+      assert.equal(made.headers['cache-control'],'no-store');
+      assert.deepEqual((await api.inject({method:'POST',url:'/api/guild',payload:founding('Ironwood')})).json(),a);
+      const base='/api/guild/'+a.id;
+      const rec=await api.inject({method:'GET',url:base+'/recruitment'});
+      assert.equal(rec.statusCode,200);
+      const candidates=rec.json().candidates;
+      assert.equal(candidates.length,3); assert.ok(candidates.every((c:{price:string;class_label:string})=>c.price==='0'&&c.class_label==='Knight'));
+      const candidate=candidates[0];
+      const hirePath=base+'/recruitment/'+candidate.id+'/hire';
+      const hire={client_request_id:'hire',payload:{expected_price:'0'}};
+      const forged=await api.inject({method:'POST',url:hirePath,payload:{...hire,payload:{expected_price:'0',strength:999}}});
+      assert.equal(forged.statusCode,400);
+      const hired=await api.inject({method:'POST',url:hirePath,payload:hire});
+      assert.equal(hired.statusCode,200);
+      assert.deepEqual((await api.inject({method:'POST',url:hirePath,payload:hire})).json(),hired.json());
+      const roster=await api.inject({method:'GET',url:base+'/members'});
+      assert.equal(roster.statusCode,200);
+      assert.equal(roster.json().guild.member_count,1);
+      const member=roster.json().members[0];
+      assert.equal(member.name,candidate.name);assert.equal(member.class_label,candidate.class_label);
+      assert.deepEqual(member.attributes,candidate.attributes);
+      const remaining=(await api.inject({method:'GET',url:base+'/recruitment'})).json().candidates;
+      assert.equal(remaining.length,2);
+      const paid=remaining[0];
+      const noGold=await api.inject({method:'POST',url:base+'/recruitment/'+paid.id+'/hire',payload:{client_request_id:'paid',payload:{expected_price:paid.price}}});
+      assert.equal(noGold.statusCode,409);assert.equal(noGold.json().error.code,'INSUFFICIENT_GOLD');
+      token='1';
+      const b=await api.inject({method:'POST',url:'/api/guild',payload:founding('Ironwood')});
+      assert.equal(b.statusCode,200);assert.notEqual(b.json().id,a.id);
+      for(const path of [base+'/members',base+'/recruitment']){
+        const denied=await api.inject({method:'GET',url:path});
+        assert.equal(denied.statusCode,404);assert.equal(denied.json().error.code,'NOT_FOUND');
+      }
+      assert.equal((await api.inject({method:'POST',url:hirePath,payload:hire})).statusCode,404);
+      assert.equal((await api.inject({method:'GET',url:'/api/guild/'+b.json().id+'/members'})).json().members.length,0);
+      token='0';
+      assert.equal((await api.inject({method:'GET',url:'/api/guild'})).json().id,a.id);
+    }finally{await api.close();}
+  });
+});
