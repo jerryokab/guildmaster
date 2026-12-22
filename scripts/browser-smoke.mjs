@@ -71,6 +71,9 @@ for (const viewport of game ? (process.argv[2] === 'game-mobile' ? [{width:390,h
       assert.ok(initial.every(c=>c.price==='Free'));
       const best=initial.reduce((b,c,i)=>c.stats.reduce((a,v)=>a+v,0)>initial[b].stats.reduce((a,v)=>a+v,0)?i:b,0);
       assert.ok(await execute("return document.documentElement.scrollWidth<=innerWidth"));
+      for(let i=1;i<=3;i++){
+        assert.ok(await execute("const b=document.querySelector('.candidate:nth-child("+i+") button'); b.scrollIntoView({block:'end'}); const r=b.getBoundingClientRect(); return b.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));"),'Candidate '+i+' button must not be obscured by navigation');
+      }
       await click('.candidate:nth-child('+(best+1)+') button');
       await until(()=>execute("return document.querySelector('[role=status]').textContent==='Member recruited.' && !!document.querySelector('.cards article h3')"),'member recruited');
       assert.equal(await execute("return document.querySelector('.cards article h3').textContent"),initial[best].name);

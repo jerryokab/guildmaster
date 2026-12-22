@@ -14,3 +14,5 @@ DEV-006 Done: A PR #7 / main CI #34; B PR #9 / main CI #42; C PR #11 / [main CI 
 DEV-012 accepted [PR #23](https://github.com/jerryokab/guildmaster/pull/23#issuecomment-7951386431) / [main CI #106](https://github.com/jerryokab/guildmaster/actions/runs/51060562589), 76 unit / 21 real PostgreSQL. DEV-013 Q0: [ADR-0016](decisions/0016-dev-013-ui.md); implementation may start after Q0 integration. No new gameplay rules or external sign-in.
 
 DEV-013 implementation: scoped roster/read models, verified-principal HTTP adapter, responsive English founding/Guild/Members/Recruit UI and isolated browser fixture composition; [QA](qa/dev-013.md). Acceptance requires exact-head CI, technical/QA review and postmerge verification in PR conversation. Next DEV-014 Q1 foundation gate. No real login, deployed gameplay API, final graphics or publication.
+
+DEV-013 PR #25 / CI #113 passed, merged; main CI #114 found a mobile navigation overlap. DEV-013 acceptance pending follow-up responsive layout fix and green main CI. No progression to DEV-014 until then.
