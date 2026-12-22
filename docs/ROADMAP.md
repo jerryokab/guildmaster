@@ -1,6 +1,6 @@
 # Roadmap
 
-## Current stage: MS1 Domain Foundation — DEV-014 (Q1 gate pending integration)
+## Current stage: MS2 First Playable Vertical Slice — DEV-015 (activity foundation)
 Product Owner approved Greenlight and stack. Private remote and exact foundation tree verified in jerryokab/guildmaster. MS0 gate approved for transition to MS1 technical preparation on 2026-12-22; see [MS0 review](qa/ms0-review.md). No public release, real accounts or gameplay.
 
 - DEV-001: Pass; approved scope/stack/private repo and matching foundation import, documented review workflow.
@@ -20,3 +20,5 @@ DEV-013 PR #25 / CI #113 passed, merged; main CI #114 found a mobile navigation 
 DEV-013 accepted after [PR #26](https://github.com/jerryokab/guildmaster/pull/26#issuecomment-7951955815) / [main CI #118](https://github.com/jerryokab/guildmaster/actions/runs/51064215266), 76 unit / 22 real PostgreSQL, Chrome desktop and emulated mobile; all candidate buttons reachable. DEV-014 Q0: [gate plan](qa/dev-014-q0.md). No MS1 acceptance until Q1 pass; next DEV-015 only after gate.
 
 DEV-014 Q1: [MS1 review and requirement matrix](qa/ms1-review.md); fresh-schema two-guild HTTP/DB test, all five endpoints tested against five invalid synthetic session cases, snapshot invariance on rejected commands, full foundation regressions. Acceptance requires exact-head successful CI, review, merge, main verification in PR conversation. Next after acceptance: MS2 technical preparation, DEV-015 Q0 (activity state/due events/locking), no new gameplay implementation until Q0. No publication.
+
+DEV-014 accepted: MS1 Q1 PASS [PR #28](https://github.com/jerryokab/guildmaster/pull/28#issuecomment-7952732160) / [main CI #126](https://github.com/jerryokab/guildmaster/actions/runs/51069314177), 76 unit / 23 real PostgreSQL. DEV-015 Q0: [ADR-0017](decisions/0017-dev-015-activity-events.md), internal transactional activity/event primitives only; no new gameplay rules. Implementation after Q0 integration.
