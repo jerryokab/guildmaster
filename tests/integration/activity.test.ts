@@ -1,0 +1,220 @@
+import assert from 'node:assert/strict';
+import {randomUUID} from 'node:crypto';
+import test from 'node:test';
+import {setTimeout as delay} from 'node:timers/promises';
+import type pg from 'pg';
+import {createTestPool} from '../../packages/persistence/src/connection.js';
+import {loadMigrations,migrationSchema,runMigrations} from '../../packages/persistence/src/migrations.js';
+import {loadCatalog} from '../../packages/content-schema/src/load.js';
+import {registerCatalog} from '../../packages/persistence/src/catalog-registry.js';
+import {createTestClock} from '../../packages/test-support/src/fixtures.js';
+import {createTestVerifier} from '../../packages/test-support/src/test-auth.js';
+import {resolvePrincipal} from '../../packages/application/src/principal.js';
+import {accountLookup} from '../../packages/persistence/src/authorized-guild.js';
+import {executeCommand,type CommandDefinition} from '../../packages/persistence/src/command-receipts.js';
+import {exactFields} from '../../packages/contracts/src/command.js';
+import {withGuildActivityTransaction,withLockedActivityScope,claimNextGuildEvent,processGuildEvent,type EventInput,type EventRecord,type Reservation,type GuildActivityScope} from '../../packages/persistence/src/activities.js';
+
+async function fixture(fn:(pool:pg.Pool,schema:string,q:string)=>Promise<void>){
+  const pool=createTestPool(process.env.TEST_DATABASE_URL),schema='guildmaster_test_'+randomUUID().replaceAll('-',''),q=migrationSchema(schema);
+  let owned=false;
+  try{
+    assert.equal((await pool.query('SELECT current_database() AS name')).rows[0]?.name,'guildmaster_test');
+    assert.equal((await pool.query('SELECT 1 FROM pg_namespace WHERE nspname=$1',[schema])).rowCount,0);
+    owned=true;await runMigrations(pool,await loadMigrations(),schema);
+    await registerCatalog(pool,await loadCatalog(),schema);
+    await fn(pool,schema,q);
+  }finally{try{if(owned)await pool.query('DROP SCHEMA IF EXISTS '+q+' CASCADE');}finally{await pool.end();}}
+}
+async function owner(pool:pg.Pool,q:string,schema:string,label:string){
+  const catalog=await loadCatalog(),def=catalog.definitions.classes[0]!,account=randomUUID(),guild=randomUUID();
+  await pool.query('INSERT INTO '+q+'.accounts(id) VALUES ($1)',[account]);
+  await pool.query('INSERT INTO '+q+'.account_identities VALUES ($1,$2,$3)',['dev015-fixture',label,account]);
+  await pool.query('INSERT INTO '+q+'.guilds(id,owner_account_id,save_schema_version,revision) VALUES ($1,$2,1,0)',[guild,account]);
+  const members=[randomUUID(),randomUUID(),randomUUID()];
+  for(const [i,id] of members.entries()){
+    await pool.query('INSERT INTO '+q+'.members(id,guild_id,class_definition_id,class_definition_version,name,level,xp) VALUES ($1,$2,$3,$4,$5,1,0)',[id,guild,def.id,def.version,label+i]);
+  }
+  await pool.query('UPDATE '+q+'.members SET dismissed_at=created_at WHERE guild_id=$1 AND id=$2',[guild,members[2]]);
+  const verifier=createTestVerifier(new Map([['token',{issuer:'dev015-fixture',subject:label,expiresAt:Date.now()+600000,revoked:false}]]));
+  return {guild,members,principal:await resolvePrincipal(verifier,accountLookup(pool,schema),'token')};
+}
+function input(memberId:string,durationSeconds=10):Reservation{
+  return {memberId,kind:'training',sourceRunId:null,durationSeconds,priority:1,snapshot:{fixture:'reservation'}};
+}
+function claimed(result:Awaited<ReturnType<typeof claimNextGuildEvent>>):EventRecord{
+  assert.equal(result.status,'claimed');
+  if(result.status!=='claimed')throw new Error('Expected claimed event');
+  return result.event;
+}
+async function gameState(pool:pg.Pool,q:string,guild:string){
+  const data:Record<string,unknown>={};
+  for(const table of ['activities','scheduled_events','command_receipts']){
+    data[table]=(await pool.query('SELECT to_jsonb(t) AS row FROM '+q+'.'+table+' t WHERE guild_id=$1 ORDER BY to_jsonb(t)::text',[guild])).rows;
+  }
+  data.guild=(await pool.query('SELECT revision::text,gold_balance::text,xp::text FROM '+q+'.guilds WHERE id=$1',[guild])).rows;
+  return data;
+}
+
+test('DEV-015 reservation: verified receipt race, transaction faults, independent guilds, cancellation and pending decision block',async()=>{
+  await fixture(async(pool,schema,q)=>{
+    const a=await owner(pool,q,schema,'A'),b=await owner(pool,q,schema,'B');
+    const t=createTestClock(new Date('2030-01-01T00:00:00.000Z')),clock=t.clock;
+    const run=<T>(g:string,fn:(scope:GuildActivityScope)=>Promise<T>)=>withGuildActivityTransaction(pool,g,fn,clock,schema);
+    const command=(member:string):CommandDefinition=>({
+      type:'fixture.activity.reserve',scope:{kind:'guild',guildId:a.guild},target:member,
+      validatePayload(raw){exactFields(raw,[]);return {};},
+      mutate(client,scopeId){return withLockedActivityScope(client,scopeId,async scope=>{
+        const activity=await scope.reserveTimedActivity(input(member));
+        return {activity_id:activity.id,due_at:activity.due_at!.toISOString()};
+      },clock,schema);}
+    });
+    const send=(member:string,key:string)=>executeCommand(pool,a.principal,command(member),{client_request_id:key,payload:{}},schema);
+    const member=a.members[0]!,second=a.members[1]!,dismissed=a.members[2]!,foreign=b.members[0]!;
+    const results=await Promise.allSettled([send(member,'one'),send(member,'two')]);
+    const good=results.findIndex(r=>r.status==='fulfilled'),bad=results.find(r=>r.status==='rejected');
+    assert.ok(good>=0&&bad?.status==='rejected');assert.match(String(bad.reason),/MEMBER_BUSY/);
+    const winner=results[good];assert.ok(winner?.status==='fulfilled');
+    const a1=String(winner.value.activity_id);
+    assert.deepEqual(await send(member,good===0?'one':'two'),winner.value);
+    assert.equal((await pool.query('SELECT * FROM '+q+'.activities WHERE guild_id=$1',[a.guild])).rowCount,1);
+    assert.equal((await pool.query('SELECT * FROM '+q+'.scheduled_events WHERE guild_id=$1',[a.guild])).rowCount,1);
+    assert.equal((await pool.query('SELECT * FROM '+q+'.command_receipts WHERE guild_id=$1',[a.guild])).rowCount,1);
+    assert.deepEqual(await run(a.guild,s=>s.memberAvailability(member)),{state:'training',dismissed:false});
+    assert.deepEqual(await run(a.guild,s=>s.memberAvailability(dismissed)),{state:'available',dismissed:true});
+    await assert.rejects(run(a.guild,s=>s.reserveTimedActivity(input(dismissed))),/MEMBER_UNAVAILABLE/);
+    await assert.rejects(run(a.guild,s=>s.reserveTimedActivity(input(foreign))),/NOT_FOUND/);
+    await assert.rejects(run(a.guild,s=>s.completeTimedActivity()),/ACTIVITY_INVALID_STATE/);
+    // A held guild row must not serialize an unrelated guild.
+    let release!:()=>void,entered!:()=>void;
+    const held=new Promise<void>(r=>{release=r;}),ready=new Promise<void>(r=>{entered=r;});
+    const lock=run(a.guild,async()=>{entered();await held;});
+    await ready;
+    try{
+      const unrelated=await Promise.race([run(b.guild,s=>s.reserveTimedActivity(input(foreign,5))),delay(3000).then(()=>{throw new Error('Independent guild blocked');})]);
+      assert.equal(unrelated.guild_id,b.guild);
+    }finally{release();await lock;}
+    const a2=await run(a.guild,s=>s.reserveTimedActivity(input(second,20)));
+    assert.equal(a2.due_at?.toISOString(),'2030-01-01T00:00:20.000Z');
+    await assert.rejects(run(b.guild,s=>s.cancelTraining(a1)),/NOT_FOUND/);
+    const cancelled=await run(a.guild,s=>s.cancelTraining(a1));
+    assert.equal(cancelled.status,'cancelled');assert.equal(cancelled.revision,'1');
+    assert.equal((await run(a.guild,s=>s.memberAvailability(member))).state,'available');
+    const before=await gameState(pool,q,a.guild);
+    await pool.query('ALTER TABLE '+q+".scheduled_events ADD CONSTRAINT fixture_reject_due CHECK (kind <> 'activity.due') NOT VALID");
+    await assert.rejects(run(a.guild,s=>s.reserveTimedActivity(input(member))),{code:'23514'});
+    assert.deepEqual(await gameState(pool,q,a.guild),before);
+    await pool.query('ALTER TABLE '+q+'.scheduled_events DROP CONSTRAINT fixture_reject_due');
+    await pool.query('ALTER TABLE '+q+".command_receipts ADD CONSTRAINT fixture_reject_receipt CHECK (client_request_id <> 'broken') NOT VALID");
+    await assert.rejects(send(member,'broken'),{code:'23514'});
+    assert.deepEqual(await gameState(pool,q,a.guild),before);
+    await pool.query('ALTER TABLE '+q+'.command_receipts DROP CONSTRAINT fixture_reject_receipt');
+    assert.deepEqual(await claimNextGuildEvent(pool,a.guild,clock,1000,schema),{status:'idle'});
+    t.advanceBy(10000);
+    const stale=claimed(await claimNextGuildEvent(pool,a.guild,clock,1000,schema));
+    assert.equal(stale.activity_id,a1);
+    await processGuildEvent(pool,a.guild,stale.id,stale.claim_token!,async s=>{assert.equal(await s.completeTimedActivity(),'stale');},clock,schema);
+    assert.equal((await run(a.guild,s=>s.memberAvailability(member))).state,'available');
+    t.advanceBy(10000);
+    await assert.rejects(run(a.guild,s=>s.cancelTraining(a2.id)),/ACTIVITY_DUE/);
+    t.advanceBy(60000);
+    const late=claimed(await claimNextGuildEvent(pool,a.guild,clock,1000,schema));
+    assert.equal(late.activity_id,a2.id);
+    await assert.rejects(processGuildEvent(pool,a.guild,late.id,late.claim_token!,async()=>{},clock,schema),/ACTIVITY_INVALID_STATE/);
+    await processGuildEvent(pool,a.guild,late.id,late.claim_token!,async s=>{assert.equal(await s.completeTimedActivity(),'completed');},clock,schema);
+    const finish=(await pool.query('SELECT status,finished_at,revision::text FROM '+q+'.activities WHERE id=$1',[a2.id])).rows[0];
+    assert.equal(finish.status,'completed');assert.equal(finish.finished_at.toISOString(),'2030-01-01T00:00:20.000Z');assert.equal(finish.revision,'1');
+    await assert.rejects(run(a.guild,s=>s.cancelTraining(a2.id)),/ACTIVITY_INVALID_STATE/);
+    const retry=await send(member,'broken');assert.ok(retry.activity_id);
+    await run(a.guild,s=>s.cancelTraining(String(retry.activity_id)));
+    // Synthetic pending-decision history only: no game choice handler.
+    const catalog=await loadCatalog(),mission=catalog.definitions.missions[0]!,offer=randomUUID(),missionRun=randomUUID(),activity=randomUUID(),now=clock.now();
+    await pool.query('INSERT INTO '+q+'.board_slots(guild_id,slot_no) VALUES ($1,1)',[a.guild]);
+    await pool.query('INSERT INTO '+q+".mission_offers(id,guild_id,slot_no,template_id,template_version,content_release_id,snapshot,generated_at,status) VALUES ($1,$2,1,$3,$4,$5,'{}',$6,'taken')",[offer,a.guild,mission.id,mission.version,catalog.manifest.releaseId,now]);
+    await pool.query('INSERT INTO '+q+".mission_runs(id,guild_id,offer_id,rules_version_id,snapshot,status,started_at) VALUES ($1,$2,$3,$4,'{}','awaiting_decision',$5)",[missionRun,a.guild,offer,catalog.manifest.rulesVersionId,now]);
+    await pool.query('INSERT INTO '+q+".mission_participants(guild_id,run_id,member_id,snapshot) VALUES ($1,$2,$3,'{}')",[a.guild,missionRun,member]);
+    await pool.query('INSERT INTO '+q+".activities(id,guild_id,member_id,source_run_id,kind,status,snapshot,started_at,revision) VALUES ($1,$2,$3,$4,'mission','awaiting_decision','{}',$5,0)",[activity,a.guild,member,missionRun,now]);
+    assert.deepEqual(await run(a.guild,s=>s.memberAvailability(member)),{state:'awaiting_decision',dismissed:false});
+    await assert.rejects(run(a.guild,s=>s.reserveTimedActivity(input(member))),/MEMBER_BUSY/);
+    await assert.rejects(run(a.guild,s=>s.cancelTraining(activity)),/ACTIVITY_INVALID_STATE/);
+    assert.equal((await pool.query('SELECT * FROM '+q+'.economy_ledger')).rowCount,0);
+  });
+});
+
+test('DEV-015 event queue: deterministic order, durable lease, retry after rollback, logical chained start and processed replay',async()=>{
+  await fixture(async(pool,schema,q)=>{
+    const a=await owner(pool,q,schema,'A'),b=await owner(pool,q,schema,'B');
+    const t=createTestClock(new Date('2030-01-01T00:00:00.000Z')),clock=t.clock;
+    const run=<T>(g:string,fn:(scope:GuildActivityScope)=>Promise<T>)=>withGuildActivityTransaction(pool,g,fn,clock,schema);
+    for(const g of [a.guild,b.guild])await pool.query('INSERT INTO '+q+'.board_slots(guild_id,slot_no) VALUES ($1,1)',[g]);
+    const original:EventInput={kind:'fixture.slot',target:{type:'slot',slot:1},dueAt:new Date(clock.now().getTime()+1000),priority:2,dedupKey:'early',payload:{a:1,b:2}};
+    const first=await run(a.guild,s=>s.enqueue(original));
+    const repeated=await run(a.guild,s=>s.enqueue({...original,payload:{b:2,a:1}}));
+    assert.equal(repeated.id,first.id);
+    await assert.rejects(run(a.guild,s=>s.enqueue({...original,payload:{a:2,b:2}})),/EVENT_CONFLICT/);
+    assert.notEqual((await run(b.guild,s=>s.enqueue(original))).id,first.id);
+    const sameDue=new Date(clock.now().getTime()+2000);
+    const later=await run(a.guild,async s=>{
+      const events:EventRecord[]=[];
+      for(const [i,priority] of [2,1,1].entries()){
+        events.push(await s.enqueue({...original,dueAt:sameDue,priority,dedupKey:'tie-'+i}));
+      }
+      return events;
+    });
+    assert.deepEqual(await claimNextGuildEvent(pool,a.guild,clock,1000,schema),{status:'idle'});
+    await assert.rejects(claimNextGuildEvent(pool,a.guild,clock,0,schema),RangeError);
+    t.advanceBy(1000);
+    const races=await Promise.all([claimNextGuildEvent(pool,a.guild,clock,1000,schema),claimNextGuildEvent(pool,a.guild,clock,1000,schema)]);
+    const initial=claimed(races.find(r=>r.status==='claimed')!);
+    assert.equal(initial.id,first.id);assert.equal(initial.attempts,1);
+    assert.equal(races.filter(r=>r.status==='blocked').length,1);
+    const other=claimed(await claimNextGuildEvent(pool,b.guild,clock,1000,schema));
+    assert.equal(other.guild_id,b.guild);
+    let callbacks=0;
+    const shouldNotRun=async()=>{callbacks++;};
+    await assert.rejects(processGuildEvent(pool,a.guild,initial.id,randomUUID(),shouldNotRun,clock,schema),/EVENT_CLAIM_LOST/);
+    t.advanceBy(999);
+    assert.deepEqual(await claimNextGuildEvent(pool,a.guild,clock,1000,schema),{status:'blocked'});
+    t.advanceBy(1);
+    await assert.rejects(processGuildEvent(pool,a.guild,initial.id,initial.claim_token!,shouldNotRun,clock,schema),/EVENT_CLAIM_LOST/);
+    const retry=claimed(await claimNextGuildEvent(pool,a.guild,clock,1000,schema));
+    assert.equal(retry.id,initial.id);assert.equal(retry.attempts,2);assert.notEqual(retry.claim_token,initial.claim_token);
+    const before=await gameState(pool,q,a.guild);
+    await assert.rejects(processGuildEvent(pool,a.guild,retry.id,retry.claim_token!,async s=>{
+      await s.reserveTimedActivity(input(a.members[0]!,5));
+      throw new Error('fixture process crash');
+    },clock,schema),/fixture process crash/);
+    assert.deepEqual(await gameState(pool,q,a.guild),before);
+    assert.deepEqual(await claimNextGuildEvent(pool,a.guild,clock,1000,schema),{status:'blocked'});
+    t.advanceBy(20000);
+    const reclaimed=claimed(await claimNextGuildEvent(pool,a.guild,clock,1000,schema));
+    assert.equal(reclaimed.id,initial.id);assert.equal(reclaimed.attempts,3);
+    await assert.rejects(processGuildEvent(pool,a.guild,reclaimed.id,retry.claim_token!,shouldNotRun,clock,schema),/EVENT_CLAIM_LOST/);
+    assert.equal(callbacks,0);
+    const handler=async(s:GuildActivityScope,e:Readonly<EventRecord>)=>{
+      callbacks++;
+      assert.equal(e.due_at.toISOString(),'2030-01-01T00:00:01.000Z');
+      const activity=await s.reserveTimedActivity(input(a.members[0]!,5));
+      assert.equal(activity.started_at.toISOString(),'2030-01-01T00:00:01.000Z');
+      assert.equal(activity.due_at?.toISOString(),'2030-01-01T00:00:06.000Z');
+    };
+    const completed=await Promise.all([processGuildEvent(pool,a.guild,reclaimed.id,reclaimed.claim_token!,handler,clock,schema),processGuildEvent(pool,a.guild,reclaimed.id,reclaimed.claim_token!,handler,clock,schema)]);
+    assert.deepEqual(completed.sort(),['already_processed','processed']);assert.equal(callbacks,1);
+    const ordered=later.sort((x,y)=>x.priority-y.priority||(x.id<y.id?-1:x.id>y.id?1:0));
+    for(const expected of ordered){
+      const event=claimed(await claimNextGuildEvent(pool,a.guild,clock,1000,schema));
+      assert.equal(event.id,expected.id);
+      await processGuildEvent(pool,a.guild,event.id,event.claim_token!,async()=>{},clock,schema);
+    }
+    const chained=claimed(await claimNextGuildEvent(pool,a.guild,clock,1000,schema));
+    assert.equal(chained.kind,'activity.due');
+    await processGuildEvent(pool,a.guild,chained.id,chained.claim_token!,async s=>{assert.equal(await s.completeTimedActivity(),'completed');},clock,schema);
+    assert.deepEqual(await claimNextGuildEvent(pool,a.guild,clock,1000,schema),{status:'idle'});
+    assert.equal((await run(a.guild,s=>s.memberAvailability(a.members[0]!))).state,'available');
+    const saved=(await pool.query('SELECT state,claim_token,lease_until,attempts,processed_at FROM '+q+'.scheduled_events WHERE id=$1',[initial.id])).rows[0];
+    assert.equal(saved.state,'processed');assert.equal(saved.claim_token,null);assert.equal(saved.lease_until,null);assert.equal(saved.attempts,3);
+    assert.equal(saved.processed_at.toISOString(),clock.now().toISOString());
+    await assert.rejects(processGuildEvent(pool,b.guild,initial.id,initial.claim_token!,shouldNotRun,clock,schema),/NOT_FOUND/);
+    assert.equal(callbacks,1);
+  });
+});
