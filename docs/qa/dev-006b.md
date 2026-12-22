@@ -1,0 +1,10 @@
+# DEV-006B QA · roster, progression, economy ledger and version schemas
+2026-12-22. Q0: ADR-0008 / PR #8, CI #37. Acceptance requires exact-head green Foundation CI and documented review in implementation PR, then main CI.
+
+- Blank / concurrent migrations: full manifest (0001–0004); each version once, rerun zero. Existing A-only tests pinned to their historical prefix, no edits to applied SQL.
+- Upgrade from 0002: injected failure in 0004 rolls back both pending migrations and preserves prior history/ownership; then successful retry. Existing owner, account identity, revision and save version unchanged; level 1 / XP 0 / gold 0, no issued ledger rows. Reject negative quantities and level zero.
+- Typed class/attribute versions: two synthetic classes, three attribute definitions; reject missing/invalid versions, wrong kinds, duplicate definitions, invalid JSON, missing release/rules, foreign guild/member, duplicate stats, negative base values and invalid dismissal time. Old class reference and historical row preserved after new content version. Bigint XP retained exactly. Registry row UPDATE/DELETE rejected.
+- Ledger: missing guild, duplicate logical grant in one guild, zero movement/unsupported currency rejected; same key allowed in other guild. Explicit database transactions lock guild row, update balance and append ledger together; duplicate grant rolls back balance; successful debit, separate guild and exact bigint reconciliation verified; UPDATE/DELETE rejected.
+- Foundation CI: npm ci/check/build, explicit development migrations twice, isolated PostgreSQL integration, real browser/process smoke and cleanup.
+
+Limits: S-01 partial (relational isolation, not endpoint authorization); R-18 partial (constraints/manual SQL transaction fixture, not authentic game commands/reward/receipt/scheduler); V-05 partial (forward synthetic upgrade, not historical gameplay restore). No catalog validation/publishing, XP curve, recruitment, training, mission, economy use case or real login. DBA can bypass row triggers with privileged operations; trusted DB boundary only. No full audit/device or staging tests. Next DEV-006C Q0.
