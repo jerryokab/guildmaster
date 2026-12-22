@@ -7,6 +7,12 @@ import { loadMigrations, migrationSchema, runMigrations } from '../../packages/p
 import { findOwnedGuild } from '../../packages/persistence/src/guild-ownership.js';
 import { applyGoldMovement } from '../../packages/persistence/src/gold-ledger.js';
 
+import { accountLookup, readOwnedGuild } from '../../packages/persistence/src/authorized-guild.js';
+import { executeCommand, type CommandDefinition } from '../../packages/persistence/src/command-receipts.js';
+import { resolvePrincipal } from '../../packages/application/src/principal.js';
+import { createTestVerifier } from '../../packages/test-support/src/test-auth.js';
+import { exactFields, invalid } from '../../packages/contracts/src/command.js';
+
 async function withSchema(fn: (pool: pg.Pool, schema: string, quoted: string) => Promise<void>) {
   const pool = createTestPool(process.env.TEST_DATABASE_URL);
   const schema = 'guildmaster_test_' + randomUUID().replaceAll('-', '');
@@ -517,5 +523,73 @@ test('DEV-009 R-18: failed balance update rolls back ledger, retry succeeds and 
     await assertGoldLedger(pool,q,guild,9_223_372_036_854_775_807n,2);
     await assert.rejects(applyGoldMovement(pool,guild,{...topup,amount:1n,grantKey:'overflow'},schema),/overflow/);
     await assertGoldLedger(pool,q,guild,9_223_372_036_854_775_807n,2);
+  });
+});
+
+test('DEV-010 real identity mapping and scoped receipts: replay, conflict, concurrency and rollback', async () => {
+  await withSchema(async (pool, schema, q) => {
+    await runMigrations(pool, await loadMigrations(), schema);
+    const a=await insertGuild(pool,q), b=await insertGuild(pool,q);
+    await pool.query('INSERT INTO '+q+'.account_identities VALUES ($1,$2,$3),($1,$4,$5)',
+      ['test-issuer','Alice',a.account,'Bob',b.account]);
+    const session = (subject:string) => ({issuer:'test-issuer',subject,revoked:false,expiresAt:Date.now()+600000});
+    const verifier=createTestVerifier(new Map([['a',session('Alice')],['another-a',session('Alice')],['b',session('Bob')],['lower',session('alice')]]),'test');
+    const lookup=accountLookup(pool,schema);
+    const pa=await resolvePrincipal(verifier,lookup,'a'), pa2=await resolvePrincipal(verifier,lookup,'another-a'), pb=await resolvePrincipal(verifier,lookup,'b');
+    await assert.rejects(resolvePrincipal(verifier,lookup,'lower'),/UNAUTHENTICATED/);
+    assert.deepEqual(await readOwnedGuild(pool,pa,a.guild,schema),{id:a.guild,revision:'0'});
+    assert.deepEqual(await readOwnedGuild(pool,pa2,a.guild,schema),{id:a.guild,revision:'0'});
+    await assert.rejects(readOwnedGuild(pool,pa,b.guild,schema),/NOT_FOUND/);
+    await assert.rejects(readOwnedGuild(pool,pa,randomUUID(),schema),/NOT_FOUND/);
+    await assert.rejects(readOwnedGuild(pool,{accountId:a.account},a.guild,schema),/UNAUTHENTICATED/);
+    const validatePayload = (raw:unknown) => {
+      const row=exactFields(raw,['increment']);
+      if (row.increment!==1 && row.increment!==2) return invalid();
+      return {increment:row.increment};
+    };
+    const definition = (guildId:string):CommandDefinition => ({
+      type:'fixture.increment',scope:{kind:'guild',guildId},target:guildId,validatePayload,
+      async mutate(client,id,payload) {
+        const updated=await client.query<{revision:string}>('UPDATE '+q+'.guilds SET revision=revision+$2 WHERE id=$1 RETURNING revision::text',[id,payload.increment]);
+        return {revision:updated.rows[0]!.revision};
+      }
+    });
+    const body=(id:string,increment=1)=>({client_request_id:id,payload:{increment}});
+    const run=(p:typeof pa,d:CommandDefinition,key:string,increment=1)=>executeCommand(pool,p,d,body(key,increment),schema);
+    const d=definition(a.guild), other=definition(b.guild);
+    assert.deepEqual(await run(pa,d,'lost-response'),{revision:'1'});
+    assert.deepEqual(await run(pa,d,'next'),{revision:'2'});
+    assert.deepEqual(await run(pa2,d,'lost-response'),{revision:'1'});
+    await assert.rejects(run(pa,d,'lost-response',2),/RECEIPT_CONFLICT/);
+    await assert.rejects(run(pa,{...d,type:'fixture.other'},'lost-response'),/RECEIPT_CONFLICT/);
+    await assert.rejects(run(pa,{...d,target:randomUUID()},'lost-response'),/RECEIPT_CONFLICT/);
+    await assert.rejects(run(pb,d,'lost-response'),/NOT_FOUND/);
+    await assert.rejects(run(pa,other,'lost-response'),/NOT_FOUND/);
+    assert.deepEqual(await run(pb,other,'lost-response'),{revision:'1'});
+    const simultaneous=await Promise.all([run(pa,d,'race'),run(pa2,d,'race'),run(pb,other,'race')]);
+    assert.deepEqual(simultaneous,[{revision:'3'},{revision:'3'},{revision:'2'}]);
+    const broken:CommandDefinition={...d,async mutate(client,id,payload) {
+      await d.mutate(client,id,payload);
+      throw new Error('injected failure');
+    }};
+    await assert.rejects(run(pa,broken,'rollback'),/injected failure/);
+    assert.deepEqual(await readOwnedGuild(pool,pa,a.guild,schema),{id:a.guild,revision:'3'});
+    assert.equal((await pool.query('SELECT 1 FROM '+q+'.command_receipts WHERE guild_id=$1 AND client_request_id=$2',[a.guild,'rollback'])).rowCount,0);
+    assert.deepEqual(await run(pa,d,'rollback'),{revision:'4'});
+    // A DB failure during receipt insertion must also roll back the mutation.
+    await pool.query('ALTER TABLE '+q+".command_receipts ADD CONSTRAINT fixture_reject_receipt CHECK (client_request_id <> 'receipt-failure')");
+    await assert.rejects(run(pa,d,'receipt-failure'),{code:'23514'});
+    assert.deepEqual(await readOwnedGuild(pool,pa,a.guild,schema),{id:a.guild,revision:'4'});
+    assert.equal((await pool.query('SELECT 1 FROM '+q+'.command_receipts WHERE guild_id=$1 AND client_request_id=$2',[a.guild,'receipt-failure'])).rowCount,0);
+    await pool.query('ALTER TABLE '+q+'.command_receipts DROP CONSTRAINT fixture_reject_receipt');
+    assert.deepEqual(await run(pa,d,'receipt-failure'),{revision:'5'});
+    const account:CommandDefinition={type:'fixture.account',scope:{kind:'account'},target:null,validatePayload,
+      async mutate(_client,id) { return {accountReference:id}; }};
+    assert.deepEqual(await Promise.all([run(pa,account,'race'),run(pa2,account,'race')]),[{accountReference:a.account},{accountReference:a.account}]);
+    assert.deepEqual(await run(pb,account,'race'),{accountReference:b.account});
+    await assert.rejects(run(pa,account,'race',2),/RECEIPT_CONFLICT/);
+    assert.equal((await pool.query('SELECT 1 FROM '+q+'.command_receipts')).rowCount,9);
+    assert.deepEqual(await readOwnedGuild(pool,pa,a.guild,schema),{id:a.guild,revision:'5'});
+    assert.deepEqual(await readOwnedGuild(pool,pb,b.guild,schema),{id:b.guild,revision:'2'});
   });
 });
