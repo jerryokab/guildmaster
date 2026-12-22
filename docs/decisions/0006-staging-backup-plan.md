@@ -1,5 +1,5 @@
 # ADR-0006: Local-first staging, backup and network plan (D11)
-Status: **Proposed plan for DEV-005 review, 2026-12-22. No provider selected or deployment authorized.**
+Status: **Accepted local-first plan (DEV-005), 2026-12-22. No provider selected or deployment authorized.**
 
 - Current environment: local/CI only, disposable PostgreSQL Compose project, isolated synthetic test database, loopback-bound API/web/DB, no real player data or live secrets. Worker uses dev database; integration uses dedicated test database. Production guards remain in MS0. CI uses actual repository Compose definition on disposable Linux runner; cleanup only that CI project's volumes.
 - Future private staging (MS6): separate database and identity namespace, managed or independently controlled services subject to approval, HTTPS frontend/API, private DB connectivity, least-privilege app/worker/migration roles, restricted test-group access, environment secrets outside Git/logs, no test bypass/debug APIs. Do not use shared development credentials, public release, or paid hosting automatically.

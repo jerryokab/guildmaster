@@ -1,8 +1,8 @@
 # Guildmaster
-Private original fantasy guild-management game, currently MS0 Foundation Setup.
+Private original fantasy guild-management game, MS0 Foundation Setup approved; MS1 Domain Foundation preparation next.
 
 ## Scope
-Only build infrastructure, health contract, local database connectivity, test harness and decision documents. No game mechanics, account system, live ads, or public deployment. See docs/ROADMAP.md and docs/design/Greenlight-Review.md.
+Current implementation is limited to build infrastructure, health contract, local database connectivity, test harness and decision documents. DEV-006 Q0 schema review is next; MS1 implementation has not started. No game mechanics, account system, live ads, or public deployment. See docs/ROADMAP.md and docs/design/Greenlight-Review.md.
 
 ## Local development
 Requires Node 24 (see .nvmrc), npm 11, and Docker Compose or equivalent local PostgreSQL 17 for DB tests. Install using the lockfile: `npm ci`. Copy `.env.example` to `.env` and start `docker compose up -d db`. The compose file initializes an isolated guildmaster_test database on a fresh volume; for an already-initialized local volume, create that database manually with a local administrator (never reset real data).
