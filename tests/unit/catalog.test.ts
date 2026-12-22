@@ -111,6 +111,7 @@ const invalidCases: Array<{ name: string; path: string[]; value: unknown; errorP
   {name:'incomplete profile',path:['definitions','classes','0','profile','attributes'],value:[{attributeId:'strength',min:7,typical:9,max:11}],errorPath:'catalog.definitions.classes[0].profile.attributes'},
   {name:'profile stat out of bounds',path:['definitions','classes','0','profile','attributes','0','typical'],value:100,errorPath:'catalog.definitions.classes[0].profile.attributes[0].typical'},
   {name:'capacity decreases',path:['balance','guild','capacitySteps','1','slots'],value:1,errorPath:'catalog.balance.guild.capacitySteps[1].slots'},
+  {name:'zero training threshold',path:['balance','training','points','0','baseValue'],value:0,errorPath:'catalog.balance.training.points[0].baseValue'},
   {name:'duplicate training threshold',path:['balance','training','points','1','baseValue'],value:1,errorPath:'catalog.balance.training.points[1].baseValue'},
   {name:'invalid XP curve',path:['balance','xp','guild','exponent'],value:Infinity,errorPath:'catalog.balance.xp.guild.exponent'},
   {name:'duplicate risk threshold',path:['balance','chance','risk','1','minPercent'],value:100,errorPath:'catalog.balance.chance.risk[1].minPercent'},

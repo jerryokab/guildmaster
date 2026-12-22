@@ -53,7 +53,7 @@ const parseBalance = object({
   xp: object({ member: curve, guild: curve }),
   training: object({
     gain: literal(1), priceGold: literal(0),
-    points: list(object({ baseValue: nonnegative, seconds: positive })), tailSecondsPerPoint: positive
+    points: list(object({ baseValue: positive, seconds: positive })), tailSecondsPerPoint: positive
   }),
   mission: object({
     failureMemberXpPercent: percent, boardSlots: integer(1, 5), urgentPercent: percent, declineRefillSeconds: positive
