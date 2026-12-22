@@ -13,6 +13,11 @@ import { resolvePrincipal } from '../../packages/application/src/principal.js';
 import { createTestVerifier } from '../../packages/test-support/src/test-auth.js';
 import { exactFields, invalid } from '../../packages/contracts/src/command.js';
 
+import { createGuild, readFoundedGuild } from '../../packages/persistence/src/guild-founding.js';
+import { loadCatalog } from '../../packages/content-schema/src/load.js';
+import { createApi } from '../../apps/api/src/server.js';
+import { commandErrorResponse } from '../../apps/api/src/command-errors.js';
+
 async function withSchema(fn: (pool: pg.Pool, schema: string, quoted: string) => Promise<void>) {
   const pool = createTestPool(process.env.TEST_DATABASE_URL);
   const schema = 'guildmaster_test_' + randomUUID().replaceAll('-', '');
@@ -283,7 +288,7 @@ function missionSql(q: string) {
 
 test('DEV-006C upgrade from 0004 preserves roster and ledger, failed 0005 rolls back', async () => {
   await withSchema(async (pool,schema,q) => {
-    const sources = await loadMigrations();
+    const sources = (await loadMigrations()).slice(0,5);
     await runMigrations(pool,sources.slice(0,4),schema);
     const {a,m} = await missionFixture(pool,q);
     await pool.query('INSERT INTO '+q+'.member_attributes(guild_id,member_id,attribute_id,attribute_version,base_value) VALUES ($1,$2,\'strength\',1,5)',[a.guild,m]);
@@ -591,5 +596,136 @@ test('DEV-010 real identity mapping and scoped receipts: replay, conflict, concu
     assert.equal((await pool.query('SELECT 1 FROM '+q+'.command_receipts')).rowCount,9);
     assert.deepEqual(await readOwnedGuild(pool,pa,a.guild,schema),{id:a.guild,revision:'5'});
     assert.deepEqual(await readOwnedGuild(pool,pb,b.guild,schema),{id:b.guild,revision:'2'});
+  });
+});
+
+test('DEV-011 0006 forward migration preserves fixture guild and enforces profile constraints', async () => {
+  await withSchema(async (pool,schema,q) => {
+    const sources=(await loadMigrations()).slice(0,6);
+    await runMigrations(pool,sources.slice(0,5),schema);
+    const old=await insertGuild(pool,q);
+    const before=(await pool.query('SELECT * FROM '+q+'.guilds')).rows;
+    const oldHistory=await history(pool,q);
+    const broken=[...sources.slice(0,5),{...sources[5]!,sql:sources[5]!.sql+'\nSELECT * FROM missing_table;'}];
+    await assert.rejects(runMigrations(pool,broken,schema),{code:'42P01'});
+    assert.deepEqual(await history(pool,q),oldHistory);
+    assert.deepEqual((await pool.query('SELECT * FROM '+q+'.guilds')).rows,before);
+    assert.equal(await runMigrations(pool,sources,schema),1);
+    assert.equal(await runMigrations(pool,sources,schema),0);
+    assert.deepEqual((await pool.query('SELECT * FROM '+q+'.guilds')).rows,before);
+    assert.equal((await pool.query('SELECT * FROM '+q+'.guild_founding_profiles')).rowCount,0);
+    const insert='INSERT INTO '+q+'.guild_founding_profiles VALUES ($1,$2,$3,$4,$5)';
+    for (const name of ['ab','a'.repeat(33),'Järn','a b','abc\n','a-b',"a'b",'a_b','ＡＢＣ','<abc>']) {
+      await assert.rejects(pool.query(insert,[old.guild,name,'red','solid','region.grasslands']),{code:'23514'});
+    }
+    await assert.rejects(pool.query(insert,[old.guild,'GoodName','purple','solid','region.grasslands']),{code:'23514'});
+    await assert.rejects(pool.query(insert,[old.guild,'GoodName','red','dots','region.grasslands']),{code:'23514'});
+    await assert.rejects(pool.query(insert,[old.guild,'GoodName','red','solid','']),{code:'23514'});
+    await assert.rejects(pool.query(insert,[randomUUID(),'GoodName','red','solid','region.grasslands']),{code:'23503'});
+    await pool.query(insert,[old.guild,'GoodName','red','solid','region.grasslands']);
+    await assert.rejects(pool.query(insert,[old.guild,'GoodName','red','solid','region.grasslands']),{code:'23505'});
+  });
+});
+
+test('DEV-011 real founding across sessions, one guild per account, atomic retries and failures', async () => {
+  await withSchema(async (pool,schema,q) => {
+    await runMigrations(pool,await loadMigrations(),schema);
+    const catalog=await loadCatalog();
+    const accounts=[randomUUID(),randomUUID(),randomUUID(),randomUUID(),randomUUID()];
+    const sessions=new Map<string,{issuer:string;subject:string;expiresAt:number;revoked:boolean}>();
+    for (const [i,id] of accounts.entries()) {
+      await pool.query('INSERT INTO '+q+'.accounts(id) VALUES ($1)',[id]);
+      await pool.query('INSERT INTO '+q+'.account_identities VALUES ($1,$2,$3)',['test-issuer','person'+i,id]);
+      sessions.set('token'+i,{issuer:'test-issuer',subject:'person'+i,expiresAt:Date.now()+600000,revoked:false});
+    }
+    sessions.set('again',{...sessions.get('token0')!});
+    const verifier=createTestVerifier(sessions,'test');
+    const lookup=accountLookup(pool,schema);
+    const [a,b,c,d,e,again]=await Promise.all(['token0','token1','token2','token3','token4','again'].map(token=>resolvePrincipal(verifier,lookup,token)));
+    assert.ok(a && b && c && d && e && again);
+    const body=(key:string,name='IronGuard7',color='gold',pattern='striped')=>({client_request_id:key,payload:{name,banner:{color,pattern}}});
+    const create=(p:typeof a,key:string,name='IronGuard7',color='gold',pattern='striped')=>createGuild(pool,p,catalog,body(key,name,color,pattern),schema);
+    const read=(p:typeof a,id?:string)=>readFoundedGuild(pool,p,catalog,id,schema);
+    await assert.rejects(read(a),/NOT_FOUND/);
+    await assert.rejects(createGuild(pool,{accountId:accounts[0]!},catalog,body('forged'),schema),/UNAUTHENTICATED/);
+    for(const name of ['Järn','Iron Guard','Iron-Guard',"Iron'Guard",'IronGuard\n','xx','a'.repeat(33)]) {
+      await assert.rejects(create(a,'bad',name),/INVALID_GUILD_NAME/);
+    }
+    await assert.rejects(create(a,'bad','IronGuard7','purple'),/INVALID_BANNER/);
+    await assert.rejects(createGuild(pool,a,catalog,{client_request_id:'bad',payload:{...body('bad').payload,gold_balance:100}},schema),/INVALID_REQUEST/);
+    assert.equal((await pool.query('SELECT * FROM '+q+'.guilds')).rowCount,0);
+    assert.equal((await pool.query('SELECT * FROM '+q+'.command_receipts')).rowCount,0);
+    const [first,replay,other]=await Promise.all([create(a,'same'),create(again,'same'),create(b,'same','IronGuard7','blue','solid')]);
+    assert.deepEqual(first,replay);
+    assert.notEqual(first.id,other.id);
+    assert.equal(first.name,other.name);
+    assert.deepEqual(first,{id:first.id,name:'IronGuard7',banner:{color:'gold',pattern:'striped'},start_region_id:'region.grasslands',
+      level:'1',xp:'0',gold_balance:'0',revision:'0',member_capacity:2,member_count:0});
+    assert.deepEqual(other.banner,{color:'blue',pattern:'solid'});
+    assert.equal(other.start_region_id,first.start_region_id);
+    assert.deepEqual(await read(again),first);
+    assert.deepEqual(await read(b,other.id),other);
+    await assert.rejects(read(b,first.id),/NOT_FOUND/);
+    await assert.rejects(read(a,randomUUID()),/NOT_FOUND/);
+    await assert.rejects(read(e),/NOT_FOUND/);
+    await assert.rejects(create(a,'same','Different'),/RECEIPT_CONFLICT/);
+    await assert.rejects(create(a,'new'),/GUILD_EXISTS/);
+    const race=await Promise.allSettled([create(c,'one','First'),create(c,'two','Second')]);
+    assert.equal(race.filter(x=>x.status==='fulfilled').length,1);
+    const rejected=race.find(x=>x.status==='rejected');
+    assert.ok(rejected && rejected.status==='rejected');
+    assert.match(String(rejected.reason),/GUILD_EXISTS/);
+    // Reject the receipt after both guild/profile inserts; prove both roll back.
+    await pool.query('ALTER TABLE '+q+".command_receipts ADD CONSTRAINT fixture_reject_receipt CHECK (client_request_id <> 'broken')");
+    await assert.rejects(create(d,'broken'),{code:'23514'});
+    assert.equal((await pool.query('SELECT 1 FROM '+q+'.guilds WHERE owner_account_id=$1',[accounts[3]])).rowCount,0);
+    assert.equal((await pool.query('SELECT * FROM '+q+'.guild_founding_profiles')).rowCount,3);
+    await assert.rejects(read(d),/NOT_FOUND/);
+    await pool.query('ALTER TABLE '+q+'.command_receipts DROP CONSTRAINT fixture_reject_receipt');
+    const fourth=await create(d,'broken');
+    assert.deepEqual(await read(d),fourth);
+    for(const [table,count] of [['guilds',4],['guild_founding_profiles',4],['command_receipts',4],['members',0],['economy_ledger',0],['board_slots',0]] as const) {
+      assert.equal((await pool.query('SELECT * FROM '+q+'.'+table)).rowCount,count);
+    }
+  });
+});
+
+test('DEV-011 isolated API injection exposes safe founding DTO and rejects invalid sessions and names', async () => {
+  await withSchema(async (pool,schema,q) => {
+    await runMigrations(pool,await loadMigrations(),schema);
+    const catalog=await loadCatalog();
+    const account=randomUUID();
+    await pool.query('INSERT INTO '+q+'.accounts(id) VALUES ($1)',[account]);
+    await pool.query('INSERT INTO '+q+'.account_identities VALUES ($1,$2,$3)',['test-issuer','http-fixture',account]);
+    const verifier=createTestVerifier(new Map([['fixture',{issuer:'test-issuer',subject:'http-fixture',revoked:false,expiresAt:Date.now()+600000}]]),'test');
+    const app=createApi();
+    // Injection only: no route or test verifier is wired into the runtime server.
+    app.post('/fixture-only/guild',async(request,reply)=>{
+      try {
+        const principal=await resolvePrincipal(verifier,accountLookup(pool,schema),request.headers.authorization);
+        return reply.code(200).send(await createGuild(pool,principal,catalog,request.body,schema));
+      } catch(error) {
+        const failure=commandErrorResponse(error,request.id);
+        return reply.code(failure.status).send(failure.body);
+      }
+    });
+    try {
+      const body={client_request_id:'create',payload:{name:'GoodName',banner:{color:'red',pattern:'divided'}}};
+      const missing=await app.inject({method:'POST',url:'/fixture-only/guild',payload:body});
+      assert.equal(missing.statusCode,401);
+      const invalid=await app.inject({method:'POST',url:'/fixture-only/guild',headers:{authorization:'fixture'},payload:{...body,payload:{...body.payload,name:'Bad Name'}}});
+      assert.equal(invalid.statusCode,400);
+      assert.equal(invalid.json().error.code,'INVALID_GUILD_NAME');
+      const valid=await app.inject({method:'POST',url:'/fixture-only/guild',headers:{authorization:'fixture'},payload:body});
+      assert.equal(valid.statusCode,200);
+      assert.equal(valid.json().name,'GoodName');
+      assert.equal(valid.json().member_capacity,2);
+      assert.equal(Object.hasOwn(valid.json(),'owner_account_id'),false);
+      const retry=await app.inject({method:'POST',url:'/fixture-only/guild',headers:{authorization:'fixture'},payload:body});
+      assert.deepEqual(retry.json(),valid.json());
+      const duplicate=await app.inject({method:'POST',url:'/fixture-only/guild',headers:{authorization:'fixture'},payload:{...body,client_request_id:'new'}});
+      assert.equal(duplicate.statusCode,409);
+      assert.equal(duplicate.json().error.code,'GUILD_EXISTS');
+    } finally { await app.close(); }
   });
 });
