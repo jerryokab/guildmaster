@@ -17,7 +17,8 @@
     "test": "node --import tsx --test tests/unit/*.test.ts",
     "test:integration": "node --env-file-if-exists=.env --import tsx scripts/integration-runner.mjs",
     "build": "vite build",
-    "check": "npm run typecheck && npm run lint && npm test && npm run build"
+    "check": "npm run typecheck && npm run lint && npm test && npm run build",
+    "db:migrate": "node --env-file-if-exists=.env --import tsx scripts/migrate.mjs"
   },
   "dependencies": {
     "fastify": "5.12.10",
