@@ -14,5 +14,8 @@ Use separate terminals in the project directory (commands work in a Node 24 shel
 
 Run `npm run check` for lint, typecheck, unit checks and web build. Run `npm run test:integration` with the local isolated test database running. Commands load local .env when present; test command sets APP_ENV=test, never falls back to the development database. The health endpoint checks API availability only, not database health. Worker requires DATABASE_URL. To stop the local database without deleting its data, use `docker compose stop`.
 
+## Environment smoke
+On a disposable Linux dev/CI environment with matching Google Chrome and ChromeDriver, initialized local Compose, and `.env` copied from `.env.example`, run `bash scripts/smoke-environment.sh` with ports 3001/5173/9515 free. It starts the API, Vite, worker and driver, tests desktop and mobile emulation plus unavailable API, then shuts down its processes. The CI job starts and removes its own disposable Compose project; do not delete normal development volumes. See docs/qa/foundation-setup.md. Browser checks do not prove physical device compatibility.
+
 ## Workflow
 See AGENTS.md and docs/ROADMAP.md. Do not use the test credentials or dev harness in any production deployment.
