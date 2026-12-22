@@ -3,10 +3,10 @@
 ## Current stage: MS0 Foundation Setup (in progress)
 Product Owner approved Greenlight and stack. Private remote verified: jerryokab/guildmaster (main). Foundation import verified (51 tracked files and exact matching Git tree); GitHub Foundation CI manual run #3 and automatic push/PR runs #5/#6 passed. No public release or gameplay.
 
-- DEV-001: local Git project, design baseline, ADRs and roadmap; private remote, write access and foundation import verified.
-- DEV-002: locked install, typecheck/lint/build and local smoke passed; actual DB verified using PostgreSQL 17.12, local browser render/Docker workflow unverified.
-- DEV-003: positive and negative CI paths verified (#3/#5/#6/#9/#10/#11); Product Owner accepted the manual merge gate in ADR-0003 (2026-12-22) instead of enforced branch protection. Current-main ancestry check and documented workflow in PR #1; acceptance requires reviewed green latest head and integration. GitHub does not enforce this policy. CI warnings/artifact maintenance remain separate.
-- DEV-004: clock/random fixtures, isolated dedicated test DB and nonproduction guard checked. Gameplay fixtures not built.
-- DEV-005: foundation ADRs drafted; D02 identity and D03 schema/event/transaction contracts to be reviewed before MS1; D11 staging remote budget later.
+- DEV-001: setup verified; approved scope/stack/private repo and matching foundation import, documented review workflow (see MS0 review).
+- DEV-002: verified on clean Linux GitHub runner using actual Docker Compose and both DBs, real Chrome at 1280 and emulated 390 px, API/worker smoke and cleanup; PR #3 CI #17. Physical mobile/Windows not tested.
+- DEV-003: accepted under ADR-0003 manual gate; PR #1 merged and CI #14 green. PR #3 CI maintenance and warning follow-up passed #17; no server-enforced branch protection or full security audit.
+- DEV-004: foundation test harness and isolated DB verified; request correlation QA in MS0 review PR; domain fixtures later.
+- DEV-005: reviewed technical proposals in ADR-0004 (D02), ADR-0005 (D03/D10) and ADR-0006 (D11 plan). Product Owner requested identity options review; D02 and contract approval pending. No gameplay or external auth.
 
-See docs/qa/foundation-setup.md and PR #1 for exact DEV-003 acceptance evidence. Next after reviewed green integration of PR #1: review CI warnings separately, verify browser/Docker Compose, review DEV-005/MS0 and relevant Q0 decisions before DEV-006.
+Next: review docs/decisions/0004-identity-and-session-options.md with PO (account/identity), approve ADR-0005/0006 and Q0, then obtain explicit MS0 approval. See docs/qa/ms0-review.md and foundation-setup.md. DEV-006 is blocked.

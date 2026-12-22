@@ -42,3 +42,17 @@ test('MS0 fails closed for invalid environments and test helpers', () => {
   assert.throws(() => createTestPool('postgresql://database.example/guildmaster_test', 'test'));
   assert.throws(() => createTestPool(undefined, 'test'));
 });
+
+
+test('MS0 requests have distinct server request correlation IDs', async () => {
+  const app = createApi();
+  const observed: string[] = [];
+  app.addHook('onRequest', (request, _reply, done) => { observed.push(request.id); done(); });
+  try {
+    assert.equal((await app.inject({ url: '/api/health' })).statusCode, 200);
+    assert.equal((await app.inject({ url: '/api/health' })).statusCode, 200);
+    assert.equal(observed.length, 2);
+    assert.notEqual(observed[0], observed[1]);
+    for (const id of observed) assert.match(id, /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i);
+  } finally { await app.close(); }
+});
