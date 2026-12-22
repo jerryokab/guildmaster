@@ -59,7 +59,7 @@ const parseBalance = object({
     failureMemberXpPercent: percent, boardSlots: integer(1, 5), urgentPercent: percent, declineRefillSeconds: positive
   }),
   chance: object({
-    displayDecimals: nonnegative, risk: list(object({ minPercent: percent, labelKey: token }))
+    displayDecimals: integer(0, 1), risk: list(object({ minPercent: percent, labelKey: token }))
   })
 });
 const parseEnglish = object({
