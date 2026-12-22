@@ -38,7 +38,7 @@ async function findFoundedGuild(db: pg.Pool | pg.PoolClient, owner: string, guil
 }
 
 // Internal use cases; compose with a trusted verified session adapter, never a debug HTTP login.
-export async function readFoundedGuild(pool: pg.Pool, principal: Principal, catalog: Catalog,
+export async function readFoundedGuild(pool: pg.Pool | pg.PoolClient, principal: Principal, catalog: Catalog,
   guildId?: string, schema = 'guildmaster'): Promise<GuildView> {
   const owner = requirePrincipal(principal);
   return findFoundedGuild(pool, owner, guildId === undefined ? null : uuid(guildId), migrationSchema(schema), catalog);
