@@ -2,7 +2,8 @@ import { CommandError, type ErrorCode } from '../../../packages/contracts/src/co
 
 const statuses: Record<ErrorCode, number> = {
   INVALID_REQUEST: 400, UNAUTHENTICATED: 401, NOT_FOUND: 404, RECEIPT_CONFLICT: 409, UNAVAILABLE: 503,
-  GUILD_EXISTS: 409, INVALID_GUILD_NAME: 400, INVALID_BANNER: 400
+  GUILD_EXISTS: 409, INVALID_GUILD_NAME: 400, INVALID_BANNER: 400,
+  CANDIDATE_UNAVAILABLE: 409, GUILD_FULL: 409, PRICE_CHANGED: 409, INSUFFICIENT_GOLD: 409
 };
 export function commandErrorResponse(error: unknown, requestId: string) {
   const code = error instanceof CommandError && Object.hasOwn(statuses, error.code) ? error.code : 'INTERNAL_ERROR';
