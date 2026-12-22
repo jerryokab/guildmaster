@@ -243,3 +243,204 @@ test('DEV-006B ledger constraints and atomic transaction fixture preserve balanc
     await assert.rejects(pool.query('DELETE FROM '+q+'.economy_ledger WHERE guild_id=$1',[a.guild]),{code:'55000'});
   });
 });
+
+const startTime = '2030-01-15T10:00:00Z';
+const deadline = '2030-01-15T10:01:00Z';
+const dueTime = '2030-01-15T10:05:00Z';
+
+async function missionFixture(pool: pg.Pool, q: string) {
+  const definition = await seedContent(pool,q);
+  await pool.query(definition,['mission','test.mission',1,'test-release-1',{test:true}]);
+  const a = await insertGuild(pool,q), b = await insertGuild(pool,q);
+  const m = randomUUID(), n = randomUUID(), foreign = randomUUID();
+  const member = 'INSERT INTO '+q+'.members(id,guild_id,class_definition_id,class_definition_version,name,level,xp) VALUES ($1,$2,$3,1,$4,1,0)';
+  for (const [id,guild] of [[m,a.guild],[n,a.guild],[foreign,b.guild]]) {
+    await pool.query(member,[id,guild,'test.class.a','Fixture']);
+  }
+  return {a,b,m,n,foreign};
+}
+
+function missionSql(q: string) {
+  return {
+    slot: 'INSERT INTO '+q+'.board_slots(guild_id,slot_no) VALUES ($1,$2)',
+    offer: 'INSERT INTO '+q+'.mission_offers(id,guild_id,slot_no,template_id,template_version,content_release_id,snapshot,generated_at,start_deadline_at,status) VALUES ($1,$2,$3,$4,$5,\'test-release-1\',$6,$7,$8,$9)',
+    run: 'INSERT INTO '+q+'.mission_runs(id,guild_id,offer_id,rules_version_id,snapshot,status,started_at,due_at) VALUES ($1,$2,$3,\'test-rules-1\',$4,\'active\',$5,$6)',
+    participant: 'INSERT INTO '+q+'.mission_participants(guild_id,run_id,member_id,snapshot) VALUES ($1,$2,$3,$4)',
+    activity: 'INSERT INTO '+q+'.activities(id,guild_id,member_id,source_run_id,kind,status,snapshot,started_at,due_at,revision) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,0)',
+    event: 'INSERT INTO '+q+'.scheduled_events(id,guild_id,kind,activity_id,offer_id,slot_no,due_at,priority,deduplication_key,state,payload) VALUES ($1,$2,\'test\',$3,$4,$5,$6,0,$7,\'pending\',$8)',
+    report: 'INSERT INTO '+q+'.mission_reports(id,guild_id,run_id,snapshot,resolved_at) VALUES ($1,$2,$3,$4,$5)',
+    grant: 'INSERT INTO '+q+'.reward_grants(id,guild_id,run_id,recipient_member_id,reward_type,amount,grant_key,awarded_at) VALUES ($1,$2,$3,$4,$5,$6,$7,$8)',
+    receipt: 'INSERT INTO '+q+'.command_receipts(id,account_id,guild_id,client_request_id,command_type,request_digest,result) VALUES ($1,$2,$3,$4,\'fixture\',$5,$6)'
+  };
+}
+
+test('DEV-006C upgrade from 0004 preserves roster and ledger, failed 0005 rolls back', async () => {
+  await withSchema(async (pool,schema,q) => {
+    const sources = await loadMigrations();
+    await runMigrations(pool,sources.slice(0,4),schema);
+    const {a,m} = await missionFixture(pool,q);
+    await pool.query('INSERT INTO '+q+'.member_attributes(guild_id,member_id,attribute_id,attribute_version,base_value) VALUES ($1,$2,\'strength\',1,5)',[a.guild,m]);
+    await pool.query('UPDATE '+q+'.guilds SET gold_balance=10 WHERE id=$1',[a.guild]);
+    await pool.query('INSERT INTO '+q+'.economy_ledger(id,guild_id,currency_id,amount,cause_type,cause_id,grant_key) VALUES ($1,$2,\'gold\',10,\'fixture\',$3,\'upgrade\')',[randomUUID(),a.guild,randomUUID()]);
+    const tables = ['accounts','guilds','members','member_attributes','economy_ledger','content_definitions'];
+    async function data() {
+      return Promise.all(tables.map(async t => (await pool.query('SELECT to_jsonb(x) AS row FROM '+q+'.'+t+' x ORDER BY to_jsonb(x)::text')).rows));
+    }
+    const before = await data(), oldHistory = await history(pool,q);
+    const broken = [...sources.slice(0,4),{...sources[4]!,sql:sources[4]!.sql+'\nSELECT * FROM missing_table;'}];
+    await assert.rejects(runMigrations(pool,broken,schema),{code:'42P01'});
+    assert.deepEqual(await data(),before);
+    assert.deepEqual(await history(pool,q),oldHistory);
+    assert.equal((await pool.query('SELECT to_regclass($1)::text AS present',[schema+'.mission_offers'])).rows[0]?.present,null);
+    assert.equal(await runMigrations(pool,sources,schema),1);
+    assert.deepEqual(await data(),before);
+    assert.equal(await runMigrations(pool,sources,schema),0);
+  });
+});
+
+test('DEV-006C board, participant, blocking activity and scheduled event constraints', async () => {
+  await withSchema(async (pool,schema,q) => {
+    await runMigrations(pool,await loadMigrations(),schema);
+    const {a,b,m,n,foreign} = await missionFixture(pool,q);
+    const s = missionSql(q);
+    const offer = (id: string,guild: string,slot: number,limit: string|null,status='available',template='test.mission',version=1) =>
+      [id,guild,slot,template,version,{version:1},startTime,limit,status];
+    await assert.rejects(pool.query(s.slot,[a.guild,6]),{code:'23514'});
+    for (const slot of [1,2,3,4,5]) await pool.query(s.slot,[a.guild,slot]);
+    await pool.query(s.slot,[b.guild,1]);
+    const o = randomUUID(), p = randomUUID(), other = randomUUID(), r = randomUUID(), t = randomUUID(), act = randomUUID(), act2 = randomUUID();
+    await assert.rejects(pool.query(s.offer,offer(randomUUID(),b.guild,2,null)),{code:'23503'});
+    await assert.rejects(pool.query(s.offer,offer(randomUUID(),a.guild,1,null,'available','test.class.a')),{code:'23503'});
+    await assert.rejects(pool.query(s.offer,offer(randomUUID(),a.guild,1,null,'available','test.mission',2)),{code:'23503'});
+    await assert.rejects(pool.query(s.offer,offer(randomUUID(),a.guild,1,startTime)),{code:'23514'});
+    await assert.rejects(pool.query(s.offer,[o,a.guild,1,'test.mission',1,'[]',startTime,deadline,'available']),{code:'23514'});
+    await pool.query(s.offer,offer(o,a.guild,1,deadline));
+    await assert.rejects(pool.query(s.offer,offer(randomUUID(),a.guild,1,null)),{code:'23505'});
+    await assert.rejects(pool.query(s.offer,offer(randomUUID(),a.guild,2,deadline)),{code:'23505'});
+    await pool.query(s.offer,offer(other,b.guild,1,deadline));
+    await pool.query('UPDATE '+q+'.mission_offers SET status=\'taken\' WHERE id=$1',[o]);
+    await pool.query(s.offer,offer(p,a.guild,1,deadline));
+    await pool.query('UPDATE '+q+'.mission_offers SET status=\'taken\' WHERE id=$1',[p]);
+    await assert.rejects(pool.query(s.run,[r,b.guild,o,{},startTime,dueTime]),{code:'23503'});
+    await assert.rejects(pool.query(s.run,[r,a.guild,o,{},startTime,null]),{code:'23514'});
+    await pool.query(s.run,[r,a.guild,o,{},startTime,dueTime]); // due after urgent start deadline is valid
+    await assert.rejects(pool.query(s.run,[randomUUID(),a.guild,o,{},startTime,dueTime]),{code:'23505'});
+    await pool.query(s.run,[t,a.guild,p,{},startTime,dueTime]);
+    await assert.rejects(pool.query(s.participant,[a.guild,r,foreign,{}]),{code:'23503'});
+    await assert.rejects(pool.query(s.participant,[b.guild,r,foreign,{}]),{code:'23503'});
+    await pool.query(s.participant,[a.guild,r,m,{stat:8}]);
+    await pool.query(s.participant,[a.guild,t,n,{stat:7}]);
+    await assert.rejects(pool.query(s.participant,[a.guild,r,m,{}]),{code:'23505'});
+    const activity = (id:string,guild:string,member:string,run:string|null,kind:string,status:string,when:string|null) =>
+      [id,guild,member,run,kind,status,{},startTime,when];
+    await assert.rejects(pool.query(s.activity,activity(act,a.guild,n,r,'mission','active',dueTime)),{code:'23503'});
+    await assert.rejects(pool.query(s.activity,activity(act,a.guild,foreign,null,'training','active',dueTime)),{code:'23503'});
+    await assert.rejects(pool.query(s.activity,activity(act,a.guild,m,null,'training','awaiting_decision',null)),{code:'23514'});
+    await pool.query(s.activity,activity(act,a.guild,m,r,'mission','active',dueTime));
+    await pool.query(s.activity,activity(act2,a.guild,n,t,'mission','active',dueTime));
+    await assert.rejects(pool.query(s.activity,activity(randomUUID(),a.guild,m,null,'training','active',dueTime)),{code:'23505'});
+    await pool.query('UPDATE '+q+'.mission_runs SET status=\'awaiting_decision\',due_at=NULL WHERE id=$1',[r]);
+    await pool.query('UPDATE '+q+'.activities SET status=\'awaiting_decision\',due_at=NULL WHERE id=$1',[act]);
+    await assert.rejects(pool.query(s.activity,activity(randomUUID(),a.guild,m,null,'training','active',dueTime)),{code:'23505'});
+    const event = randomUUID();
+    await assert.rejects(pool.query(s.event,[event,b.guild,act,null,null,dueTime,'due',{}]),{code:'23503'});
+    await assert.rejects(pool.query(s.event,[event,a.guild,act,o,null,dueTime,'due',{}]),{code:'23514'});
+    await assert.rejects(pool.query(s.event,[event,a.guild,null,null,null,dueTime,'due',{}]),{code:'23514'});
+    await pool.query(s.event,[event,a.guild,act,null,null,dueTime,'due',{}]);
+    await assert.rejects(pool.query(s.event,[randomUUID(),a.guild,act2,null,null,dueTime,'due',{}]),{code:'23505'});
+    await pool.query(s.event,[randomUUID(),b.guild,null,other,null,dueTime,'due',{}]);
+    await assert.rejects(pool.query('UPDATE '+q+'.scheduled_events SET state=\'claimed\' WHERE id=$1',[event]),{code:'23514'});
+    await pool.query('UPDATE '+q+'.scheduled_events SET state=\'claimed\',claim_token=$2,lease_until=$3,attempts=1 WHERE id=$1',[event,randomUUID(),dueTime]);
+    await assert.rejects(pool.query('UPDATE '+q+'.scheduled_events SET state=\'processed\',processed_at=$2,claim_token=NULL,lease_until=NULL WHERE id=$1',[event,startTime]),{code:'23514'});
+    await pool.query('UPDATE '+q+'.scheduled_events SET state=\'processed\',processed_at=$2,claim_token=NULL,lease_until=NULL WHERE id=$1',[event,dueTime]);
+    for (const [table,condition] of [['mission_offers','id=$1'],['mission_runs','id=$1'],['activities','id=$1']]) {
+      const id = table==='mission_offers'?o:table==='mission_runs'?r:act;
+      await assert.rejects(pool.query('UPDATE '+q+'.'+table+' SET snapshot=\'{}\' WHERE '+condition,[id]),{code:'55000'});
+      await assert.rejects(pool.query('DELETE FROM '+q+'.'+table+' WHERE '+condition,[id]),{code:'55000'});
+    }
+    await assert.rejects(pool.query('UPDATE '+q+'.mission_participants SET snapshot=\'{}\' WHERE run_id=$1',[r]),{code:'55000'});
+    await assert.rejects(pool.query('UPDATE '+q+'.scheduled_events SET payload=\'{}\' WHERE id=$1',[event]),{code:'55000'});
+    await pool.query('UPDATE '+q+'.activities SET status=\'completed\',finished_at=$2 WHERE id=$1',[act,dueTime]);
+    await pool.query(s.activity,activity(randomUUID(),a.guild,m,null,'training','active',dueTime));
+    assert.equal((await pool.query('SELECT count(*)::int AS count FROM '+q+'.activities WHERE guild_id=$1 AND status=\'active\'',[a.guild])).rows[0]?.count,2);
+  });
+});
+
+test('DEV-006C grants, reports and scoped receipts are immutable, transaction rolls back on duplicate', async () => {
+  await withSchema(async (pool,schema,q) => {
+    await runMigrations(pool,await loadMigrations(),schema);
+    const {a,b,m,n} = await missionFixture(pool,q);
+    const s = missionSql(q), o=randomUUID(), r=randomUUID(), act=randomUUID(), ev=randomUUID(), report=randomUUID();
+    const digest='a'.repeat(64), request='fixture-command';
+    const receipt = (account:string|null,guild:string|null,key=request,hash=digest) => [randomUUID(),account,guild,key,hash,{ok:true}];
+    await assert.rejects(pool.query(s.receipt,receipt(null,null)),{code:'23514'});
+    await assert.rejects(pool.query(s.receipt,receipt(a.account,a.guild)),{code:'23514'});
+    await assert.rejects(pool.query(s.receipt,receipt(null,a.guild,request,'bad')),{code:'23514'});
+    await pool.query(s.receipt,receipt(a.account,null));
+    await pool.query(s.receipt,receipt(b.account,null));
+    await assert.rejects(pool.query(s.receipt,receipt(a.account,null)),{code:'23505'});
+    await pool.query(s.receipt,receipt(null,a.guild));
+    await pool.query(s.receipt,receipt(null,b.guild));
+    await assert.rejects(pool.query(s.receipt,receipt(null,a.guild,request,'b'.repeat(64))),{code:'23505'});
+    await pool.query(s.slot,[a.guild,1]);
+    await pool.query(s.offer,[o,a.guild,1,'test.mission',1,{},startTime,null,'available']);
+    const client = await pool.connect();
+    let open = false;
+    async function stage() {
+      await client.query('BEGIN'); open=true;
+      await client.query('SELECT id FROM '+q+'.guilds WHERE id=$1 FOR UPDATE',[a.guild]);
+      await client.query('UPDATE '+q+'.mission_offers SET status=\'taken\' WHERE id=$1',[o]);
+      await client.query(s.run,[r,a.guild,o,{},startTime,dueTime]);
+      await client.query(s.participant,[a.guild,r,m,{}]);
+      await client.query(s.activity,[act,a.guild,m,r,'mission','active',{},startTime,dueTime]);
+      await client.query(s.event,[ev,a.guild,act,null,null,dueTime,'event',{}]);
+      await client.query('UPDATE '+q+'.mission_runs SET status=\'resolved\',due_at=NULL,finished_at=$2,outcome=\'{}\' WHERE id=$1',[r,dueTime]);
+      await client.query('UPDATE '+q+'.activities SET status=\'completed\',due_at=NULL,finished_at=$2 WHERE id=$1',[act,dueTime]);
+      await client.query('UPDATE '+q+'.scheduled_events SET state=\'processed\',processed_at=$2 WHERE id=$1',[ev,dueTime]);
+      await client.query(s.report,[report,a.guild,r,{text:'Fixture report'},dueTime]);
+      await client.query(s.grant,[randomUUID(),a.guild,r,null,'gold',10,'gold-grant',dueTime]);
+      await client.query(s.grant,[randomUUID(),a.guild,r,m,'member_xp',3,'member-grant',dueTime]);
+      await client.query(s.grant,[randomUUID(),a.guild,r,null,'guild_xp',5,'guild-grant',dueTime]);
+      await client.query('UPDATE '+q+'.members SET xp=xp+3 WHERE id=$1',[m]);
+      await client.query('UPDATE '+q+'.guilds SET gold_balance=gold_balance+10,xp=xp+5 WHERE id=$1',[a.guild]);
+      await client.query('INSERT INTO '+q+'.economy_ledger(id,guild_id,currency_id,amount,cause_type,cause_id,grant_key) VALUES ($1,$2,\'gold\',10,\'fixture\',$3,\'gold-grant\')',[randomUUID(),a.guild,r]);
+    }
+    try {
+      await stage();
+      await assert.rejects(client.query(s.receipt,receipt(null,a.guild)),{code:'23505'});
+      await client.query('ROLLBACK');open=false;
+      for(const table of ['mission_runs','mission_participants','activities','scheduled_events','mission_reports','reward_grants','economy_ledger']) {
+        assert.equal((await pool.query('SELECT count(*)::int AS count FROM '+q+'.'+table)).rows[0]?.count,0);
+      }
+      assert.equal((await pool.query('SELECT gold_balance::text AS gold FROM '+q+'.guilds WHERE id=$1',[a.guild])).rows[0]?.gold,'0');
+      assert.equal((await pool.query('SELECT xp::text AS xp FROM '+q+'.guilds WHERE id=$1',[a.guild])).rows[0]?.xp,'0');
+      assert.equal((await pool.query('SELECT xp::text AS xp FROM '+q+'.members WHERE id=$1',[m])).rows[0]?.xp,'0');
+      assert.equal((await pool.query('SELECT status FROM '+q+'.mission_offers WHERE id=$1',[o])).rows[0]?.status,'available');
+      await stage();
+      await client.query(s.receipt,receipt(null,a.guild,'success'));
+      await client.query('COMMIT');open=false;
+    } finally { if(open) await client.query('ROLLBACK');client.release(); }
+    await assert.rejects(pool.query(s.grant,[randomUUID(),a.guild,r,null,'gold',10,'gold-grant',dueTime]),{code:'23505'});
+    await assert.rejects(pool.query(s.grant,[randomUUID(),a.guild,r,n,'member_xp',3,'wrong-member',dueTime]),{code:'23503'});
+    await assert.rejects(pool.query(s.grant,[randomUUID(),a.guild,r,m,'gold',10,'wrong-type',dueTime]),{code:'23514'});
+    await assert.rejects(pool.query(s.grant,[randomUUID(),a.guild,r,m,'member_xp',0,'zero',dueTime]),{code:'23514'});
+    await assert.rejects(pool.query(s.grant,[randomUUID(),a.guild,r,m,'member_xp',3,'member-grant',dueTime]),{code:'23505'});
+    const otherOffer=randomUUID(), otherRun=randomUUID();
+    await pool.query(s.slot,[b.guild,1]);
+    await pool.query(s.offer,[otherOffer,b.guild,1,'test.mission',1,{},startTime,null,'taken']);
+    await pool.query(s.run,[otherRun,b.guild,otherOffer,{},startTime,dueTime]);
+    await pool.query(s.grant,[randomUUID(),b.guild,otherRun,null,'gold',10,'gold-grant',dueTime]); // structural uniqueness scope only
+    await assert.rejects(pool.query(s.report,[randomUUID(),a.guild,r,{},dueTime]),{code:'23505'});
+    await assert.rejects(pool.query(s.report,[randomUUID(),b.guild,r,{},dueTime]),{code:'23503'});
+    await assert.rejects(pool.query('INSERT INTO '+q+'.report_reads VALUES ($1,$2,$3)',[b.guild,report,dueTime]),{code:'23503'});
+    await pool.query('INSERT INTO '+q+'.report_reads VALUES ($1,$2,$3)',[a.guild,report,dueTime]);
+    for (const table of ['reward_grants','mission_reports','command_receipts']) {
+      await assert.rejects(pool.query('DELETE FROM '+q+'.'+table+' WHERE guild_id=$1',[a.guild]),{code:'55000'});
+      await assert.rejects(pool.query('UPDATE '+q+'.'+table+' SET id=id WHERE guild_id=$1',[a.guild]),{code:'55000'});
+    }
+    assert.equal((await pool.query('SELECT gold_balance::text AS gold FROM '+q+'.guilds WHERE id=$1',[a.guild])).rows[0]?.gold,'10');
+    assert.equal((await pool.query('SELECT xp::text AS xp FROM '+q+'.guilds WHERE id=$1',[a.guild])).rows[0]?.xp,'5');
+    assert.equal((await pool.query('SELECT xp::text AS xp FROM '+q+'.members WHERE id=$1',[m])).rows[0]?.xp,'3');
+    assert.deepEqual((await pool.query('SELECT snapshot FROM '+q+'.mission_reports WHERE id=$1',[report])).rows,[{snapshot:{text:'Fixture report'}}]);
+  });
+});
