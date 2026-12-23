@@ -9,6 +9,7 @@
 | MS0 | Accepted ([review](ms0-review.md), [PR #5](https://github.com/jerryokab/guildmaster/pull/5#issuecomment-7942787604) / [main CI](https://github.com/jerryokab/guildmaster/actions/runs/51007825449)) |
 | Q1 / MS1 | Passed for MS1 scope ([review](ms1-review.md), [PR #28](https://github.com/jerryokab/guildmaster/pull/28#issuecomment-7952732160) / [main CI](https://github.com/jerryokab/guildmaster/actions/runs/51069314177)) |
 | DEV-015–022 | Individual stories accepted within scope; see below |
+| Restricted Railway Test | Deployed; readiness checks passed, authenticated live gameplay pending ([deployment evidence](../RAILWAY_TEST.md)) |
 | Q2 / MS2 | **Pending DEV-023** — integrated worker/API/DB/UI, failure and restart evidence required |
 | Q3–Q5 / later | Not run / deferred |
 
@@ -46,6 +47,6 @@ The original [QA design and test plan](../design/QA-Test-Plan.md) retains stable
 - Real PostgreSQL isolated tests cover the training/mission due-event transaction, different guilds, eligibility, receipt replay, rewards and failure/recovery, including races and rollback. DEV-016 covered separate-process durable claim recovery, not a hard kill or complete real-time restart test.
 - DEV-022 Chrome journey covers founding/free recruitment, training/cancel, busy preview, offline training, accepted mission quote/start/reload, offline report and mark-read without extra gold. Recovery UI is implemented but lacks a dedicated browser scenario. Full keyboard/200% zoom, physical devices, Windows, independent security audit and load tests remain outstanding.
 - The browser fixture uses API catch-up and a test-only clock; the ordinary worker polls its development schema, not the browser fixture schema. DEV-023 must exercise integrated actual API/worker/DB/UI with stop/restart, competing requests and failure/retry, and document Q2 in-scope Pass/Partial/Deferred cases, demo and limits. Do not claim MS2 accepted until Q2 passes.
-- Real sign-in, external staging, backup/restore, full catalog, choices/urgent/gear and publication remain deferred. No real user data.
+- Restricted external staging is active; production sign-in, live staging gameplay acceptance, backup/restore, full catalog, choices/urgent/gear and production publication remain deferred. No real user data in GitHub.
 
 See [README](../../README.md) for running isolated checks, [roadmap](../ROADMAP.md) for the next story, and [workflow](../GITHUB_WORKFLOW.md) for exact evidence and merge rules.

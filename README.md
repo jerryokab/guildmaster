@@ -2,7 +2,7 @@
 
 Guildmaster is an original browser-based fantasy guild-management game. Found a guild, recruit members, train attributes and send members on timed solo missions. Progress is resolved by the server, including when the player is away.
 
-**Development status (2026-12-23): MS2 — First Playable Vertical Slice. DEV-001–022 accepted; DEV-023 (Q2 integrated gate) is next.** The current build is an internal, local test build, not a released or production-ready game. See the [living roadmap](docs/ROADMAP.md) and [latest gameplay acceptance](https://github.com/jerryokab/guildmaster/pull/44#issuecomment-7988084588).
+**Development status (2026-12-23): MS2 — First Playable Vertical Slice. DEV-001–022 accepted; DEV-023 (Q2 integrated gate) is next.** A restricted Railway staging build is deployed for invited testers, not a public release or production-ready game. See the [living roadmap](docs/ROADMAP.md) and [latest gameplay acceptance](https://github.com/jerryokab/guildmaster/pull/44#issuecomment-7988084588).
 
 ## What works today
 
@@ -13,11 +13,11 @@ Guildmaster is an original browser-based fantasy guild-management game. Found a 
 - Server-side success/failure, temporary recovery, automatic gold/XP settlement, immutable mission reports and separate read status.
 - Responsive English Guild, Members and Missions views with local countdown display, refresh and API catch-up after returning. No client-side gameplay simulation.
 
-The full roster-adapted generator, urgent/decline/return features, choices/side objectives, equipment/inventory/shop, ads, additional content/classes, final artwork and real sign-in are **not** implemented or not yet accepted. DEV-023 must pass before MS3. There is no verified staging game URL or public release. The private Railway Test project is provisioned empty; a staging runtime is under review (see [deployment guide](docs/RAILWAY_TEST.md)).
+The full roster-adapted generator, urgent/decline/return features, choices/side objectives, equipment/inventory/shop, ads, additional content/classes, final artwork and real sign-in are **not** implemented or not yet accepted. DEV-023 must pass before MS3. The password-gated [Guildmaster Test](https://guildmaster-game-test.up.railway.app) is deployed; HTTPS health and service readiness verified, authenticated live gameplay and persistence QA still pending. See [deployment and QA guide](docs/RAILWAY_TEST.md). No public production release.
 
 ## Local development
 
-Requirements: Node 24 (see [.nvmrc](.nvmrc)), npm 11, Docker Compose with a local PostgreSQL 17 database. Clone the private repository using your authorized GitHub account and run commands from its root.
+Requirements: Node 24 (see [.nvmrc](.nvmrc)), npm 11, Docker Compose with a local PostgreSQL 17 database. Clone the repository using your authorized GitHub account and run commands from its root.
 
 1. `npm ci`
 2. Copy `.env.example` to `.env` (`cp .env.example .env` in Bash; `Copy-Item .env.example .env` in PowerShell).
@@ -61,7 +61,7 @@ Run `npm run check` (typecheck, lint, unit tests and web build) and `npm run tes
 
 For the complete Linux browser/process smoke, stop other local processes, ensure ports 3001/5173/9515 are free, use a matching Google Chrome/ChromeDriver, copy the local environment file and migrate the disposable development database, then run `bash scripts/smoke-environment.sh`. This checks the ordinary health/unavailable states and two separate local fixture journeys at desktop 1280px and emulated mobile 390px, including training, cancellation, offline completion, mission start/reload and report/read. The fixture advances time only in its test process; no production debug route.
 
-Latest verified gameplay baseline: [Foundation CI #194](https://github.com/jerryokab/guildmaster/actions/runs/51303221611), 86 unit tests and 36 real PostgreSQL integration tests, desktop/mobile Chrome and process smoke passed. Physical mobile, full keyboard/200% zoom, recovery browser scenario, and the DEV-023 worker/restart/race/fault gate remain outstanding. See the [QA index](docs/qa/README.md).
+Latest staging implementation: [PR #47](https://github.com/jerryokab/guildmaster/pull/47), [main CI #220](https://github.com/jerryokab/guildmaster/actions/runs/51338453621): 89 unit and 36 real PostgreSQL integration tests, Docker build and browser/process smoke; these are CI results, not live staging gameplay acceptance. Latest verified gameplay baseline: [Foundation CI #194](https://github.com/jerryokab/guildmaster/actions/runs/51303221611), 86 unit tests and 36 real PostgreSQL integration tests, desktop/mobile Chrome and process smoke passed. Physical mobile, full keyboard/200% zoom, recovery browser scenario, and the DEV-023 worker/restart/race/fault gate remain outstanding. See the [QA index](docs/qa/README.md).
 
 ## Repository guide
 
