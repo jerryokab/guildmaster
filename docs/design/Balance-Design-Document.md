@@ -1,5 +1,9 @@
 # Balance Design Document (BDD) · Guildmaster
 
+> **Läsanvisning 2026-12-23:** Detta är ett daterat design- och förproduktionsunderlag, inte aktuell projekt- eller teststatus. DEV-001–022 är accepterade inom sina respektive avgränsningar; MS2 pågår och DEV-023/Q2 är nästa steg. För aktuell implementation, avgränsningar och bevis se [roadmap](../ROADMAP.md), [QA-index](../qa/README.md) och [senare beslut](../decisions/README.md). Texten nedan beskriver den ursprungliga planeringen; ändra inte beslutade spelregler utifrån äldre förslag.
+>
+> Aktiv katalog och balans är [ms1-v1](../../content/README.md) (M001–M004, en startklass). Övriga mallar, utrustning och mekanik i underlaget är inte automatiskt aktiverade. Simuleringar är inte faktiska speltestresultat.
+
 **Version 0.1 · Förproduktion · 2026-12-21**
 
 **Status:** Första arbetsmodell, ännu inte speltestad. Förutsätter Spelprojekt-Studiostart, version 0.82. Vid konflikt gäller användarens senast beslutade spelregler. Förslag nedan är utgångsvärden för innehållsdesign och senare simulering, inte slutlig balans. Inga spelsystem har implementerats.

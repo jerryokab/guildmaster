@@ -1,4 +1,7 @@
 # ADR-0014 · DEV-011 Q0: guild founding
+
+> **Record reconciliation (2026-12-23):** Decision-time scope is preserved below. Related story acceptance: [PR #21](https://github.com/jerryokab/guildmaster/pull/21#issuecomment-7949394577) / [main CI](https://github.com/jerryokab/guildmaster/actions/runs/51048257052). Later implementation and decisions may extend this scope; see the [living roadmap](../ROADMAP.md) and [decision index](README.md). This does not revise the decision or imply full game QA.
+
 2026-12-22. **Product Owner approved 2026-12-22; Ready for DEV-011 after Q0 integration.** Technical/QA desk proposal, not independent review. DEV-010 accepted PR #19, main e0da80c880d5827bed26c5a7c6a5f2a67cea5855 / CI #86. Sources: Studiostart § Grunda en guild, UX § onboarding, TDD, ADR-0004/0005/0010/0012/0013, DEV-011, QA G-01/G-02/UX-01/S-04. No real login, deployment, graphic assets or recruitment.
 
 ## Product choices — approved

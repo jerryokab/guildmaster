@@ -1,4 +1,7 @@
 # ADR-0017 · DEV-015 Q0: activity reservation and durable event claim
+
+> **Record reconciliation (2026-12-23):** Decision-time scope is preserved below. Related story acceptance: [PR #30](https://github.com/jerryokab/guildmaster/pull/30#issuecomment-7953881579) / [main CI](https://github.com/jerryokab/guildmaster/actions/runs/51076811921). Later implementation and decisions may extend this scope; see the [living roadmap](../ROADMAP.md) and [decision index](README.md). This does not revise the decision or imply full game QA.
+
 2026-12-22. PO requested DEV-015; MS1 Q1 accepted [PR #28](https://github.com/jerryokab/guildmaster/pull/28#issuecomment-7952732160), main 5556b5f4a67049ccfb093f76f1db57ea2cf5f73b / CI #126. Technical/QA desk proposal, not independent review. D03 technical decisions under ADR-0005/0009/0013. No new game rules; D06 tie priority by gameplay kind, decision/cancel policy remain gated.
 
 ## Contract

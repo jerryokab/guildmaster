@@ -1,5 +1,7 @@
 # ADR-0003: Repository integration policy (DEV-003)
 
+> **Record reconciliation (2026-12-23):** Decision-time scope is preserved below. Related story acceptance: [PR #1](https://github.com/jerryokab/guildmaster/pull/1#issuecomment-7942132122) / [main CI](https://github.com/jerryokab/guildmaster/actions/runs/51004289012). Later implementation and decisions may extend this scope; see the [living roadmap](../ROADMAP.md) and [decision index](README.md). This does not revise the decision or imply full game QA.
+
 **Status:** Accepted by Product Owner, 2026-12-22.
 
 ## Decision

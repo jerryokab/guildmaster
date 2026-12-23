@@ -1,4 +1,7 @@
 # ADR-0023 — DEV-021 atomic mission settlement (Q0)
+
+> **Record reconciliation (2026-12-23):** Decision-time scope is preserved below. Related story acceptance: [PR #42](https://github.com/jerryokab/guildmaster/pull/42#issuecomment-7987770343) / [main CI](https://github.com/jerryokab/guildmaster/actions/runs/51301183353). Later implementation and decisions may extend this scope; see the [living roadmap](../ROADMAP.md) and [decision index](README.md). This does not revise the decision or imply full game QA.
+
 2026-12-23. PO requested continuation. Studiostart, BDD, TDD, ADR-0005/0008/0009/0012/0013/0021/0022. No new balance, game rules, schema migration or publication.
 
 - Compose trusted settlement in DEV-020's existing guild-locked due transaction: validated snapshot outcome, run/activity completion, positive reward grants keyed by run and reward type, gold ledger and balance (checked bigint), member/guild progression (existing exact applyXp, separate curves), immutable report and optional recovery/event all commit with processed marker or all rollback. Stable grant keys, no zero grants/ledger movement. Unexpected duplicate in an active run fails closed; processed event no-op. No claim command, manual grant, item, partial loot, choice or cancellation implementation.

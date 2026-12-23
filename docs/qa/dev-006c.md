@@ -1,4 +1,7 @@
 # DEV-006C QA · mission and activity persistence
+
+> **Verified story/gate disposition (2026-12-23 reconciliation): Accepted within its original scope.** [PR #11](https://github.com/jerryokab/guildmaster/pull/11#issuecomment-7945281359) / [main CI](https://github.com/jerryokab/guildmaster/actions/runs/51021473613). This is historical QA for the named story/gate; earlier pending and deferred statements below describe that point in time. Later feature coverage and still-open full QA requirements are tracked in [QA index](README.md) and [roadmap](../ROADMAP.md). No independent approval or public release is implied.
+
 2026-12-22. Q0: ADR-0009 / PR #10, [CI #45](https://github.com/jerryokab/guildmaster/actions/runs/51020253263); merged at 9476db51871077a3b87f3375d549a8e06ba0c9e6, main CI #46 successful. Implementation acceptance pending exact-head CI and documented TD/QA review.
 
 | Check | Oracle in isolated PostgreSQL |

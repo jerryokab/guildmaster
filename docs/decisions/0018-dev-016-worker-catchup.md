@@ -1,5 +1,7 @@
 # ADR-0018 — DEV-016 worker and catch-up
 
+> **Record reconciliation (2026-12-23):** Decision-time scope is preserved below. Related story acceptance: [PR #32](https://github.com/jerryokab/guildmaster/pull/32#issuecomment-7983753742) / [main CI](https://github.com/jerryokab/guildmaster/actions/runs/51275375504). Later implementation and decisions may extend this scope; see the [living roadmap](../ROADMAP.md) and [decision index](README.md). This does not revise the decision or imply full game QA.
+
 Status: accepted technical baseline after Q0 integration; 2026-12-23.
 
 ## Scope

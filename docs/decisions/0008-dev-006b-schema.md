@@ -1,4 +1,7 @@
 # ADR-0008 · DEV-006B Q0: progression, roster, ledger and content references
+
+> **Record reconciliation (2026-12-23):** Decision-time scope is preserved below. Related story acceptance: [PR #9](https://github.com/jerryokab/guildmaster/pull/9#issuecomment-7944910423) / [main CI](https://github.com/jerryokab/guildmaster/actions/runs/51019125105). Later implementation and decisions may extend this scope; see the [living roadmap](../ROADMAP.md) and [decision index](README.md). This does not revise the decision or imply full game QA.
+
 2026-12-22. **Ready for DEV-006B only after Q0 PR integration.** PO approved continuing DEV-006B. TD/QA desk review under ADR-0003, not independent review. Sources: TDD §5–7/10, DEV-006, QA S-01/R-18/V-05, ADR-0004/0005/0007, PR #7 main CI #34. No new game rules.
 
 ## Exact schema

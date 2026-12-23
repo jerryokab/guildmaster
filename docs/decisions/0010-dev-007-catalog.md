@@ -1,4 +1,7 @@
 # ADR-0010 · DEV-007 Q0: versioned catalog, English localization and balance data
+
+> **Record reconciliation (2026-12-23):** Decision-time scope is preserved below. Related story acceptance: [PR #13](https://github.com/jerryokab/guildmaster/pull/13#issuecomment-7946996914) / [main CI](https://github.com/jerryokab/guildmaster/actions/runs/51032622162). Later implementation and decisions may extend this scope; see the [living roadmap](../ROADMAP.md) and [decision index](README.md). This does not revise the decision or imply full game QA.
+
 2026-12-22. Ready for DEV-007 only after Q0 PR integration. PO requested continuation; TD/Systems/QA desk review (assistant, not independent review). DEV-006 accepted PR #11, main 3f42b35eae0e26ec4da4d46b7692696dd2898672, CI #50. Sources: Studiostart v0.93, TDD §§6–7, BDD v0.1, Content Package v0.1, Greenlight GL-03/06/10, DEV-007 and QA C-01/02/07/08. No new gameplay rules. D04 here means transcribing the approved working baseline and validating structural/numeric consistency; exact executable chance/rounding, XP/cap extension, candidate generation/pricing and training curve policies remain gated in DEV-008/009/012/017. No rules evaluated or live content published.
 
 ## Catalog contract

@@ -1,4 +1,7 @@
 # ADR-0005: Persistence, API and scheduled-event contracts (D03/D10)
+
+> **Record reconciliation (2026-12-23):** Decision-time scope is preserved below. Related story acceptance: [PR #5](https://github.com/jerryokab/guildmaster/pull/5#issuecomment-7942787604) / [main CI](https://github.com/jerryokab/guildmaster/actions/runs/51007825449). Later implementation and decisions may extend this scope; see the [living roadmap](../ROADMAP.md) and [decision index](README.md). This does not revise the decision or imply full game QA.
+
 Status: **Accepted technical baseline for MS1/2 planning, 2026-12-22. No migrations or gameplay implemented.**
 Source: TDD v0.1 §§5–11, 14–16, Production Plan D03/D10, DEV-006, QA S-01/R-18/V-05. Externally visible game rules retain their approved design; open choices D04–D10 remain gated before relevant stories.
 

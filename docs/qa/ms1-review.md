@@ -1,4 +1,7 @@
 # MS1 Domain Foundation review · DEV-014 / Q1
+
+> **Verified story/gate disposition (2026-12-23 reconciliation): Accepted within its original scope.** [PR #28](https://github.com/jerryokab/guildmaster/pull/28#issuecomment-7952732160) / [main CI](https://github.com/jerryokab/guildmaster/actions/runs/51069314177). This is historical QA for the named story/gate; earlier pending and deferred statements below describe that point in time. Later feature coverage and still-open full QA requirements are tracked in [QA index](README.md) and [roadmap](../ROADMAP.md). No independent approval or public release is implied.
+
 2026-12-22. Q0 [plan](dev-014-q0.md), PR #27. This gate is scoped to the MS1 dev foundation, not a game release. Acceptance only after exact-head Foundation CI, technical/QA desk review, current-main ancestry, merge and successful main CI with evidence in PR conversation. Product Owner requested DEV-014; technical review is same-account under ADR-0003, not independent review.
 
 ## Story evidence and scope

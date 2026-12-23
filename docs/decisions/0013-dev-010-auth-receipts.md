@@ -1,4 +1,7 @@
 # ADR-0013 · DEV-010 Q0: verified identity, ownership and command receipts
+
+> **Record reconciliation (2026-12-23):** Decision-time scope is preserved below. Related story acceptance: [PR #19](https://github.com/jerryokab/guildmaster/pull/19#issuecomment-7948473342) / [main CI](https://github.com/jerryokab/guildmaster/actions/runs/51042341245). Later implementation and decisions may extend this scope; see the [living roadmap](../ROADMAP.md) and [decision index](README.md). This does not revise the decision or imply full game QA.
+
 2026-12-22. Ready for DEV-010 only after this Q0 PR integrates. PO requested DEV-010. TD/QA desk review under ADR-0003, not independent review. Main 9e3d019e771a519d97fb50bc901bc8d1c8a2d11f, main CI #78, DEV-009 accepted PR #17. Sources: ADR-0004/0005/0007/0009, DEV-010, QA S-01–04/R-07. No new gameplay rules.
 
 ## Scope and contract

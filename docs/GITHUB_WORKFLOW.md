@@ -13,3 +13,9 @@
 
 ## Evidence
 Use exact PR head, review, run/job links and logs as build/test evidence. Do not claim game QA passes from foundation checks. Ordinary CI does not upload separate build artifacts; revisit artifact/retention policy in maintenance. Check logs for warnings. CI uses Chrome/ChromeDriver on Ubuntu 24.04 and a disposable Compose project; no uploaded artifacts by default.
+
+## Documentation synchronization
+
+- Current project status lives in [ROADMAP.md](ROADMAP.md); [README.md](../README.md) is the local onboarding and actual implemented scope, [RELEASES.md](RELEASES.md) separates internal gates from published releases, and [QA](qa/README.md), [decision](decisions/README.md) and [design](design/README.md) indexes explain evidence and baselines.
+- During each story PR, update current capability descriptions, local commands if changed, roadmap/next task, acceptance criteria and relevant decisions/QA. Mark implementation pending acceptance until the verified exact-head review and postmerge main pass; put the exact final result and remaining limitations in the PR conversation.
+- Before any new implementation, reconcile the previous accepted result in the living roadmap and relevant README/release entry. If the entry points are stale, use a documentation-only PR following the same review/CI workflow. Historical design, ADR and QA scopes remain preserved; link current evidence rather than retroactively relabeling historical test cases.

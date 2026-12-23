@@ -1,5 +1,9 @@
 # Greenlight Review v0.1 · Guildmaster
 
+> **Läsanvisning 2026-12-23:** Detta är ett daterat design- och förproduktionsunderlag, inte aktuell projekt- eller teststatus. DEV-001–022 är accepterade inom sina respektive avgränsningar; MS2 pågår och DEV-023/Q2 är nästa steg. För aktuell implementation, avgränsningar och bevis se [roadmap](../ROADMAP.md), [QA-index](../qa/README.md) och [senare beslut](../decisions/README.md). Texten nedan beskriver den ursprungliga planeringen; ändra inte beslutade spelregler utifrån äldre förslag.
+>
+> Den villkorliga rekommendationen nedan är den ursprungliga granskningen; Product Owner godkände etablering och MS0-grinden passerade senare i [PR #5](https://github.com/jerryokab/guildmaster/pull/5#issuecomment-7942787604).
+
 **Granskningsdatum:** 2026-12-21 · Förproduktion  
 **Rekommendation:** CONDITIONAL GO – förproduktionsunderlaget är tillräckligt för avgränsad teknisk etablering (MS0), efter Product Owner-beslut och uppfyllda startvillkor. Ingen godkänd byggstart, genomförd kodimplementation, QA-pass, extern specialistgranskning eller publik release påstås.
 

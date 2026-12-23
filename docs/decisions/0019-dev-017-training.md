@@ -1,4 +1,7 @@
 # ADR-0019 — DEV-017 training (Q0)
+
+> **Record reconciliation (2026-12-23):** Decision-time scope is preserved below. Related story acceptance: [PR #34](https://github.com/jerryokab/guildmaster/pull/34#issuecomment-7985454160) / [main CI](https://github.com/jerryokab/guildmaster/actions/runs/51286240401). Later implementation and decisions may extend this scope; see the [living roadmap](../ROADMAP.md) and [decision index](README.md). This does not revise the decision or imply full game QA.
+
 2026-12-23. PO requested DEV-017. D04 baseline: Studiostart and BDD §6, ADR-0010 catalog and ADR-0017/0018 activity/catch-up. No new balance data or game rule.
 
 - Use existing catalog points, linear interpolation and ceil to whole minutes (minimum 1 min), last-point tail from catalog (600 s/point in ms1-v1), no game stat cap. Below first point use first duration (zero is not a recruitable value in current catalog; avoids unsupported extrapolation). Reject unrepresentable numbers/date overflow, no silent clamp of high values. Base stat only; no level, XP, equipment or gold effects. Example 8 -> 9 = 11 minutes, 9 -> 10 = 13 minutes.
