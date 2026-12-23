@@ -1,7 +1,7 @@
 import type pg from 'pg';
 import type { Catalog } from '../../content-schema/src/catalog.js';
 import { requirePrincipal,type Principal } from '../../application/src/principal.js';
-import { CommandError,uuid,type JsonObject } from '../../contracts/src/command.js';
+import { CommandError,uuid } from '../../contracts/src/command.js';
 import { trainingSnapshot,validateTrainPayload,validateCancelTrainingPayload } from '../../contracts/src/training.js';
 import { systemClock,type Clock } from '../../domain/src/ports.js';
 import { trainingDurationSeconds } from '../../domain/src/training.js';
@@ -21,7 +21,7 @@ async function stats(scope:GuildActivityScope,member:string,catalog:Catalog){
 function duration(catalog:Catalog,value:string){
   return trainingDurationSeconds(catalog.balance.training,BigInt(value));
 }
-function activityView(a:ActivityRecord):JsonObject{
+function activityView(a:ActivityRecord){
   return {activity_id:a.id,member_id:a.member_id,status:a.status,attribute_id:trainingSnapshot(a.snapshot).attribute_id,
     started_at:a.started_at.toISOString(),due_at:a.due_at?.toISOString()??null,finished_at:a.finished_at?.toISOString()??null,
     duration_seconds:trainingSnapshot(a.snapshot).duration_seconds};
@@ -34,9 +34,10 @@ export async function readTraining(pool:pg.Pool,principal:Principal,guildId:stri
     await assertGuildSynced(scope.client,scope.guildId,clock,schema);
     const state=await scope.memberAvailability(member);
     if(state.dismissed)throw new CommandError('MEMBER_UNAVAILABLE');
-    const active=(await scope.client.query<{id:string}>('SELECT id FROM '+q+".activities WHERE guild_id=$1 AND member_id=$2 AND kind='training' AND status='active'",[scope.guildId,member])).rows[0];
+    const active=(await scope.client.query<{id:string;kind:string;due_at:Date|null}>('SELECT id,kind,due_at FROM '+q+".activities WHERE guild_id=$1 AND member_id=$2 AND status IN ('active','awaiting_decision')",[scope.guildId,member])).rows[0];
+    const revision=(await scope.client.query<{revision:string}>('SELECT revision::text FROM '+q+'.guilds WHERE id=$1',[scope.guildId])).rows[0]!.revision;
     const options=(await stats(scope,member,catalog)).map(r=>({attribute_id:r.attribute_id,attribute_version:r.attribute_version,base_value:r.base_value,duration_seconds:duration(catalog,r.base_value)}));
-    return {member_id:member,state:state.state,server_now:clock.now().toISOString(),options,active:active?activityView(await scope.getActivity(active.id)):null};
+    return {member_id:member,state:state.state,revision,server_now:clock.now().toISOString(),options,due_at:active?.due_at?.toISOString()??null,active:active?.kind==='training'?activityView(await scope.getActivity(active.id)):null};
   },clock,schema);
 }
 export function startTraining(pool:pg.Pool,principal:Principal,guildId:string,memberId:string,catalog:Catalog,body:unknown,clock:Clock=systemClock,schema='guildmaster'){

@@ -1,6 +1,6 @@
 # Roadmap
 
-## Current stage: MS2 First Playable Vertical Slice — DEV-021 (atomic rewards, progression and reports)
+## Current stage: MS2 First Playable Vertical Slice — DEV-022 (playable core UI)
 Product Owner approved Greenlight and stack. Private remote and exact foundation tree verified in jerryokab/guildmaster. MS0 gate approved for transition to MS1 technical preparation on 2026-12-22; see [MS0 review](qa/ms0-review.md). No public release, real accounts or gameplay.
 
 - DEV-001: Pass; approved scope/stack/private repo and matching foundation import, documented review workflow.
@@ -50,3 +50,5 @@ DEV-020 accepted [PR #40](https://github.com/jerryokab/guildmaster/pull/40#issue
 DEV-021 implementation: automatic atomic gold/XP settlement, unique grants, logical ledger timestamps, exact level carry, immutable reports and owned history/read-status API. [QA](qa/dev-021.md). Acceptance requires exact-head CI/review/postmerge verification in PR conversation. DEV-020 intermediate resolutions were synthetic/unawarded; no retroactive grants or live deployment. Next DEV-022 Q0 (core playable UI).
 
 DEV-021 accepted [PR #42](https://github.com/jerryokab/guildmaster/pull/42#issuecomment-7987770343) / [main CI #186](https://github.com/jerryokab/guildmaster/actions/runs/51301183353), 86 unit / 36 real PostgreSQL. DEV-022 Q0: [ADR-0024](decisions/0024-dev-022-core-ui.md). Implementation after Q0 integration.
+
+DEV-022 Q0 integrated PR #43 / [main CI #190](https://github.com/jerryokab/guildmaster/actions/runs/51302397950). DEV-022 implementation: responsive Guild, Members/training, Missions board/preview/start/active/history; server status/timers, revision-consistent refresh, offline catch-up and separate report read. [QA](qa/dev-022.md). Acceptance requires exact-head CI/review/postmerge verification in PR conversation. Next after acceptance DEV-023 Q2 vertical-slice gate. No publication.

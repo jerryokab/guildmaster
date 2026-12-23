@@ -26,7 +26,11 @@ try{
   await pool.query('INSERT INTO '+q+'.accounts(id) VALUES ($1)',[account]);
   await pool.query('INSERT INTO '+q+'.account_identities VALUES ($1,$2,$3)',['local-browser-fixture',subject,account]);
   const verifier=createTestVerifier(new Map([[token,{issuer:'local-browser-fixture',subject,expiresAt:Date.now()+3600000,revoked:false}]]));
-  const api=createApi(false,{pool,catalog,schema,principal:request=>{
+  // Test-process-only clock control via OS signal; never an HTTP route.
+  let offset=0;
+  const advance=()=>{offset+=86400000;};
+  process.on('SIGUSR2',advance);
+  const api=createApi(false,{pool,catalog,schema,clock:{now:()=>new Date(Date.now()+offset)},principal:request=>{
     // Local disposable single-account browser fixture; no browser-chosen principal or token.
     if(request.headers.origin && request.headers.origin!=='http://127.0.0.1:5173') throw new CommandError('UNAUTHENTICATED');
     return resolvePrincipal(verifier,accountLookup(pool,schema),token);
@@ -38,7 +42,7 @@ try{
       process.once('SIGINT',resolve);
       process.once('SIGTERM',resolve);
     });
-  }finally{await api.close();}
+  }finally{process.off('SIGUSR2',advance);await api.close();}
 }finally{
   try{if(owned)await pool.query('DROP SCHEMA IF EXISTS '+q+' CASCADE');}
   finally{await pool.end();}
