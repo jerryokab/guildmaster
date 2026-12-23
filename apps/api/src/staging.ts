@@ -11,7 +11,7 @@ import { assertDatabaseConnection,createPool } from '../../../packages/persisten
 import { loadMigrations,runMigrations } from '../../../packages/persistence/src/migrations.js';
 import { runWorkerPass } from '../../../packages/persistence/src/event-runner.js';
 import { registerGameRoutes } from './game-routes.js';
-import { protectStaging,readStagingAccess,stagingIssuer } from './staging-access.js';
+import { protectStaging,readStagingAccess,stagingCredential,stagingIssuer } from './staging-access.js';
 
 function stagingDatabase() {
   if(process.env.APP_ENV!=='staging'||process.env.RAILWAY_ENVIRONMENT_NAME!=='test') throw new Error('Dedicated Railway test environment required.');
@@ -79,7 +79,7 @@ async function main(){
       try{await assertDatabaseConnection(pool);return {status:'ok',service:'api',milestone:'MS2'};}
       catch{return w.code(503).send({status:'unavailable'});}
     });
-    registerGameRoutes(api,{pool,catalog,schema:'guildmaster',principal:r=>resolvePrincipal(access.verifier, accountLookup(pool),r.headers.authorization)});
+    registerGameRoutes(api,{pool,catalog,schema:'guildmaster',principal:r=>resolvePrincipal(access.verifier, accountLookup(pool),stagingCredential(r))});
     api.get('/',(_r,w)=>w.type('text/html').send(index));
     api.get<{Params:{file:string}}>('/assets/:file',async(r,w)=>{
       const file=r.params.file;
