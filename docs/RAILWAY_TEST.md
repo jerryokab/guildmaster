@@ -1,6 +1,6 @@
 # Railway Test deployment (private; not production)
 
-Status as of 2026-12-23: private Railway project [Guildmaster – Test](https://railway.com/project/8463df53-2e9f-4266-bf93-0987eb4fe887) and environment `test` created empty. Trial $5 credit explicitly approved by Product Owner, **zero actual charges**. Runtime implementation and tests pending PR acceptance; no deployment or public game link. Q2 remains pending DEV-023.
+Status as of 2026-12-23: private Railway project [Guildmaster – Test](https://railway.com/project/8463df53-2e9f-4266-bf93-0987eb4fe887) and environment `test` created. The default database creation selected PostgreSQL 18 instead of required 17; an empty instance/volume exists with no public TCP access and must be replaced before connecting any runtime. Trial $5 credit explicitly approved by Product Owner, **zero actual charges**. Runtime implementation and tests pending PR acceptance; no deployment or public game link. Q2 remains pending DEV-023.
 
 ## Proposed runtime
 
@@ -18,4 +18,4 @@ HTTP Basic on HTTPS is a restricted staging adapter, **not production OIDC**. Un
 ## QA disposition
 
 - Baseline DEV-022 accepted; Q0 scope PR #46 accepted, main CI #202 passed. Added unit coverage for credential parsing, denied routes, protected assets and POST origin gating; exact-head results pending.
-- No live deployment, Docker image build, database persistence, separate worker restart or external security audit verified yet. Verify before marking test link delivered. No public release or Q2 pass.
+- No live game deployment, verified PostgreSQL 17 instance, Docker image build, database persistence, separate worker restart or external security audit verified yet. Verify before marking test link delivered. No public release or Q2 pass.
