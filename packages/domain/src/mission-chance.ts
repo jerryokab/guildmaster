@@ -79,10 +79,20 @@ export function evaluateMissionChance(
   catalog: Catalog, mission: MissionDefinition,
   baseValues: readonly AttributeValue[], bonuses: readonly AttributeValue[] = []
 ): MissionChance {
-  if (catalog.manifest.rulesVersionId !== 'ms1-rules-v1') throw new RangeError('unsupported rules version');
+  return evaluateMissionChanceContext({
+    rulesVersionId: catalog.manifest.rulesVersionId, attributeIds: catalog.definitions.attributes.map(a => a.id),
+    chance: catalog.balance.chance, texts: catalog.en.texts
+  }, mission, baseValues, bonuses);
+}
+
+export function evaluateMissionChanceContext(
+  context: {rulesVersionId:string; attributeIds:readonly string[]; chance:BalanceConfig['chance']; texts:Catalog['en']['texts']},
+  mission: MissionDefinition, baseValues: readonly AttributeValue[], bonuses: readonly AttributeValue[] = []
+): MissionChance {
+  if (context.rulesVersionId !== 'ms1-rules-v1') throw new RangeError('unsupported rules version');
   const attributeId = mainAttribute(mission);
   const difficulty = integer(mission.difficulty, 1, 'difficulty');
-  const known = new Set(catalog.definitions.attributes.map(a => a.id));
+  const known = new Set(context.attributeIds);
   if (!known.has(attributeId)) throw new RangeError('unknown main attribute');
   if (!Array.isArray(baseValues) || !Array.isArray(bonuses)) throw new RangeError('expected attribute entries');
   const bases = new Map<string, number>();
@@ -107,8 +117,8 @@ export function evaluateMissionChance(
   const total = effective.get(attributeId)!;
   const numerator = Math.min(total, difficulty);
   const ratio = { numerator, denominator: difficulty };
-  const config = catalog.balance.chance;
-  validateRisk(config, catalog.en.texts);
+  const config = context.chance;
+  validateRisk(config, context.texts);
   const risk = config.risk.find(row => 100n * BigInt(numerator) >= BigInt(row.minPercent) * BigInt(difficulty))!;
   return {
     ...ratio, attributeId, base, effective: total,

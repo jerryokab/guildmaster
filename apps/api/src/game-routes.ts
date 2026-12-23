@@ -11,6 +11,7 @@ import { catchUpGuild, gameEventHandlers, type EventHandlers } from '../../../pa
 import { readTraining,startTraining,cancelTraining } from '../../../packages/persistence/src/training.js';
 import type { Clock } from '../../../packages/domain/src/ports.js';
 import { readStarterBoard } from '../../../packages/persistence/src/mission-board.js';
+import { previewMission,startMission,readActiveMissions } from '../../../packages/persistence/src/missions.js';
 import { commandErrorResponse } from './command-errors.js';
 
 export type GameDependencies = {
@@ -28,6 +29,7 @@ export function registerGameRoutes(api: FastifyInstance, deps: GameDependencies)
   type GuildParams = {guildId:string};
   type MemberParams=GuildParams & {memberId:string};
   type ActivityParams=GuildParams & {activityId:string};
+  type OfferParams=GuildParams & {offerId:string};
   type HireParams = GuildParams & {candidateId:string};
   async function handle(request: FastifyRequest, reply: FastifyReply, action: (p:Principal)=>Promise<unknown>) {
     reply.header('Cache-Control','no-store');
@@ -80,5 +82,17 @@ export function registerGameRoutes(api: FastifyInstance, deps: GameDependencies)
   api.get<{Params:GuildParams}>('/api/guild/:guildId/mission-board',(r,w)=>handle(r,w,async p=>{
     await sync(p,r.params.guildId);
     return readStarterBoard(pool,p,r.params.guildId,catalog,deps.clock,schema);
+  }));
+  api.post<{Params:OfferParams}>('/api/guild/:guildId/missions/offers/:offerId/preview',(r,w)=>handle(r,w,async p=>{
+    await sync(p,r.params.guildId);
+    return previewMission(pool,p,r.params.guildId,r.params.offerId,r.body,deps.clock,schema);
+  }));
+  api.post<{Params:OfferParams}>('/api/guild/:guildId/missions/offers/:offerId/start',(r,w)=>handle(r,w,async p=>{
+    await sync(p,r.params.guildId);
+    return startMission(pool,p,r.params.guildId,r.params.offerId,catalog,r.body,deps.clock,schema);
+  }));
+  api.get<{Params:GuildParams}>('/api/guild/:guildId/missions/active',(r,w)=>handle(r,w,async p=>{
+    await sync(p,r.params.guildId);
+    return readActiveMissions(pool,p,r.params.guildId,deps.clock,schema);
   }));
 }
