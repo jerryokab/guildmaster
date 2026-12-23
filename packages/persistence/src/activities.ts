@@ -38,6 +38,8 @@ function requireOne(rowCount:number|null){if(rowCount!==1)throw new Error('Unexp
 export interface GuildActivityScope {
   readonly client:pg.PoolClient;
   readonly guildId:string;
+  readonly schema:string;
+  getActivity(id:string):Promise<ActivityRecord>;
   memberAvailability(memberId:string):Promise<Availability>;
   reserveTimedActivity(input:Reservation):Promise<ActivityRecord>;
   cancelTraining(activityId:string):Promise<ActivityRecord>;
@@ -148,7 +150,7 @@ function createContext(client:pg.PoolClient,guildId:string,schema:string,clock:C
     return 'completed';
   }
   const ops:GuildActivityScope={
-    get client(){guard();return client;},guildId:guild,memberAvailability,reserveTimedActivity,cancelTraining,enqueue,completeTimedActivity
+    get client(){guard();return client;},guildId:guild,schema,getActivity,memberAvailability,reserveTimedActivity,cancelTraining,enqueue,completeTimedActivity
   };
   async function head(){
     guard();

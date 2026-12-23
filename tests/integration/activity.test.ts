@@ -18,7 +18,8 @@ import {executeCommand,type CommandDefinition} from '../../packages/persistence/
 import {exactFields} from '../../packages/contracts/src/command.js';
 import {withGuildActivityTransaction,withLockedActivityScope,claimNextGuildEvent,processGuildEvent,type EventInput,type EventRecord,type Reservation,type GuildActivityScope} from '../../packages/persistence/src/activities.js';
 
-import {catchUpGuild,findDueGuilds,runWorkerPass,assertGuildSynced,type EventHandlers,type EventHandler} from '../../packages/persistence/src/event-runner.js';
+import {catchUpGuild,findDueGuilds,runWorkerPass,gameEventHandlers,assertGuildSynced,type EventHandlers,type EventHandler} from '../../packages/persistence/src/event-runner.js';
+import {startTraining} from '../../packages/persistence/src/training.js';
 import {registerGameRoutes} from '../../apps/api/src/game-routes.js';
 
 async function fixture(fn:(pool:pg.Pool,schema:string,q:string)=>Promise<void>){
@@ -320,5 +321,93 @@ test('DEV-016 restart: separate process exits with durable claim; new process re
     assert.deepEqual(await child('recover',t.clock.now()),{processed:0,status:'idle'});
     assert.deepEqual((await saved()).rows,[{state:'processed',attempts:2}]);
     assert.equal((await pool.query('SELECT revision::text FROM '+q+'.guilds WHERE id=$1',[a.guild])).rows[0].revision,'1');
+  });
+});
+
+test('DEV-017 real training API: three stats, server time, concurrent starts, cancellation and ownership',async()=>{
+  await fixture(async(pool,schema,q)=>{
+    const a=await owner(pool,q,schema,'A'),b=await owner(pool,q,schema,'B'),catalog=await loadCatalog();
+    const t=createTestClock(new Date('2030-01-01T00:00:00.000Z')),clock=t.clock;
+    const m=a.members[0]!,other=a.members[1]!,foreign=b.members[0]!;
+    for(const g of [a,b])for(const member of g.members)for(const d of catalog.definitions.attributes)
+      await pool.query('INSERT INTO '+q+'.member_attributes(guild_id,member_id,attribute_id,attribute_version,base_value) VALUES ($1,$2,$3,$4,8)',[g.guild,member,d.id,d.version]);
+    const api=Fastify();registerGameRoutes(api,{pool,catalog,schema,clock,principal:async()=>a.principal});
+    const root='/api/guild/'+a.guild,memberPath=(id:string)=>root+'/members/'+id;
+    const preview=(id=m)=>api.inject({method:'GET',url:memberPath(id)+'/training'});
+    const send=(path:string,key:string,payload:object)=>api.inject({method:'POST',url:path,payload:{client_request_id:key,payload}});
+    const train=(id:string,key:string,attribute_id:string)=>send(memberPath(id)+'/train',key,{attribute_id});
+    const cancel=(id:string,key:string)=>send(root+'/activities/'+id+'/cancel-training',key,{});
+    const values=async(id=m)=>Object.fromEntries((await pool.query('SELECT attribute_id,base_value::text FROM '+q+'.member_attributes WHERE guild_id=$1 AND member_id=$2',[a.guild,id])).rows.map(r=>[r.attribute_id,r.base_value]));
+    const econ=async()=>({guild:(await pool.query('SELECT gold_balance::text,xp::text,level::text FROM '+q+'.guilds WHERE id=$1',[a.guild])).rows,
+      member:(await pool.query('SELECT xp::text,level::text FROM '+q+'.members WHERE id=$1',[m])).rows,ledger:(await pool.query('SELECT 1 FROM '+q+'.economy_ledger WHERE guild_id=$1',[a.guild])).rowCount});
+    const initial=await econ();
+    try{
+      assert.equal((await preview()).json().state,'available');
+      assert.equal((await preview()).json().options.length,3);
+      assert.equal((await preview()).json().options.every((o:{duration_seconds:number})=>o.duration_seconds===660),true);
+      assert.equal((await train(foreign,'foreign','strength')).statusCode,404);
+      assert.equal((await train(a.members[2]!,'dismissed','strength')).json().error.code,'MEMBER_UNAVAILABLE');
+      assert.equal((await train(m,'invalid','luck')).statusCode,400);
+      assert.equal((await send(memberPath(m)+'/train','duration',{attribute_id:'strength',duration_seconds:1})).statusCode,400);
+      const raced=await Promise.all([train(m,'race1','strength'),train(m,'race2','strength')]);
+      const success=raced.find(r=>r.statusCode===200)!,denied=raced.find(r=>r.statusCode===409)!;
+      assert.ok(success&&denied);assert.equal(denied.json().error.code,'MEMBER_BUSY');
+      const first=success.json(),winningKey=raced[0]===success?'race1':'race2';
+      assert.deepEqual((await train(m,winningKey,'strength')).json(),first);
+      assert.equal((await train(m,winningKey,'agility')).json().error.code,'RECEIPT_CONFLICT');
+      assert.equal(first.duration_seconds,660);
+      assert.equal(first.due_at,'2030-01-01T00:11:00.000Z');
+      const simultaneous=await train(other,'parallel','intelligence');assert.equal(simultaneous.statusCode,200,simultaneous.body);
+      t.advanceBy(659999);
+      assert.equal((await preview()).json().state,'training');assert.equal((await values()).strength,'8');
+      const cancelled=await cancel(simultaneous.json().activity_id,'cancelOther');assert.equal(cancelled.statusCode,200,cancelled.body);
+      assert.equal(cancelled.json().status,'cancelled');assert.equal((await preview(other)).json().state,'available');
+      t.advanceBy(1);
+      const late=await cancel(first.activity_id,'late');assert.equal(late.statusCode,409,late.body);
+      assert.equal(late.json().error.code,'ACTIVITY_INVALID_STATE');
+      assert.deepEqual(await values(),{strength:'9',agility:'8',intelligence:'8'});
+      assert.equal((await values(other)).intelligence,'8');
+      assert.equal((await preview()).json().state,'available');
+      assert.equal((await pool.query('SELECT finished_at FROM '+q+'.activities WHERE id=$1',[first.activity_id])).rows[0].finished_at.toISOString(),first.due_at);
+      for(const id of ['agility','intelligence']){
+        const start=await train(m,'train_'+id,id);assert.equal(start.statusCode,200,start.body);
+        t.advanceBy(660000+60000);
+        const pass=await runWorkerPass(pool,gameEventHandlers,clock,schema);assert.equal(pass.processed,1);
+        assert.equal((await preview()).json().state,'available');
+      }
+      assert.deepEqual(await values(),{strength:'9',agility:'9',intelligence:'9'});
+      assert.deepEqual(await econ(),initial);
+      assert.equal((await runWorkerPass(pool,gameEventHandlers,clock,schema)).processed,0);
+      assert.deepEqual((await train(m,winningKey,'strength')).json(),first);
+      assert.equal((await pool.query('SELECT count(*)::text AS count FROM '+q+".scheduled_events WHERE guild_id=$1 AND state='processed'",[a.guild])).rows[0].count,'4');
+    }finally{await api.close();}
+  });
+});
+
+test('DEV-017 immutable training snapshot and fault rollback: new catalog only affects future passes',async()=>{
+  await fixture(async(pool,schema,q)=>{
+    const a=await owner(pool,q,schema,'A'),catalog=await loadCatalog(),m=a.members[0]!;
+    for(const d of catalog.definitions.attributes)await pool.query('INSERT INTO '+q+'.member_attributes(guild_id,member_id,attribute_id,attribute_version,base_value) VALUES ($1,$2,$3,$4,8)',[a.guild,m,d.id,d.version]);
+    const t=createTestClock(new Date('2030-01-01T00:00:00.000Z')),clock=t.clock;
+    const body=(key:string)=>({client_request_id:key,payload:{attribute_id:'strength'}});
+    const first=await startTraining(pool,a.principal,a.guild,m,catalog,body('old'),clock,schema);
+    const updated=structuredClone(catalog);updated.manifest.releaseId='fixture-training-v2';
+    updated.balance.training.points=updated.balance.training.points.map(p=>({...p,seconds:p.seconds*2}));
+    await registerCatalog(pool,updated,schema);
+    await pool.query('ALTER TABLE '+q+'.member_attributes ADD CONSTRAINT fixture_stop_gain CHECK (base_value<>9) NOT VALID');
+    t.advanceBy(660000);
+    const before=await pool.query('SELECT revision::text FROM '+q+'.guilds WHERE id=$1',[a.guild]);
+    assert.equal((await runWorkerPass(pool,gameEventHandlers,clock,schema)).failed,1);
+    assert.deepEqual((await pool.query('SELECT revision::text FROM '+q+'.guilds WHERE id=$1',[a.guild])).rows,before.rows);
+    assert.equal((await pool.query('SELECT status FROM '+q+'.activities WHERE id=$1',[first.activity_id])).rows[0].status,'active');
+    assert.equal((await pool.query('SELECT base_value::text FROM '+q+".member_attributes WHERE member_id=$1 AND attribute_id='strength'",[m])).rows[0].base_value,'8');
+    await pool.query('ALTER TABLE '+q+'.member_attributes DROP CONSTRAINT fixture_stop_gain');
+    t.advanceBy(30000);
+    assert.equal((await runWorkerPass(pool,gameEventHandlers,clock,schema)).processed,1);
+    const saved=(await pool.query('SELECT status,snapshot,finished_at FROM '+q+'.activities WHERE id=$1',[first.activity_id])).rows[0];
+    assert.equal(saved.snapshot.release_id,catalog.manifest.releaseId);assert.equal(saved.status,'completed');assert.equal(saved.finished_at.toISOString(),first.due_at);
+    assert.equal((await pool.query('SELECT base_value::text FROM '+q+".member_attributes WHERE member_id=$1 AND attribute_id='strength'",[m])).rows[0].base_value,'9');
+    const next=await startTraining(pool,a.principal,a.guild,m,updated,body('new'),clock,schema);
+    assert.equal(next.duration_seconds,1560);
   });
 });
