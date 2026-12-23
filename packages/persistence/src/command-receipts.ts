@@ -2,6 +2,8 @@ import { randomUUID } from 'node:crypto';
 import type pg from 'pg';
 import { CommandError, commandDigest, jsonObject, parseCommand, uuid, type JsonObject } from '../../contracts/src/command.js';
 import { requirePrincipal, type Principal } from '../../application/src/principal.js';
+import { systemClock, type Clock } from '../../domain/src/ports.js';
+import { assertGuildSynced } from './event-runner.js';
 import { migrationSchema } from './migrations.js';
 
 export type CommandScope = { kind: 'account' } | { kind: 'guild'; guildId: string };
@@ -13,7 +15,7 @@ export interface CommandDefinition {
   // Trusted handler; use this same client and authorized scope for every SQL effect.
   mutate(client: pg.PoolClient, scopeId: string, payload: JsonObject): Promise<JsonObject>;
 }
-export async function executeCommand(pool: pg.Pool, principal: Principal, command: CommandDefinition, body: unknown, schema = 'guildmaster') {
+export async function executeCommand(pool: pg.Pool, principal: Principal, command: CommandDefinition, body: unknown, schema = 'guildmaster', clock:Clock=systemClock) {
   const owner = requirePrincipal(principal);
   const input = parseCommand(body, command.validatePayload);
   const digest = commandDigest(command.type, command.target, input.payload);
@@ -42,6 +44,7 @@ export async function executeCommand(pool: pg.Pool, principal: Principal, comman
       open = false;
       return result;
     }
+    if (!isAccount) await assertGuildSynced(client,scopeId,clock,schema);
     const result = jsonObject(await command.mutate(client, scopeId, input.payload));
     await client.query('INSERT INTO ' + receipts +
       ' (id,' + column + ',client_request_id,command_type,request_digest,result) VALUES ($1,$2,$3,$4,$5,$6)',
