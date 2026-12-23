@@ -12,6 +12,7 @@ import { readTraining,startTraining,cancelTraining } from '../../../packages/per
 import type { Clock } from '../../../packages/domain/src/ports.js';
 import { readStarterBoard } from '../../../packages/persistence/src/mission-board.js';
 import { previewMission,startMission,readActiveMissions } from '../../../packages/persistence/src/missions.js';
+import { readMissionReports,markMissionReportRead } from '../../../packages/persistence/src/mission-reports.js';
 import { commandErrorResponse } from './command-errors.js';
 
 export type GameDependencies = {
@@ -29,6 +30,7 @@ export function registerGameRoutes(api: FastifyInstance, deps: GameDependencies)
   type GuildParams = {guildId:string};
   type MemberParams=GuildParams & {memberId:string};
   type ActivityParams=GuildParams & {activityId:string};
+  type ReportParams=GuildParams & {reportId:string};
   type OfferParams=GuildParams & {offerId:string};
   type HireParams = GuildParams & {candidateId:string};
   async function handle(request: FastifyRequest, reply: FastifyReply, action: (p:Principal)=>Promise<unknown>) {
@@ -94,5 +96,14 @@ export function registerGameRoutes(api: FastifyInstance, deps: GameDependencies)
   api.get<{Params:GuildParams}>('/api/guild/:guildId/missions/active',(r,w)=>handle(r,w,async p=>{
     await sync(p,r.params.guildId);
     return readActiveMissions(pool,p,r.params.guildId,deps.clock,schema);
+  }));
+  api.get<{Params:GuildParams}>('/api/guild/:guildId/mission-reports',(r,w)=>handle(r,w,async p=>{
+    await sync(p,r.params.guildId);
+    // Fastify's query parser may use a custom record prototype. Normalize only own fields.
+    return readMissionReports(pool,p,r.params.guildId,Object.fromEntries(Object.entries(r.query as Record<string,unknown>)),deps.clock,schema);
+  }));
+  api.post<{Params:ReportParams}>('/api/guild/:guildId/mission-reports/:reportId/read',(r,w)=>handle(r,w,async p=>{
+    await sync(p,r.params.guildId);
+    return markMissionReportRead(pool,p,r.params.guildId,r.params.reportId,r.body,deps.clock,schema);
   }));
 }

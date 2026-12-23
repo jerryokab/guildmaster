@@ -574,7 +574,7 @@ test('DEV-019 preview/start: eligibility, stale quote, atomic rollback, independ
       assert.equal(resolved.status,'resolved');assert.equal(resolved.outcome.result,'success');
       assert.deepEqual(resolved.outcome.reward_intent,{gold:5,member_xp:10,guild_xp:3});
       assert.equal(resolved.finished_at.toISOString(),one.due_at);
-      assert.equal((await pool.query('SELECT gold_balance::text AS gold,xp::text AS xp FROM '+q+'.guilds WHERE id=$1',[a.guild])).rows[0].gold,'0');
+      assert.equal((await pool.query('SELECT gold_balance::text AS gold,xp::text AS xp FROM '+q+'.guilds WHERE id=$1',[a.guild])).rows[0].gold,'5');
     }finally{await api.close();}
   });
 });
@@ -672,11 +672,114 @@ test('DEV-020 mission failure/recovery: real rollback, lease retry, snapshot, ca
       const finished=(await recovery())[0];assert.equal(finished.status,'completed');assert.equal(finished.finished_at.toISOString(),'2030-01-01T00:08:00.000Z');
       assert.equal((await availability(m)).state,'available');assert.equal((await availability(n)).state,'available');
       assert.equal((await runWorkerPass(pool,handlers,clock,schema)).processed,0);
-      for(const table of ['reward_grants','mission_reports','economy_ledger'])
-        assert.equal((await pool.query('SELECT 1 FROM '+q+'.'+table+' WHERE guild_id=$1',[a.guild])).rowCount,0);
+      for(const table of ['reward_grants','mission_reports'])
+        assert.equal((await pool.query('SELECT 1 FROM '+q+'.'+table+' WHERE guild_id=$1',[a.guild])).rowCount,2);
+      assert.equal((await pool.query('SELECT 1 FROM '+q+'.economy_ledger WHERE guild_id=$1',[a.guild])).rowCount,0);
+      assert.deepEqual((await pool.query('SELECT reward_type,amount::text FROM '+q+'.reward_grants WHERE guild_id=$1 ORDER BY run_id',[a.guild])).rows,
+        [{reward_type:'member_xp',amount:'3'},{reward_type:'member_xp',amount:'3'}]);
       const guild=(await pool.query('SELECT gold_balance::text AS gold,xp::text AS xp FROM '+q+'.guilds WHERE id=$1',[a.guild])).rows[0];
       assert.deepEqual(guild,{gold:'0',xp:'0'});
-      assert.equal((await pool.query('SELECT 1 FROM '+q+'.members WHERE guild_id=$1 AND xp<>0',[a.guild])).rowCount,0);
+      assert.equal((await pool.query('SELECT 1 FROM '+q+'.members WHERE guild_id=$1 AND xp=3',[a.guild])).rowCount,2);
+      const history=await api.inject({method:'GET',url:'/api/guild/'+a.guild+'/mission-reports'});
+      assert.equal(history.statusCode,200,history.body);
+      const failureReport=history.json().reports.find((r:{run_id:string})=>r.run_id===first.run_id).snapshot;
+      assert.equal(failureReport.text,before.offer.failure_text);
+      assert.equal(failureReport.mission.release_id,before.offer.release_id);
+      assert.deepEqual(failureReport.rewards,{gold:0,member_xp:3,guild_xp:0});
+      assert.equal(failureReport.available_at,'2030-01-01T00:08:00.000Z');
+    }finally{await api.close();}
+  });
+});
+
+test('DEV-021 atomic rewards and history: rollback, exact level carry, races, receipts and scoped reports',async()=>{
+  await fixture(async(pool,schema,q)=>{
+    const a=await owner(pool,q,schema,'SettlementA'),b=await owner(pool,q,schema,'SettlementB'),catalog=await loadCatalog(),m=a.members[0]!,n=a.members[1]!;
+    for(const g of [a,b])for(const member of g.members)for(const d of catalog.definitions.attributes)
+      await pool.query('INSERT INTO '+q+'.member_attributes(guild_id,member_id,attribute_id,attribute_version,base_value) VALUES ($1,$2,$3,$4,8)',[g.guild,member,d.id,d.version]);
+    await pool.query('UPDATE '+q+'.guilds SET xp=39 WHERE id=$1',[a.guild]);
+    await pool.query('UPDATE '+q+'.members SET xp=49 WHERE guild_id=$1 AND id=$2',[a.guild,m]);
+    const t=createTestClock(new Date('2030-01-01T00:00:00.000Z')),clock=t.clock;
+    const handlers=createGameEventHandlers(()=>0);
+    const start=async(g:typeof a,member:string,template:string,key:string)=>{
+      const board=await readStarterBoard(pool,g.principal,g.guild,catalog,clock,schema),o=board.offers.find(x=>x.template_id===template)!;
+      const p=await previewMission(pool,g.principal,g.guild,o.id,{member_id:member},clock,schema);
+      const body={client_request_id:key,payload:{member_id:member,expected_quote:p.expected_quote}};
+      const run=await startMission(pool,g.principal,g.guild,o.id,catalog,body,clock,schema);
+      return {run,body,offer:o.id};
+    };
+    const x=await start(a,m,'M001','start-a'),y=await start(b,b.members[0]!,'M001','start-b');
+    const before=(await pool.query('SELECT snapshot FROM '+q+'.mission_runs WHERE id=$1',[x.run.run_id])).rows[0].snapshot;
+    const stats=async()=>({
+      guild:(await pool.query('SELECT level::text,xp::text,gold_balance::text,revision::text FROM '+q+'.guilds WHERE id=$1',[a.guild])).rows[0],
+      members:(await pool.query('SELECT id,level::text,xp::text FROM '+q+'.members WHERE guild_id=$1 ORDER BY id',[a.guild])).rows,
+      attrs:(await pool.query('SELECT member_id,attribute_id,base_value::text FROM '+q+'.member_attributes WHERE guild_id=$1 ORDER BY member_id,attribute_id',[a.guild])).rows
+    });
+    const rollback=await stats();
+    // Fault after gold ledger, grants and XP have been written; all must disappear.
+    await pool.query('ALTER TABLE '+q+".mission_reports ADD CONSTRAINT fixture_reject_report CHECK (guild_id <> '"+a.guild+"'::uuid) NOT VALID");
+    t.advanceBy(60000);
+    assert.equal((await catchUpGuild(pool,a.guild,handlers,clock,schema)).status,'failed');
+    assert.deepEqual(await stats(),rollback);
+    assert.equal((await pool.query('SELECT status FROM '+q+'.mission_runs WHERE id=$1',[x.run.run_id])).rows[0].status,'active');
+    assert.equal((await pool.query('SELECT status FROM '+q+'.activities WHERE id=$1',[x.run.activity_id])).rows[0].status,'active');
+    for(const table of ['economy_ledger','reward_grants','mission_reports'])
+      assert.equal((await pool.query('SELECT 1 FROM '+q+'.'+table+' WHERE guild_id=$1',[a.guild])).rowCount,0);
+    await pool.query('ALTER TABLE '+q+'.mission_reports DROP CONSTRAINT fixture_reject_report');
+    t.advanceBy(30000);
+    const api=Fastify();registerGameRoutes(api,{pool,catalog,schema,clock,events:handlers,principal:async()=>a.principal});
+    const root='/api/guild/'+a.guild,history=root+'/mission-reports';
+    const get=(url=history)=>api.inject({method:'GET',url});
+    const mark=(id:string,key:string,payload:object={})=>api.inject({method:'POST',url:history+'/'+id+'/read',payload:{client_request_id:key,payload}});
+    try{
+      // Competing workers and API can encounter SYNCING; eventually each event commits once.
+      await Promise.all([runWorkerPass(pool,handlers,clock,schema),runWorkerPass(pool,handlers,clock,schema),get()]);
+      const r=await get();assert.equal(r.statusCode,200,r.body);
+      const initial=r.json();assert.equal(initial.reports.length,1);
+      const report=initial.reports[0],s=report.snapshot;
+      assert.equal(report.read_at,null);assert.equal(report.run_id,x.run.run_id);assert.equal(report.resolved_at,x.run.due_at);
+      assert.equal(s.mission.title,before.offer.title);assert.deepEqual(s.participant,before.participant);assert.equal(s.text,before.offer.success_text);
+      assert.equal(s.result,'success');assert.deepEqual(s.rewards,{gold:5,member_xp:10,guild_xp:3});
+      assert.deepEqual(s.progression.guild,{before:{level:1,xp:39},after:{level:2,xp:2,levelsGained:1}});
+      assert.deepEqual(s.progression.member,{before:{level:1,xp:49},after:{level:2,xp:9,levelsGained:1}});
+      assert.ok(!JSON.stringify(s).includes('failure_text'));
+      const committed=await stats();
+      assert.equal(committed.guild.gold_balance,'5');assert.equal(committed.guild.level,'2');assert.equal(committed.guild.xp,'2');
+      assert.deepEqual(committed.members.find(v=>v.id===m),{id:m,level:'2',xp:'9'});
+      assert.deepEqual(committed.members.find(v=>v.id===n),{id:n,level:'1',xp:'0'});
+      assert.deepEqual(committed.attrs,rollback.attrs);
+      const grants=(await pool.query('SELECT reward_type,amount::text,recipient_member_id,awarded_at,grant_key FROM '+q+'.reward_grants WHERE guild_id=$1 ORDER BY reward_type',[a.guild])).rows;
+      assert.deepEqual(grants.map(g=>[g.reward_type,g.amount,g.recipient_member_id]),[['gold','5',null],['guild_xp','3',null],['member_xp','10',m]]);
+      assert.ok(grants.every(g=>g.awarded_at.toISOString()===x.run.due_at));
+      const ledger=(await pool.query('SELECT amount::text,created_at,grant_key,cause_id FROM '+q+'.economy_ledger WHERE guild_id=$1',[a.guild])).rows;
+      assert.equal(ledger.length,1);assert.equal(ledger[0].amount,'5');assert.equal(ledger[0].created_at.toISOString(),x.run.due_at);
+      assert.equal(ledger[0].cause_id,x.run.run_id);assert.equal(ledger[0].grant_key,grants[0].grant_key);
+      assert.deepEqual(await startMission(pool,a.principal,a.guild,x.offer,catalog,x.body,clock,schema),x.run);
+      assert.equal((await get()).json().reports[0].read_at,null);assert.deepEqual(await stats(),committed);
+      t.advanceBy(1000);
+      const read=await mark(report.id,'read-a');assert.equal(read.statusCode,200,read.body);const firstRead=read.json();
+      t.advanceBy(1000);
+      assert.deepEqual((await mark(report.id,'read-a')).json(),firstRead);
+      assert.deepEqual((await mark(report.id,'read-again')).json(),firstRead);
+      const viewed=(await get()).json().reports[0];assert.equal(viewed.read_at,firstRead.read_at);assert.deepEqual(viewed.snapshot,s);
+      assert.equal((await mark(report.id,'bad',{amount:10})).statusCode,400);
+      assert.equal((await get(history+'?limit=999')).statusCode,400);
+      const emptyPage=await get(history+'?before='+report.id);assert.equal(emptyPage.statusCode,200,emptyPage.body);assert.equal(emptyPage.json().reports.length,0);
+      // A report from another guild cannot be read, used as cursor, or marked read.
+      const other=(await pool.query('SELECT id FROM '+q+'.mission_reports WHERE guild_id=$1 AND run_id=$2',[b.guild,y.run.run_id])).rows[0];
+      assert.ok(other);assert.equal((await get('/api/guild/'+b.guild+'/mission-reports')).statusCode,404);
+      assert.equal((await get(history+'?before='+other.id)).statusCode,404);
+      assert.equal((await mark(other.id,'foreign')).statusCode,404);
+      assert.equal((await pool.query('SELECT 1 FROM '+q+'.report_reads WHERE guild_id=$1',[b.guild])).rowCount,0);
+      // Another success proves history chronological ordering and separate read status.
+      const later=await start(a,n,'M003','later');t.advanceBy(180000);
+      const laterResult=await get();assert.equal(laterResult.statusCode,200,laterResult.body);
+      const list=laterResult.json().reports;assert.equal(list.length,2);assert.equal(list[0].run_id,later.run.run_id);assert.equal(list[0].read_at,null);assert.equal(list[1].id,report.id);
+      const olderPage=await get(history+'?before='+list[0].id);assert.equal(olderPage.statusCode,200,olderPage.body);
+      assert.deepEqual(olderPage.json().reports.map((v:{id:string})=>v.id),[report.id]);
+      const sums=(await pool.query('SELECT (SELECT sum(amount)::text FROM '+q+'.economy_ledger WHERE guild_id=$1) AS ledger,(SELECT gold_balance::text FROM '+q+'.guilds WHERE id=$1) AS balance',[a.guild])).rows[0];
+      assert.deepEqual(sums,{ledger:'15',balance:'15'});
+      assert.equal((await pool.query('SELECT 1 FROM '+q+'.reward_grants WHERE guild_id=$1',[a.guild])).rowCount,6);
+      assert.equal((await pool.query('SELECT 1 FROM '+q+'.mission_reports WHERE guild_id=$1',[a.guild])).rowCount,2);
     }finally{await api.close();}
   });
 });
