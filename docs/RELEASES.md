@@ -1,6 +1,6 @@
 # Releases and internal milestone record
 
-**No release has been published.** The private repository remains local/CI only, npm package version 0.0.0; the milestone names in the production plan are targets, not published version tags or deployment claims. GitHub Releases was empty at the 2026-12-23 documentation reconciliation.
+**No release has been published.** The game remains local/CI only; an empty Railway Test project exists, without a running game. The repository has npm package version 0.0.0; the milestone names in the production plan are targets, not published version tags or deployment claims. GitHub Releases was empty at the 2026-12-23 documentation reconciliation.
 
 | Date | Internal milestone / acceptance | Evidence |
 | --- | --- | --- |
