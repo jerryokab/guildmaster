@@ -20,6 +20,7 @@ import {withGuildActivityTransaction,withLockedActivityScope,claimNextGuildEvent
 
 import {catchUpGuild,findDueGuilds,runWorkerPass,gameEventHandlers,assertGuildSynced,type EventHandlers,type EventHandler} from '../../packages/persistence/src/event-runner.js';
 import {fillStarterBoard,getAvailableStarterOffer,readStarterBoard,takeStarterOffer} from '../../packages/persistence/src/mission-board.js';
+import {previewMission,startMission} from '../../packages/persistence/src/missions.js';
 import {startTraining} from '../../packages/persistence/src/training.js';
 import {registerGameRoutes} from '../../apps/api/src/game-routes.js';
 
@@ -494,5 +495,106 @@ test('DEV-018 trusted consume/refill: rollback, immutable snapshots, one-time in
     assert.deepEqual(persisted.snapshot,original.snapshot);assert.equal(persisted.status,'taken');
     const foreign=await readStarterBoard(pool,b.principal,b.guild,updated,clock,schema);
     assert.equal(foreign.offers[0]?.template_id,intro.template_id);assert.notEqual(foreign.offers[0]?.id,intro.id);
+  });
+});
+
+test('DEV-019 preview/start: eligibility, stale quote, atomic rollback, independent starts, snapshot and due fail closed',async()=>{
+  await fixture(async(pool,schema,q)=>{
+    const a=await owner(pool,q,schema,'MissionA'),b=await owner(pool,q,schema,'MissionB'),catalog=await loadCatalog();
+    const [m,n,dismissed]=a.members.map(String);
+    for(const member of a.members)for(const d of catalog.definitions.attributes)
+      await pool.query('INSERT INTO '+q+'.member_attributes(guild_id,member_id,attribute_id,attribute_version,base_value) VALUES ($1,$2,$3,$4,8)',[a.guild,member,d.id,d.version]);
+    const t=createTestClock(new Date('2030-01-01T00:00:00.000Z')),clock=t.clock;
+    const api=Fastify();registerGameRoutes(api,{pool,catalog,schema,clock,principal:async()=>a.principal});
+    const root='/api/guild/'+a.guild,route=(id:string)=>root+'/missions/offers/'+id;
+    const preview=(id:string,member:string)=>api.inject({method:'POST',url:route(id)+'/preview',payload:{member_id:member}});
+    const start=(id:string,member:string,quote:string,key:string)=>api.inject({method:'POST',url:route(id)+'/start',payload:{client_request_id:key,payload:{member_id:member,expected_quote:quote}}});
+    const board=async()=>{const r=await api.inject({method:'GET',url:root+'/mission-board'});assert.equal(r.statusCode,200,r.body);return r.json();};
+    const active=()=>api.inject({method:'GET',url:root+'/missions/active'});
+    const state=async()=>{const data=await gameState(pool,q,a.guild);for(const table of ['mission_runs','mission_participants','mission_offers','board_slots'])
+      data[table]=(await pool.query('SELECT to_jsonb(t) AS row FROM '+q+'.'+table+' t WHERE guild_id=$1 ORDER BY to_jsonb(t)::text',[a.guild])).rows;return data;};
+    const successful=async(r:Awaited<ReturnType<typeof preview>>)=>{assert.equal(r.statusCode,200,r.body);return r.json();};
+    const error=(r:Awaited<ReturnType<typeof preview>>,code:string)=>assert.equal(r.json().error?.code,code,r.body);
+    try{
+      const first=await board(),intro=first.offers[0],normal=first.offers[1],other=first.offers[2];
+      const saved=await state(),p=await successful(await preview(intro.id,m!));
+      assert.equal(p.chance.numerator,7);assert.equal(p.chance.denominator,7);assert.equal(p.chance.display_percent,'100%');assert.equal(p.eligible,true);
+      assert.equal(p.duration_seconds,60);assert.equal(p.success_rewards.gold,5);
+      assert.equal(Object.hasOwn(p,'success_text'),false);assert.equal(Object.hasOwn(p,'failure_text'),false);
+      assert.deepEqual(await state(),saved);
+      error(await preview(intro.id,dismissed!),'MEMBER_UNAVAILABLE');
+      error(await preview(intro.id,b.members[0]!),'NOT_FOUND');
+      const foreign=await readStarterBoard(pool,b.principal,b.guild,catalog,clock,schema);
+      error(await preview(foreign.offers[0]!.id,m!),'NOT_FOUND');
+      assert.equal((await api.inject({method:'GET',url:'/api/guild/'+b.guild+'/missions/active'})).statusCode,404);
+      error(await api.inject({method:'POST',url:route(intro.id)+'/preview',payload:{member_id:m!,chance:100}}),'INVALID_REQUEST');
+      // Test-only offers in separate isolated guilds; never modify an immutable existing offer.
+      const original=(await pool.query('SELECT snapshot FROM '+q+'.mission_offers WHERE id=$1',[intro.id])).rows[0].snapshot;
+      for(const classGate of [true,false]){
+        const fixtureGuild=await owner(pool,q,schema,'Gate'+String(classGate)),member=fixtureGuild.members[0]!,offerId=randomUUID();
+        for(const d of catalog.definitions.attributes)
+          await pool.query('INSERT INTO '+q+'.member_attributes(guild_id,member_id,attribute_id,attribute_version,base_value) VALUES ($1,$2,$3,$4,8)',[fixtureGuild.guild,member,d.id,d.version]);
+        const gated=structuredClone(original);gated.definition.memberLevelMin=2;
+        if(classGate){gated.definition.allowedClassIds=['fixture-other'];gated.allowed_classes=[{id:'fixture-other',version:1,label:'Fixture Other'}];}
+        await pool.query('INSERT INTO '+q+'.board_slots(guild_id,slot_no) VALUES ($1,1)',[fixtureGuild.guild]);
+        await pool.query('INSERT INTO '+q+".mission_offers(id,guild_id,slot_no,template_id,template_version,content_release_id,snapshot,generated_at,status) VALUES ($1,$2,1,$3,$4,$5,$6,$7,'available')",
+          [offerId,fixtureGuild.guild,gated.definition.id,gated.definition.version,gated.release_id,JSON.stringify(gated),clock.now()]);
+        const denied=await previewMission(pool,fixtureGuild.principal,fixtureGuild.guild,offerId,{member_id:member},clock,schema);
+        assert.equal(denied.chance.display_percent,'100%');assert.deepEqual(denied.reasons,classGate?['CLASS_REQUIRED','MEMBER_LEVEL_REQUIRED']:['MEMBER_LEVEL_REQUIRED']);
+        const gateState=await gameState(pool,q,fixtureGuild.guild);
+        await assert.rejects(startMission(pool,fixtureGuild.principal,fixtureGuild.guild,offerId,catalog,{client_request_id:'gate',payload:{member_id:member,expected_quote:denied.expected_quote}},clock,schema),classGate?/CLASS_REQUIRED/:/MEMBER_LEVEL_REQUIRED/);
+        assert.deepEqual(await gameState(pool,q,fixtureGuild.guild),gateState);
+        assert.equal((await pool.query('SELECT status FROM '+q+'.mission_offers WHERE id=$1',[offerId])).rows[0].status,'available');
+      }
+      await pool.query('UPDATE '+q+'.member_attributes SET base_value=9 WHERE member_id=$1 AND attribute_id=$2',[m,original.main_attribute.id]);
+      const afterChange=await state();error(await start(intro.id,m!,p.expected_quote,'stale'),'STALE_STATE');assert.deepEqual(await state(),afterChange);
+      const pm=await successful(await preview(intro.id,m!)),pn=await successful(await preview(normal.id,n!));
+      await pool.query('ALTER TABLE '+q+".command_receipts ADD CONSTRAINT fixture_mission_rollback CHECK (client_request_id <> 'broken') NOT VALID");
+      const beforeFault=await state();assert.equal((await start(intro.id,m!,pm.expected_quote,'broken')).statusCode,500);assert.deepEqual(await state(),beforeFault);
+      await pool.query('ALTER TABLE '+q+'.command_receipts DROP CONSTRAINT fixture_mission_rollback');
+      const started=await Promise.all([start(intro.id,m!,pm.expected_quote,'broken'),start(normal.id,n!,pn.expected_quote,'normal')]);
+      const one=await successful(started[0]!),two=await successful(started[1]!);
+      assert.equal(one.started_at,'2030-01-01T00:00:00.000Z');assert.equal(one.due_at,'2030-01-01T00:01:00.000Z');
+      assert.deepEqual(one.chance,pm.chance);assert.deepEqual(await successful(await start(intro.id,m!,pm.expected_quote,'broken')),one);
+      error(await start(intro.id,n!,pn.expected_quote,'taken'),'OFFER_UNAVAILABLE');
+      const busy=await successful(await preview(other.id,m!));assert.equal(busy.eligible,false);assert.ok(busy.reasons.includes('MEMBER_BUSY'));
+      error(await start(other.id,m!,busy.expected_quote,'busy'),'MEMBER_BUSY');
+      const newBoard=await board();assert.ok(!newBoard.offers.some((o:{template_id:string})=>o.template_id===intro.template_id));
+      assert.notEqual(newBoard.offers.find((o:{template_id:string})=>o.template_id===normal.template_id).id,normal.id);
+      const rows=(await pool.query('SELECT r.snapshot,r.started_at,r.due_at,a.started_at AS activity_start,a.due_at AS activity_due,e.due_at AS event_due,p.snapshot AS participant FROM '+q+'.mission_runs r JOIN '+q+'.mission_participants p ON p.run_id=r.id JOIN '+q+'.activities a ON a.source_run_id=r.id JOIN '+q+'.scheduled_events e ON e.activity_id=a.id WHERE r.id=$1',[one.run_id])).rows;
+      assert.equal(rows.length,1);const row=rows[0];assert.deepEqual(row.snapshot.offer,original);assert.deepEqual(row.snapshot.chance,pm.chance);
+      assert.deepEqual(row.snapshot.participant,row.participant);assert.deepEqual(row.started_at,row.activity_start);assert.deepEqual(row.due_at,row.activity_due);assert.deepEqual(row.due_at,row.event_due);
+      const list=await successful(await active());assert.equal(list.active.length,2);assert.ok(list.active.some((r:{run_id:string})=>r.run_id===two.run_id));assert.ok(!JSON.stringify(list).includes('success_text'));
+      t.advanceBy(60000);
+      assert.equal((await active()).statusCode,503);
+      assert.deepEqual(await successful(await start(intro.id,m!,pm.expected_quote,'broken')),one);
+      assert.equal((await pool.query('SELECT state FROM '+q+'.scheduled_events WHERE activity_id=$1',[one.activity_id])).rows[0].state,'claimed');
+      assert.equal((await pool.query('SELECT status FROM '+q+'.mission_runs WHERE id=$1',[one.run_id])).rows[0].status,'active');
+      assert.equal((await pool.query('SELECT gold_balance::text AS gold,xp::text AS xp FROM '+q+'.guilds WHERE id=$1',[a.guild])).rows[0].gold,'0');
+    }finally{await api.close();}
+  });
+});
+
+test('DEV-019 real conflicting starts: same member on different offers, same offer on distinct members',async()=>{
+  await fixture(async(pool,schema,q)=>{
+    const catalog=await loadCatalog(),t=createTestClock(new Date('2030-01-01T00:00:00.000Z')),clock=t.clock;
+    for(const sameOffer of [false,true]){
+      const a=await owner(pool,q,schema,'Race'+String(sameOffer)),m=a.members[0]!,n=sameOffer?a.members[1]!:m;
+      for(const member of a.members)for(const d of catalog.definitions.attributes)
+        await pool.query('INSERT INTO '+q+'.member_attributes(guild_id,member_id,attribute_id,attribute_version,base_value) VALUES ($1,$2,$3,$4,8)',[a.guild,member,d.id,d.version]);
+      const api=Fastify();registerGameRoutes(api,{pool,catalog,schema,clock,principal:async()=>a.principal});
+      try{
+        const board=await readStarterBoard(pool,a.principal,a.guild,catalog,clock,schema),i=board.offers[0]!.id,j=sameOffer?i:board.offers[1]!.id;
+        const path=(id:string)=>'/api/guild/'+a.guild+'/missions/offers/'+id;
+        const preview=async(id:string,member:string)=>{const r=await api.inject({method:'POST',url:path(id)+'/preview',payload:{member_id:member}});assert.equal(r.statusCode,200,r.body);assert.equal(r.json().eligible,true);return String(r.json().expected_quote);};
+        const [p,r]=await Promise.all([preview(i,m),preview(j,n)]);
+        const start=(id:string,member:string,quote:string,key:string)=>api.inject({method:'POST',url:path(id)+'/start',payload:{client_request_id:key,payload:{member_id:member,expected_quote:quote}}});
+        const results=await Promise.all([start(i,m,p,'one'),start(j,n,r,'two')]);
+        assert.equal(results.filter(x=>x.statusCode===200).length,1,results.map(x=>x.body).join(';'));
+        assert.equal(results.find(x=>x.statusCode!==200)?.json().error.code,sameOffer?'OFFER_UNAVAILABLE':'MEMBER_BUSY');
+        for(const table of ['mission_runs','mission_participants','activities','scheduled_events','command_receipts'])
+          assert.equal((await pool.query('SELECT 1 FROM '+q+'.'+table+' WHERE guild_id=$1',[a.guild])).rowCount,1);
+      }finally{await api.close();}
+    }
   });
 });
