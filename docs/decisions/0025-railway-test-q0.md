@@ -17,3 +17,7 @@ Status: proposed implementation scope, pending review and CI; 2026-12-23. Produc
 4. Update README, ROADMAP, QA and release ledger with exact actual status. Never call Q2 accepted or claim public production readiness based on this staging smoke.
 
 This record does not claim provisioning, implemented authentication, successful QA, or a functioning link.
+
+## Dated implementation update — 2026-12-23
+
+Q0 was accepted via PR #46; restricted Basic HTTPS tester adapter and staging runtime reviewed and merged in [PR #47](https://github.com/jerryokab/guildmaster/pull/47), [main CI #220](https://github.com/jerryokab/guildmaster/actions/runs/51338453621). PostgreSQL 17, game and worker deployed; HTTPS health passed. Live gameplay, persistence and worker-only settlement still pending. See [deployment and QA evidence](../RAILWAY_TEST.md). Original Q0 scope/limitations retained above; no Q2 approval or production release.
