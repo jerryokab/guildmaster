@@ -48,3 +48,5 @@ DEV-020 implementation: explicit mission/recovery event dispatch, immutable snap
 DEV-020 accepted [PR #40](https://github.com/jerryokab/guildmaster/pull/40#issuecomment-7987395748) / [main CI #176](https://github.com/jerryokab/guildmaster/actions/runs/51298774595), 86 unit / 35 real PostgreSQL. DEV-021 Q0: [ADR-0023](decisions/0023-dev-021-mission-settlement.md). Implementation after Q0 integration.
 
 DEV-021 implementation: automatic atomic gold/XP settlement, unique grants, logical ledger timestamps, exact level carry, immutable reports and owned history/read-status API. [QA](qa/dev-021.md). Acceptance requires exact-head CI/review/postmerge verification in PR conversation. DEV-020 intermediate resolutions were synthetic/unawarded; no retroactive grants or live deployment. Next DEV-022 Q0 (core playable UI).
+
+DEV-021 accepted [PR #42](https://github.com/jerryokab/guildmaster/pull/42#issuecomment-7987770343) / [main CI #186](https://github.com/jerryokab/guildmaster/actions/runs/51301183353), 86 unit / 36 real PostgreSQL. DEV-022 Q0: [ADR-0024](decisions/0024-dev-022-core-ui.md). Implementation after Q0 integration.
