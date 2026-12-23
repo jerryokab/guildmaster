@@ -108,7 +108,9 @@ export function protectStaging(api:FastifyInstance, access:StagingAccess) {
     if(!access.authenticate(stagingCredential(request))){
       // Do not rely on browser-native Basic auth dialogs. Only the public login form
       // is served; assets and every game API route remain gated.
-      if(request.method==='GET'&&request.url==='/')return reply.type('text/html; charset=utf-8').send(loginPage());
+      // HTML form POST navigation requires an actual Origin. no-referrer makes it null.
+      // same-origin keeps cross-origin referrers suppressed and exact Origin checks intact.
+      if(request.method==='GET'&&request.url==='/')return reply.header('Referrer-Policy','same-origin').type('text/html; charset=utf-8').send(loginPage());
       return reply.code(401).send({error:'Authentication required'});
     }
     if(!['GET','HEAD','OPTIONS'].includes(request.method) && request.headers.origin!==access.origin){
@@ -123,7 +125,7 @@ export function protectStaging(api:FastifyInstance, access:StagingAccess) {
     if(fields.length!==2||form.getAll('username').length!==1||form.getAll('password').length!==1)
       return reply.code(400).send({error:'Invalid login request'});
     const token=access.issueSession(form.get('username')??'',form.get('password')??'');
-    if(!token)return reply.code(401).type('text/html; charset=utf-8').send(loginPage(true));
+    if(!token)return reply.header('Referrer-Policy','same-origin').code(401).type('text/html; charset=utf-8').send(loginPage(true));
     return reply.header('Set-Cookie',cookieName+'='+token+'; Path=/; Max-Age='+sessionSeconds+'; HttpOnly; Secure; SameSite=Strict')
       .header('Location','/').code(303).send();
   });
