@@ -40,7 +40,7 @@ test('all staging game/assets routes gated; mutation origin enforced; health is 
     for(const url of ['/','/assets/index.js','/api/guild']){
       const rejected=await app.inject({url});
       assert.equal(rejected.statusCode,401);
-      assert.match(rejected.headers['www-authenticate']??'',/Basic/);
+      assert.match(String(rejected.headers['www-authenticate']??''),/Basic/);
       const accepted=await app.inject({url,headers:{authorization}});
       assert.equal(accepted.statusCode,200);
       assert.equal(accepted.headers['cache-control'],'no-store');
