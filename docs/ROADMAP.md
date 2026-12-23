@@ -1,6 +1,6 @@
 # Roadmap
 
-## Current stage: MS2 First Playable Vertical Slice — DEV-018 (starter mission board)
+## Current stage: MS2 First Playable Vertical Slice — DEV-019 (mission preview/start)
 Product Owner approved Greenlight and stack. Private remote and exact foundation tree verified in jerryokab/guildmaster. MS0 gate approved for transition to MS1 technical preparation on 2026-12-22; see [MS0 review](qa/ms0-review.md). No public release, real accounts or gameplay.
 
 - DEV-001: Pass; approved scope/stack/private repo and matching foundation import, documented review workflow.
@@ -36,3 +36,5 @@ DEV-017 implementation: catalog-based training time, owned status/preview/start/
 DEV-017 accepted [PR #34](https://github.com/jerryokab/guildmaster/pull/34#issuecomment-7985454160) / [main CI #150](https://github.com/jerryokab/guildmaster/actions/runs/51286240401), 81 unit / 30 real PostgreSQL. DEV-018 Q0: [ADR-0020](decisions/0020-dev-018-starter-board.md). Implementation after Q0 integration.
 
 DEV-018 implementation: catalog-driven starter mission board, immutable offer snapshots, owned board read after first recruitment, deterministic distinct offers/empty fallback, once-only intro, trusted consume/refill helper for DEV-019; [QA](qa/dev-018.md). Acceptance requires exact-head CI/review/postmerge verification in PR conversation. Next DEV-019 Q0 (mission preview and start). No release.
+
+DEV-018 accepted [PR #36](https://github.com/jerryokab/guildmaster/pull/36#issuecomment-7985736904) / [main CI #158](https://github.com/jerryokab/guildmaster/actions/runs/51288039704), 84 unit / 32 real PostgreSQL. DEV-019 Q0: [ADR-0021](decisions/0021-dev-019-mission-start.md). Implementation after Q0 integration.
