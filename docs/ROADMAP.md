@@ -1,6 +1,6 @@
 # Roadmap
 
-## Current stage: MS2 First Playable Vertical Slice — DEV-015 (activity foundation)
+## Current stage: MS2 First Playable Vertical Slice — DEV-016 (worker and catch-up)
 Product Owner approved Greenlight and stack. Private remote and exact foundation tree verified in jerryokab/guildmaster. MS0 gate approved for transition to MS1 technical preparation on 2026-12-22; see [MS0 review](qa/ms0-review.md). No public release, real accounts or gameplay.
 
 - DEV-001: Pass; approved scope/stack/private repo and matching foundation import, documented review workflow.
@@ -24,3 +24,5 @@ DEV-014 Q1: [MS1 review and requirement matrix](qa/ms1-review.md); fresh-schema 
 DEV-014 accepted: MS1 Q1 PASS [PR #28](https://github.com/jerryokab/guildmaster/pull/28#issuecomment-7952732160) / [main CI #126](https://github.com/jerryokab/guildmaster/actions/runs/51069314177), 76 unit / 23 real PostgreSQL. DEV-015 Q0: [ADR-0017](decisions/0017-dev-015-activity-events.md), internal transactional activity/event primitives only; no new gameplay rules. Implementation after Q0 integration.
 
 DEV-015 implementation: pure availability/time and trusted guild-locked activity reservations/cancellation/finish, persistent typed due events and per-guild deterministic claim/lease/process/retry primitives; [QA](qa/dev-015.md). No schema/content/balance changes; no gameplay handlers, worker loop, catch-up or endpoints. Acceptance requires exact-head CI/review/postmerge evidence in PR conversation. Next DEV-016 Q0 (worker and API catch-up).
+
+DEV-015 accepted [PR #30](https://github.com/jerryokab/guildmaster/pull/30#issuecomment-7953881579) / [main CI #134](https://github.com/jerryokab/guildmaster/actions/runs/51076811921), 79 unit / 25 real PostgreSQL. DEV-016 Q0: [ADR-0018](decisions/0018-dev-016-worker-catchup.md). Implementation after Q0 integration.
