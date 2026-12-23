@@ -13,7 +13,7 @@ const app=Fastify({logger:false});
 // configuration validation and exact Origin authorization are unchanged.
 const access=readStagingAccess(JSON.stringify({tester:hash}),'https://staging-test.up.railway.app');
 protectStaging(app,access);
-app.get('/',()=>('<!doctype html><h1>Authenticated test page</h1>'));
+app.get('/',(_r,w)=>w.type('text/html').send('<!doctype html><h1>Authenticated test page</h1>'));
 app.get('/api/guild',async r=>({subject:(await access.verifier.verify(stagingCredential(r)))?.subject}));
 const driver='http://127.0.0.1:9515';
 async function request(method,path,body){
