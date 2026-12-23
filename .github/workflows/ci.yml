@@ -29,6 +29,8 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run check
+      - name: Build restricted staging image
+        run: docker build --tag guildmaster-staging-ci .
       - name: Start clean Compose database
         run: |
           cp .env.example .env

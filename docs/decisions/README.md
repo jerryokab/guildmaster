@@ -29,4 +29,6 @@ These are append-only decision-time records. Their readiness statements, restric
 | [ADR-0023 — DEV-021 atomic mission settlement (Q0)](0023-dev-021-mission-settlement.md) | [PR #42](https://github.com/jerryokab/guildmaster/pull/42#issuecomment-7987770343) / [main CI](https://github.com/jerryokab/guildmaster/actions/runs/51301183353) |
 | [ADR-0024 — DEV-022 playable core UI (Q0)](0024-dev-022-core-ui.md) | [PR #44](https://github.com/jerryokab/guildmaster/pull/44#issuecomment-7988084588) / [main CI](https://github.com/jerryokab/guildmaster/actions/runs/51303221611) |
 
+| [ADR-0025 — private Railway Test deployment Q0](0025-railway-test-q0.md) | [PR #46](https://github.com/jerryokab/guildmaster/pull/46) / [main CI #202](https://github.com/jerryokab/guildmaster/actions/runs/51333814663) — scope only |
+
 ADR-0003 remains the approved manual GitHub workflow deviation; ADR-0004 and ADR-0006 still prohibit unapproved real login/deployment/spend. New gameplay decisions require explicit Product Owner approval before implementation.
