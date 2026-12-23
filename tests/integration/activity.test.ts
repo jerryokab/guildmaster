@@ -19,6 +19,7 @@ import {exactFields} from '../../packages/contracts/src/command.js';
 import {withGuildActivityTransaction,withLockedActivityScope,claimNextGuildEvent,processGuildEvent,type EventInput,type EventRecord,type Reservation,type GuildActivityScope} from '../../packages/persistence/src/activities.js';
 
 import {catchUpGuild,findDueGuilds,runWorkerPass,gameEventHandlers,assertGuildSynced,type EventHandlers,type EventHandler} from '../../packages/persistence/src/event-runner.js';
+import {fillStarterBoard,getAvailableStarterOffer,readStarterBoard,takeStarterOffer} from '../../packages/persistence/src/mission-board.js';
 import {startTraining} from '../../packages/persistence/src/training.js';
 import {registerGameRoutes} from '../../apps/api/src/game-routes.js';
 
@@ -409,5 +410,89 @@ test('DEV-017 immutable training snapshot and fault rollback: new catalog only a
     assert.equal((await pool.query('SELECT base_value::text FROM '+q+".member_attributes WHERE member_id=$1 AND attribute_id='strength'",[m])).rows[0].base_value,'9');
     const next=await startTraining(pool,a.principal,a.guild,m,updated,body('new'),clock,schema);
     assert.equal(next.duration_seconds,1560);
+  });
+});
+
+test('DEV-018 real owned board after first recruitment: stable distinct offers and concurrent initialization',async()=>{
+  await fixture(async(pool,schema,q)=>{
+    const catalog=await loadCatalog(),account=randomUUID(),foreign=await owner(pool,q,schema,'ForeignBoard');
+    await pool.query('INSERT INTO '+q+'.accounts(id) VALUES ($1)',[account]);
+    await pool.query('INSERT INTO '+q+'.account_identities VALUES ($1,$2,$3)',['dev015-fixture','new-board',account]);
+    const verifier=createTestVerifier(new Map([['token',{issuer:'dev015-fixture',subject:'new-board',expiresAt:Date.now()+600000,revoked:false}]]));
+    const principal=await resolvePrincipal(verifier,accountLookup(pool,schema),'token');
+    const api=Fastify();registerGameRoutes(api,{pool,catalog,schema,principal:async()=>principal});
+    const post=(path:string,key:string,payload:object)=>api.inject({method:'POST',url:path,payload:{client_request_id:key,payload}});
+    try{
+      const founded=await post('/api/guild','found',{name:'BoardGuild',banner:{color:'blue',pattern:'solid'}});
+      assert.equal(founded.statusCode,200,founded.body);
+      const guild=String(founded.json().id),root='/api/guild/'+guild;
+      const board=()=>api.inject({method:'GET',url:root+'/mission-board'});
+      const empty=await board();assert.equal(empty.statusCode,200,empty.body);assert.deepEqual(empty.json().offers,[]);
+      assert.equal((await pool.query('SELECT 1 FROM '+q+'.board_slots WHERE guild_id=$1',[guild])).rowCount,0);
+      assert.equal((await api.inject({method:'GET',url:'/api/guild/'+foreign.guild+'/mission-board'})).statusCode,404);
+      assert.equal((await pool.query('SELECT 1 FROM '+q+'.mission_offers WHERE guild_id=$1',[foreign.guild])).rowCount,0);
+      const recruit=await api.inject({method:'GET',url:root+'/recruitment'});assert.equal(recruit.statusCode,200,recruit.body);
+      const candidate=recruit.json().candidates[0];
+      const hired=await post(root+'/recruitment/'+candidate.id+'/hire','hire',{expected_price:'0'});assert.equal(hired.statusCode,200,hired.body);
+      const results=await Promise.all([board(),board(),board()]);
+      for(const r of results)assert.equal(r.statusCode,200,r.body);
+      const snapshot=results[0]!.json(),offers=snapshot.offers;
+      assert.deepEqual(offers.map((o:{template_id:string})=>o.template_id),['M001','M002','M003','M004']);
+      assert.equal(new Set(offers.map((o:{id:string})=>o.id)).size,4);
+      assert.equal(offers[0].intro,true);assert.equal(offers[0].difficulty,7);assert.equal(offers[0].duration_seconds,60);
+      assert.equal(Object.hasOwn(offers[0],'success_text'),false);assert.equal(Object.hasOwn(offers[0],'failure_text'),false);
+      assert.equal(offers[0].success_rewards.gold,5);
+      assert.equal(snapshot.slot_capacity,5);
+      for(const r of results){assert.deepEqual(r.json().offers,offers);assert.equal(r.json().revision,snapshot.revision);}
+      assert.equal((await pool.query('SELECT 1 FROM '+q+'.board_slots WHERE guild_id=$1',[guild])).rowCount,5);
+      assert.equal((await pool.query('SELECT 1 FROM '+q+'.mission_offers WHERE guild_id=$1',[guild])).rowCount,4);
+      const member=String(hired.json().member_id),training=await post(root+'/members/'+member+'/train','train',{attribute_id:'strength'});
+      assert.equal(training.statusCode,200,training.body);
+      assert.deepEqual((await board()).json().offers,offers);
+      assert.equal((await pool.query('SELECT 1 FROM '+q+'.mission_runs WHERE guild_id=$1',[guild])).rowCount,0);
+    }finally{await api.close();}
+  });
+});
+
+test('DEV-018 trusted consume/refill: rollback, immutable snapshots, one-time intro, new repeatable ID',async()=>{
+  await fixture(async(pool,schema,q)=>{
+    const a=await owner(pool,q,schema,'BoardA'),b=await owner(pool,q,schema,'BoardB'),catalog=await loadCatalog();
+    const t=createTestClock(new Date('2030-01-01T00:00:00.000Z')),clock=t.clock;
+    const run=<T>(fn:(scope:GuildActivityScope)=>Promise<T>)=>withGuildActivityTransaction(pool,a.guild,fn,clock,schema);
+    const first=await readStarterBoard(pool,a.principal,a.guild,catalog,clock,schema),intro=first.offers[0]!,normal=first.offers[1]!;
+    const original=await run(s=>getAvailableStarterOffer(s,normal.id));
+    await assert.rejects(withGuildActivityTransaction(pool,b.guild,s=>takeStarterOffer(s,normal.id),clock,schema),/NOT_FOUND/);
+    await assert.rejects(run(async s=>{
+      await takeStarterOffer(s,normal.id);await fillStarterBoard(s,catalog,clock);throw new Error('test rollback');
+    }),/test rollback/);
+    const restored=await readStarterBoard(pool,a.principal,a.guild,catalog,clock,schema);
+    assert.deepEqual(restored.offers,first.offers);assert.equal(restored.revision,first.revision);
+    const updated=structuredClone(catalog);updated.manifest.releaseId='fixture-board-v2';
+    updated.en.texts[catalog.definitions.missions[1]!.titleKey]='Revised trade road';
+    await registerCatalog(pool,updated,schema);
+    const oldBoard=await readStarterBoard(pool,a.principal,a.guild,updated,clock,schema);
+    assert.deepEqual(oldBoard.offers,first.offers);
+    // Test-only historical run rows; actual mission start/resolution belongs to DEV-019/020.
+    const consume=(id:string)=>run(async scope=>{
+      const o=await takeStarterOffer(scope,id);
+      await scope.client.query('INSERT INTO '+q+".mission_runs(id,guild_id,offer_id,rules_version_id,snapshot,status,started_at,finished_at,outcome) VALUES ($1,$2,$3,$4,'{}','resolved',$5,$5,'{}')",
+        [randomUUID(),scope.guildId,o.id,o.snapshot.rules_version_id,clock.now()]);
+      return fillStarterBoard(scope,updated,clock);
+    });
+    const refill=await consume(normal.id);
+    const replacement=refill.find(o=>o.template_id===normal.template_id)!;
+    assert.ok(replacement);assert.notEqual(replacement.id,normal.id);assert.equal(replacement.snapshot.title,'Revised trade road');
+    assert.equal(replacement.content_release_id,updated.manifest.releaseId);
+    await assert.rejects(consume(normal.id),/OFFER_UNAVAILABLE/);
+    const afterIntro=await consume(intro.id);assert.equal(afterIntro.length,3);
+    assert.ok(afterIntro.every(o=>o.template_id!==intro.template_id));
+    await assert.rejects(consume(intro.id),/OFFER_UNAVAILABLE/);
+    const reread=await readStarterBoard(pool,a.principal,a.guild,updated,clock,schema);
+    assert.equal(reread.offers.length,3);
+    assert.equal((await pool.query('SELECT count(*)::text AS count FROM '+q+'.mission_offers WHERE guild_id=$1 AND template_id=$2',[a.guild,intro.template_id])).rows[0].count,'1');
+    const persisted=(await pool.query('SELECT snapshot,status FROM '+q+'.mission_offers WHERE id=$1',[normal.id])).rows[0];
+    assert.deepEqual(persisted.snapshot,original.snapshot);assert.equal(persisted.status,'taken');
+    const foreign=await readStarterBoard(pool,b.principal,b.guild,updated,clock,schema);
+    assert.equal(foreign.offers[0]?.template_id,intro.template_id);assert.notEqual(foreign.offers[0]?.id,intro.id);
   });
 });

@@ -15,6 +15,18 @@ const parseManifest = object({
   saveSchemaVersion: positive,
   definitions: list(object({ kind, ...identity }))
 });
+export const parseMissionDefinition = object({
+    ...identity,
+    titleKey: token, offerKey: token, successKey: token, failureKey: token,
+    categoryId: token, allowedClassIds: list(token),
+    memberLevelMin: positive, guildLevelMin: positive,
+    participants: object({ min: literal(1), max: literal(1) }),
+    mainAttributes: list(object({ attributeId: token, weight: literal(1) })),
+    difficulty: positive, durationSeconds: positive,
+    repeatability: oneOf('intro_once', 'repeatable'), ruleType: literal('attribute_ratio'),
+    successRewards: object({ gold: nonnegative, memberXp: nonnegative, guildXp: nonnegative }),
+    failureRecoverySeconds: nonnegative
+});
 const parseDefinitions = object({
   attributes: list(object(label)),
   classes: list(object({
@@ -27,18 +39,7 @@ const parseDefinitions = object({
   })),
   categories: list(object(label)),
   effects: list(object({ ...label, handler: literal('attribute_bonus') })),
-  missions: list(object({
-    ...identity,
-    titleKey: token, offerKey: token, successKey: token, failureKey: token,
-    categoryId: token, allowedClassIds: list(token),
-    memberLevelMin: positive, guildLevelMin: positive,
-    participants: object({ min: literal(1), max: literal(1) }),
-    mainAttributes: list(object({ attributeId: token, weight: literal(1) })),
-    difficulty: positive, durationSeconds: positive,
-    repeatability: oneOf('intro_once', 'repeatable'), ruleType: literal('attribute_ratio'),
-    successRewards: object({ gold: nonnegative, memberXp: nonnegative, guildXp: nonnegative }),
-    failureRecoverySeconds: nonnegative
-  }))
+  missions: list(parseMissionDefinition)
 });
 // Exact decimal exponents supported by ms1-rules-v1 (positive tenths 0.1–10).
 export function isSupportedXpExponent(input: unknown): input is number {

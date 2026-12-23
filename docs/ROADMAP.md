@@ -34,3 +34,5 @@ DEV-016 accepted [PR #32](https://github.com/jerryokab/guildmaster/pull/32#issue
 DEV-017 implementation: catalog-based training time, owned status/preview/start/cancel API and immutable timed activity snapshot, registered training due handler with atomic +1 and cancellation no-op; [QA](qa/dev-017.md). Acceptance requires exact-head CI/review/postmerge verification in PR conversation. UI DEV-022, no publication. Next DEV-018 Q0 (small starter offer pool).
 
 DEV-017 accepted [PR #34](https://github.com/jerryokab/guildmaster/pull/34#issuecomment-7985454160) / [main CI #150](https://github.com/jerryokab/guildmaster/actions/runs/51286240401), 81 unit / 30 real PostgreSQL. DEV-018 Q0: [ADR-0020](decisions/0020-dev-018-starter-board.md). Implementation after Q0 integration.
+
+DEV-018 implementation: catalog-driven starter mission board, immutable offer snapshots, owned board read after first recruitment, deterministic distinct offers/empty fallback, once-only intro, trusted consume/refill helper for DEV-019; [QA](qa/dev-018.md). Acceptance requires exact-head CI/review/postmerge verification in PR conversation. Next DEV-019 Q0 (mission preview and start). No release.
