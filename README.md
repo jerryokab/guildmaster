@@ -13,7 +13,7 @@ Guildmaster is an original browser-based fantasy guild-management game. Found a 
 - Server-side success/failure, temporary recovery, automatic gold/XP settlement, immutable mission reports and separate read status.
 - Responsive English Guild, Members and Missions views with local countdown display, refresh and API catch-up after returning. No client-side gameplay simulation.
 
-The full roster-adapted generator, urgent/decline/return features, choices/side objectives, equipment/inventory/shop, ads, additional content/classes, final artwork and real sign-in are **not** implemented or not yet accepted. DEV-023 must pass before MS3. There is no public game URL or release.
+The full roster-adapted generator, urgent/decline/return features, choices/side objectives, equipment/inventory/shop, ads, additional content/classes, final artwork and real sign-in are **not** implemented or not yet accepted. DEV-023 must pass before MS3. There is no verified staging game URL or public release. The private Railway Test project is provisioned empty; a staging runtime is under review (see [deployment guide](docs/RAILWAY_TEST.md)).
 
 ## Local development
 
