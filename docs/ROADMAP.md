@@ -1,6 +1,6 @@
 # Roadmap
 
-## Current stage: MS2 First Playable Vertical Slice — DEV-016 (worker and catch-up)
+## Current stage: MS2 First Playable Vertical Slice — DEV-017 (training)
 Product Owner approved Greenlight and stack. Private remote and exact foundation tree verified in jerryokab/guildmaster. MS0 gate approved for transition to MS1 technical preparation on 2026-12-22; see [MS0 review](qa/ms0-review.md). No public release, real accounts or gameplay.
 
 - DEV-001: Pass; approved scope/stack/private repo and matching foundation import, documented review workflow.
@@ -28,3 +28,5 @@ DEV-015 implementation: pure availability/time and trusted guild-locked activity
 DEV-015 accepted [PR #30](https://github.com/jerryokab/guildmaster/pull/30#issuecomment-7953881579) / [main CI #134](https://github.com/jerryokab/guildmaster/actions/runs/51076811921), 79 unit / 25 real PostgreSQL. DEV-016 Q0: [ADR-0018](decisions/0018-dev-016-worker-catchup.md). Implementation after Q0 integration.
 
 DEV-016 implementation: bounded durable worker discovery/dispatch, ownership-first API catch-up and snapshot/locked sync guard, safe SYNCING retry and historical receipts; [QA](qa/dev-016.md). Acceptance requires exact-head CI/review/postmerge verification in PR conversation. No actual gameplay handlers or production release. Next after acceptance DEV-017 Q0 (training).
+
+DEV-016 accepted [PR #32](https://github.com/jerryokab/guildmaster/pull/32#issuecomment-7983753742) / [main CI #142](https://github.com/jerryokab/guildmaster/actions/runs/51275375504), 79 unit / 28 real PostgreSQL. DEV-017 Q0: [ADR-0019](decisions/0019-dev-017-training.md). Implementation after Q0 integration.
