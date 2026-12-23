@@ -9,7 +9,7 @@
 | MS0 | Accepted ([review](ms0-review.md), [PR #5](https://github.com/jerryokab/guildmaster/pull/5#issuecomment-7942787604) / [main CI](https://github.com/jerryokab/guildmaster/actions/runs/51007825449)) |
 | Q1 / MS1 | Passed for MS1 scope ([review](ms1-review.md), [PR #28](https://github.com/jerryokab/guildmaster/pull/28#issuecomment-7952732160) / [main CI](https://github.com/jerryokab/guildmaster/actions/runs/51069314177)) |
 | DEV-015–022 | Individual stories accepted within scope; see below |
-| Restricted Railway Test | Deployed; readiness checks passed, authenticated live gameplay pending ([deployment evidence](../RAILWAY_TEST.md)) |
+| Restricted Railway Test | Deployed; readiness checks passed, owner reported native auth prompt missing; browser form remediation and authenticated live gameplay pending ([deployment evidence](../RAILWAY_TEST.md)) |
 | Q2 / MS2 | **Pending DEV-023** — integrated worker/API/DB/UI, failure and restart evidence required |
 | Q3–Q5 / later | Not run / deferred |
 
