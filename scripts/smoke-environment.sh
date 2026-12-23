@@ -35,7 +35,7 @@ node scripts/browser-smoke.mjs unavailable
 for viewport in game-desktop game-mobile; do
   APP_ENV=test node --env-file=.env --import tsx packages/test-support/src/browser-server.ts > "$tmp/$viewport.log" 2>&1 & api=$!
   wait_http http://127.0.0.1:3001/api/health
-  node scripts/browser-smoke.mjs "$viewport"
+  BROWSER_FIXTURE_PID="$api" node scripts/browser-smoke.mjs "$viewport"
   kill -TERM "$api"; wait "$api"; api=
 done
 kill -TERM "$worker"; wait "$worker"; worker=

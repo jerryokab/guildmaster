@@ -36,3 +36,12 @@ dd { font-weight:700; font-size:1.15rem; margin:0; overflow-wrap:anywhere; }
   .metrics { grid-template-columns:repeat(2,minmax(0,1fr)); }
   .attributes { grid-template-columns:repeat(3,minmax(0,1fr)); }
 }
+.subnavigation { display:flex; flex-wrap:wrap; gap:.5rem; margin:.5rem 0 1rem; }
+.subnavigation button { flex:1; min-width:0; }
+.overview-member { border-top:1px solid #d5d4c6; padding:.75rem 0 0; }
+.member-status { margin:.6rem 0; }
+.training-panel,.mission-preview { border-top:1px solid #d5d4c6; margin-top:.75rem; padding-top:.75rem; }
+.training-panel h4 { margin:0 0 .5rem; }
+.training-options { display:grid; gap:.75rem; }
+.training-options button,.mission-offer button { width:100%; }
+#mission-member { margin:.35rem 0 1rem; }

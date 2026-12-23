@@ -346,6 +346,8 @@ test('DEV-017 real training API: three stats, server time, concurrent starts, ca
     const initial=await econ();
     try{
       assert.equal((await preview()).json().state,'available');
+      assert.equal((await preview()).json().due_at,null);
+      assert.match((await preview()).json().revision,/^\d+$/);
       assert.equal((await preview()).json().options.length,3);
       assert.equal((await preview()).json().options.every((o:{duration_seconds:number})=>o.duration_seconds===660),true);
       assert.equal((await train(foreign,'foreign','strength')).statusCode,404);
@@ -362,7 +364,7 @@ test('DEV-017 real training API: three stats, server time, concurrent starts, ca
       assert.equal(first.due_at,'2030-01-01T00:11:00.000Z');
       const simultaneous=await train(other,'parallel','intelligence');assert.equal(simultaneous.statusCode,200,simultaneous.body);
       t.advanceBy(659999);
-      assert.equal((await preview()).json().state,'training');assert.equal((await values()).strength,'8');
+      assert.equal((await preview()).json().state,'training');assert.equal((await preview()).json().due_at,first.due_at);assert.equal((await values()).strength,'8');
       const cancelled=await cancel(simultaneous.json().activity_id,'cancelOther');assert.equal(cancelled.statusCode,200,cancelled.body);
       assert.equal(cancelled.json().status,'cancelled');assert.equal((await preview(other)).json().state,'available');
       t.advanceBy(1);
