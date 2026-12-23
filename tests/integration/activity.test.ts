@@ -1,4 +1,7 @@
 import assert from 'node:assert/strict';
+import {execFile} from 'node:child_process';
+import {promisify} from 'node:util';
+import Fastify from 'fastify';
 import {randomUUID} from 'node:crypto';
 import test from 'node:test';
 import {setTimeout as delay} from 'node:timers/promises';
@@ -14,6 +17,9 @@ import {accountLookup} from '../../packages/persistence/src/authorized-guild.js'
 import {executeCommand,type CommandDefinition} from '../../packages/persistence/src/command-receipts.js';
 import {exactFields} from '../../packages/contracts/src/command.js';
 import {withGuildActivityTransaction,withLockedActivityScope,claimNextGuildEvent,processGuildEvent,type EventInput,type EventRecord,type Reservation,type GuildActivityScope} from '../../packages/persistence/src/activities.js';
+
+import {catchUpGuild,findDueGuilds,runWorkerPass,assertGuildSynced,type EventHandlers,type EventHandler} from '../../packages/persistence/src/event-runner.js';
+import {registerGameRoutes} from '../../apps/api/src/game-routes.js';
 
 async function fixture(fn:(pool:pg.Pool,schema:string,q:string)=>Promise<void>){
   const pool=createTestPool(process.env.TEST_DATABASE_URL),schema='guildmaster_test_'+randomUUID().replaceAll('-',''),q=migrationSchema(schema);
@@ -216,5 +222,103 @@ test('DEV-015 event queue: deterministic order, durable lease, retry after rollb
     assert.equal(saved.processed_at.toISOString(),clock.now().toISOString());
     await assert.rejects(processGuildEvent(pool,b.guild,initial.id,initial.claim_token!,shouldNotRun,clock,schema),/NOT_FOUND/);
     assert.equal(callbacks,1);
+  });
+});
+
+test('DEV-016 worker: bounded batches, deterministic dispatch, isolated failure, lease recovery and concurrent catch-up',async()=>{
+  await fixture(async(pool,schema,q)=>{
+    const a=await owner(pool,q,schema,'A'),b=await owner(pool,q,schema,'B');
+    const t=createTestClock(new Date('2030-01-01T00:00:00.000Z')),clock=t.clock;
+    for(const g of [a.guild,b.guild])await pool.query('INSERT INTO '+q+'.board_slots(guild_id,slot_no) VALUES ($1,1)',[g]);
+    const seed=async(g:string,kind:string,key:string,priority:number)=>withGuildActivityTransaction(pool,g,s=>s.enqueue({
+      kind,target:{type:'slot',slot:1},dueAt:clock.now(),priority,dedupKey:key,payload:{}
+    }),clock,schema);
+    const poison=await seed(a.guild,'fixture.fail','poison',0),next=await seed(a.guild,'fixture.ok','next',1);
+    const order: string[]=[];
+    const bEvents:EventRecord[]=[];
+    for(const p of [2,0,1])bEvents.push(await seed(b.guild,'fixture.ok','b'+p,p));
+    const handlers:EventHandlers=new Map<string,EventHandler>([
+      ['fixture.fail',async(s:GuildActivityScope)=>{await s.client.query('UPDATE '+q+'.guilds SET revision=revision+1 WHERE id=$1',[s.guildId]);throw new Error('test failure');}],
+      ['fixture.ok',async(s:GuildActivityScope,e:Readonly<EventRecord>)=>{order.push(e.id);await s.client.query('UPDATE '+q+'.guilds SET revision=revision+1 WHERE id=$1',[s.guildId]);}]
+    ]);
+    assert.deepEqual(await findDueGuilds(pool,clock,schema),[poison,next,...bEvents].filter(e=>e.id===poison.id||e.priority===0&&e.guild_id===b.guild).sort((x,y)=>x.id<y.id?-1:1).map(e=>e.guild_id));
+    assert.deepEqual(await catchUpGuild(pool,b.guild,handlers,clock,schema,1),{processed:1,status:'limit'});
+    await assert.rejects(assertGuildSynced(pool,b.guild,clock,schema),/SYNCING/);
+    const pass=await runWorkerPass(pool,handlers,clock,schema);
+    assert.equal(pass.failed,1);assert.equal(pass.processed,2);
+    assert.deepEqual(order,bEvents.sort((x,y)=>x.priority-y.priority).map(e=>e.id));
+    assert.equal((await pool.query('SELECT revision::text FROM '+q+'.guilds WHERE id=$1',[a.guild])).rows[0].revision,'0');
+    assert.deepEqual(await findDueGuilds(pool,clock,schema),[]);
+    assert.deepEqual(await catchUpGuild(pool,a.guild,handlers,clock,schema),{processed:0,status:'blocked'});
+    t.advanceBy(30000);
+    assert.deepEqual(await findDueGuilds(pool,clock,schema),[a.guild]);
+    const good:EventHandlers=new Map<string,EventHandler>([['fixture.fail',async(_s:GuildActivityScope,e:Readonly<EventRecord>)=>{order.push(e.id);}],['fixture.ok',async(_s:GuildActivityScope,e:Readonly<EventRecord>)=>{order.push(e.id);}]]);
+    const races=await Promise.all([catchUpGuild(pool,a.guild,good,clock,schema),catchUpGuild(pool,a.guild,good,clock,schema)]);
+    assert.equal(races.reduce((n,r)=>n+r.processed,0),2);
+    assert.deepEqual(order.slice(-2),[poison.id,next.id]);
+    await assertGuildSynced(pool,a.guild,clock,schema);
+    assert.equal((await pool.query('SELECT attempts FROM '+q+'.scheduled_events WHERE id=$1',[poison.id])).rows[0].attempts,2);
+  });
+});
+
+test('DEV-016 API catches up only owned guild, refuses stale reads/new commands, preserves receipt replay',async()=>{
+  await fixture(async(pool,schema,q)=>{
+    const a=await owner(pool,q,schema,'A'),b=await owner(pool,q,schema,'B'),catalog=await loadCatalog();
+    for(const [g,name] of [[a.guild,'AlphaGuild'],[b.guild,'BetaGuild']]){
+      await pool.query('INSERT INTO '+q+".guild_founding_profiles(guild_id,name,banner_color,banner_pattern,start_region_id) VALUES ($1,$2,'blue','solid','region.grasslands')",[g,name]);
+      await pool.query('INSERT INTO '+q+'.board_slots(guild_id,slot_no) VALUES ($1,1)',[g]);
+    }
+    const now=new Date(Date.now()-1000);
+    const fixtureEvent=(g:string,kind:string,key:string)=>withGuildActivityTransaction(pool,g,s=>s.enqueue({
+      kind,target:{type:'slot',slot:1},dueAt:now,priority:0,dedupKey:key,payload:{}
+    }),undefined,schema);
+    const command:CommandDefinition={type:'fixture.cmd',scope:{kind:'guild',guildId:a.guild},target:null,
+      validatePayload(raw){exactFields(raw,[]);return {};},async mutate(c,g){await c.query('UPDATE '+q+'.guilds SET revision=revision+1 WHERE id=$1',[g]);return {ok:true};}};
+    const body=(key:string)=>({client_request_id:key,payload:{}});
+    const old=await executeCommand(pool,a.principal,command,body('old'),schema);
+    const remote=await fixtureEvent(b.guild,'fixture.ok','foreign'),owned=await fixtureEvent(a.guild,'fixture.ok','owned');
+    const handlers=new Map([['fixture.ok',async(s:GuildActivityScope)=>{await s.client.query('UPDATE '+q+'.guilds SET revision=revision+1 WHERE id=$1',[s.guildId]);}]]);
+    const api=Fastify();
+    registerGameRoutes(api,{pool,catalog,schema,principal:async()=>a.principal,events:handlers});
+    try{
+      const foreign=await api.inject({method:'GET',url:'/api/guild/'+b.guild+'/members'});
+      assert.equal(foreign.statusCode,404);
+      assert.equal((await pool.query('SELECT attempts FROM '+q+'.scheduled_events WHERE id=$1',[remote.id])).rows[0].attempts,0);
+      const synced=await api.inject({method:'GET',url:'/api/guild'});
+      assert.equal(synced.statusCode,200,synced.body);
+      assert.equal((await pool.query('SELECT state FROM '+q+'.scheduled_events WHERE id=$1',[owned.id])).rows[0].state,'processed');
+      const unsupported=await fixtureEvent(a.guild,'fixture.unknown','unknown');
+      const revisions=await pool.query('SELECT revision::text FROM '+q+'.guilds WHERE id=$1',[a.guild]);
+      const receipts=await pool.query('SELECT count(*)::text AS count FROM '+q+'.command_receipts WHERE guild_id=$1',[a.guild]);
+      for(const path of ['/api/guild','/api/guild/'+a.guild+'/members','/api/guild/'+a.guild+'/recruitment']){
+        const r=await api.inject({method:'GET',url:path});
+        assert.equal(r.statusCode,503,r.body);assert.equal(r.json().error.code,'SYNCING');
+      }
+      const hire=await api.inject({method:'POST',url:'/api/guild/'+a.guild+'/recruitment/'+randomUUID()+'/hire',payload:{client_request_id:'hire',payload:{expected_price:'0'}}});
+      assert.equal(hire.statusCode,503,hire.body);assert.equal(hire.json().error.code,'SYNCING');
+      await assert.rejects(executeCommand(pool,a.principal,command,body('new'),schema),/SYNCING/);
+      assert.deepEqual(await executeCommand(pool,a.principal,command,body('old'),schema),old);
+      assert.deepEqual((await pool.query('SELECT revision::text FROM '+q+'.guilds WHERE id=$1',[a.guild])).rows,revisions.rows);
+      assert.deepEqual((await pool.query('SELECT count(*)::text AS count FROM '+q+'.command_receipts WHERE guild_id=$1',[a.guild])).rows,receipts.rows);
+      assert.equal((await pool.query('SELECT state FROM '+q+'.scheduled_events WHERE id=$1',[unsupported.id])).rows[0].state,'claimed');
+    }finally{await api.close();}
+  });
+});
+
+test('DEV-016 restart: separate process exits with durable claim; new process recovers exactly once',async()=>{
+  await fixture(async(pool,schema,q)=>{
+    const a=await owner(pool,q,schema,'A'),t=createTestClock(new Date('2030-01-01T00:00:00.000Z'));
+    await pool.query('INSERT INTO '+q+'.board_slots(guild_id,slot_no) VALUES ($1,1)',[a.guild]);
+    const event=await withGuildActivityTransaction(pool,a.guild,s=>s.enqueue({kind:'fixture.restart',target:{type:'slot',slot:1},dueAt:t.clock.now(),priority:0,dedupKey:'restart',payload:{}}),t.clock,schema);
+    const child=async(mode:string,time:Date)=>JSON.parse((await promisify(execFile)(process.execPath,['--import','tsx','tests/fixtures/event-restart.ts',schema,a.guild,mode,time.toISOString()],{timeout:15000})).stdout.trim());
+    assert.equal((await child('claim',t.clock.now())).status,'claimed');
+    const saved=()=>pool.query('SELECT state,attempts FROM '+q+'.scheduled_events WHERE id=$1',[event.id]);
+    assert.deepEqual((await saved()).rows,[{state:'claimed',attempts:1}]);
+    assert.deepEqual(await child('recover',t.clock.now()),{processed:0,status:'blocked'});
+    t.advanceBy(30000);
+    assert.deepEqual(await child('recover',t.clock.now()),{processed:1,status:'idle'});
+    assert.deepEqual(await child('recover',t.clock.now()),{processed:0,status:'idle'});
+    assert.deepEqual((await saved()).rows,[{state:'processed',attempts:2}]);
+    assert.equal((await pool.query('SELECT revision::text FROM '+q+'.guilds WHERE id=$1',[a.guild])).rows[0].revision,'1');
   });
 });

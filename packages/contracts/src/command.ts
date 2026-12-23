@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 
 export type JsonValue = null | boolean | string | number | JsonValue[] | JsonObject;
 export interface JsonObject { [key: string]: JsonValue }
-export type ErrorCode = 'INVALID_REQUEST' | 'UNAUTHENTICATED' | 'NOT_FOUND' | 'RECEIPT_CONFLICT' | 'UNAVAILABLE' | 'GUILD_EXISTS' | 'INVALID_GUILD_NAME' | 'INVALID_BANNER' | 'CANDIDATE_UNAVAILABLE' | 'GUILD_FULL' | 'PRICE_CHANGED' | 'INSUFFICIENT_GOLD' | 'MEMBER_BUSY' | 'MEMBER_UNAVAILABLE' | 'ACTIVITY_INVALID_STATE' | 'ACTIVITY_DUE' | 'EVENT_CONFLICT' | 'EVENT_CLAIM_LOST';
+export type ErrorCode = 'INVALID_REQUEST' | 'UNAUTHENTICATED' | 'NOT_FOUND' | 'RECEIPT_CONFLICT' | 'UNAVAILABLE' | 'GUILD_EXISTS' | 'INVALID_GUILD_NAME' | 'INVALID_BANNER' | 'CANDIDATE_UNAVAILABLE' | 'GUILD_FULL' | 'PRICE_CHANGED' | 'INSUFFICIENT_GOLD' | 'MEMBER_BUSY' | 'MEMBER_UNAVAILABLE' | 'ACTIVITY_INVALID_STATE' | 'ACTIVITY_DUE' | 'EVENT_CONFLICT' | 'EVENT_CLAIM_LOST' | 'SYNCING';
 export class CommandError extends Error {
   constructor(readonly code: ErrorCode) { super(code); }
 }

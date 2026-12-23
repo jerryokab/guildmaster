@@ -8,6 +8,7 @@ import { checkedGoldBalance } from '../../domain/src/gold.js';
 import { memberCapacity } from '../../domain/src/progression.js';
 import { createCandidateGenerator } from '../../domain/src/recruitment.js';
 import { systemClock, type Clock, type RandomSource } from '../../domain/src/ports.js';
+import { assertGuildSynced } from './event-runner.js';
 import { executeCommand } from './command-receipts.js';
 import { assertRegisteredCatalog } from './catalog-registry.js';
 import { migrationSchema } from './migrations.js';
@@ -83,6 +84,7 @@ export async function readRecruitment(pool:pg.Pool,principal:Principal,guildId:s
     const locked=await c.query('SELECT id FROM '+q+'.guilds WHERE id=$1 AND owner_account_id=$2 FOR UPDATE',[guild,owner]);
     requirePrincipal(principal);
     if(locked.rowCount!==1) throw new CommandError('NOT_FOUND');
+    await assertGuildSynced(c,guild,services.clock,schema);
     const s=await state(c,q,guild), now=time(services.clock,s.created_at);
     const p=await currentPool(c,q,guild,s,catalog,now,services.random);
     const rows=(await c.query<CandidateRow>('SELECT '+candidateFields+' FROM '+q+'.recruitment_candidates r JOIN '+q+
@@ -130,6 +132,6 @@ export async function hireCandidate(pool:pg.Pool,principal:Principal,guildId:str
         class_version:row.class_definition_version,level:row.level,xp:row.xp,attributes:a,paid_gold:price,gold_balance:next.toString(),
         revision:updated.revision,member_count:count+1,member_capacity:cap});
     }
-  },body,schema);
+  },body,schema,services.clock);
   return validateHireResult(result);
 }

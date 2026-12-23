@@ -20,6 +20,7 @@ const messages: Record<string,string> = {
   RECEIPT_CONFLICT:'This request conflicts with an earlier action. Refresh and try again.',
   NOT_FOUND:'This guild or offer is unavailable.',
   UNAUTHENTICATED:'No verified session. Use the isolated local test environment.',
+  SYNCING:'Your guild is synchronizing. Refresh or retry shortly.',
   INVALID_REQUEST:'The request was not valid.'
 };
 function message(e:unknown) {
@@ -104,7 +105,7 @@ export function Game(){
         setRetry(null);unresolved.current=false;setError(message(e));
         try{setSnapshot(await load());}catch{setSnapshot(undefined);}
       }else{
-        unresolved.current=true;setRetry(command);setError('The result could not be verified. Retry the same action safely.');
+        unresolved.current=true;setRetry(command);setError(e instanceof ApiError&&e.code==='SYNCING'?message(e):'The result could not be verified. Retry the same action safely.');
       }
     }finally{locked.current=false;setBusy(false);}
   }
