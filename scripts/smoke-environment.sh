@@ -38,5 +38,6 @@ for viewport in game-desktop game-mobile; do
   BROWSER_FIXTURE_PID="$api" node scripts/browser-smoke.mjs "$viewport"
   kill -TERM "$api"; wait "$api"; api=
 done
+node --import tsx scripts/staging-login-smoke.mjs
 kill -TERM "$worker"; wait "$worker"; worker=
 echo 'PASS: API/worker graceful shutdown; browser health and failure state.'
