@@ -42,3 +42,13 @@ export async function registerCatalog(pool: pg.Pool, input: Catalog, schema='gui
     c.release(discard);
   }
 }
+
+// Read an immutable registered release for historically accepted reward rules.
+export async function readRegisteredCatalog(client:pg.PoolClient,namespace:string,releaseId:string,rulesVersionId:string):Promise<Catalog>{
+  const row=(await client.query<{bundle:unknown}>("SELECT manifest->'bundle' AS bundle FROM "+namespace+'.content_releases WHERE release_id=$1 AND rules_version_id=$2',[releaseId,rulesVersionId])).rows[0];
+  if(!row)throw new Error('Missing historical catalog');
+  const catalog=validateCatalog(row.bundle);
+  if(catalog.manifest.releaseId!==releaseId||catalog.manifest.rulesVersionId!==rulesVersionId)throw new Error('Historical catalog mismatch');
+  await assertRegisteredCatalog(client,namespace,catalog);
+  return catalog;
+}

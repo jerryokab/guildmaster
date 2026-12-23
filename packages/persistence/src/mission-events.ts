@@ -3,6 +3,7 @@ import {canonicalJson,jsonObject,uuid} from '../../contracts/src/command.js';
 import {missionRunSnapshot,missionOutcome} from '../../contracts/src/mission-run.js';
 import {timedDue} from '../../domain/src/activity.js';
 import type {ActivityRecord,GuildActivityScope,EventRecord} from './activities.js';
+import {settleMission} from './mission-settlement.js';
 import {migrationSchema} from './migrations.js';
 
 // Server-generated v4 event ID is immutable and never exposed by the game API.
@@ -46,8 +47,7 @@ export async function finishMission(scope:GuildActivityScope,event:Readonly<Even
   requireMatch(await scope.completeTimedActivity()==='completed');
   requireMatch((await scope.client.query('UPDATE '+q+".mission_runs SET status='resolved',due_at=NULL,finished_at=$3,outcome=$4 WHERE guild_id=$1 AND id=$2 AND status='active' AND due_at=$3",
     [scope.guildId,run.id,due,JSON.stringify(jsonObject(outcome))])).rowCount===1);
-  // DEV-021 attaches actual reward grants, XP, gold and report here in this transaction.
-  // Until then this is an internal resolution only, never a public deployment.
+  await settleMission(scope,run.id,snapshot,outcome,run.started_at,due);
   if(outcome.recovery_seconds>0){
     const recovery=await scope.reserveTimedActivity({memberId:a.member_id,kind:'recovery',sourceRunId:run.id,durationSeconds:outcome.recovery_seconds,
       priority:0,snapshot:{mission_run_id:run.id,duration_seconds:outcome.recovery_seconds}});
