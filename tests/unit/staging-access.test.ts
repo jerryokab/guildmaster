@@ -42,12 +42,14 @@ test('all staging game/assets routes gated; mutation origin enforced; health is 
       assert.equal(rejected.statusCode,url==='/'?200:401);
       assert.equal(rejected.headers['www-authenticate'],undefined);
       if(url==='/'){
+        assert.equal(rejected.headers['referrer-policy'],'same-origin');
         assert.match(rejected.body,/<form method="post" action="\/login">/);
         assert.doesNotMatch(rejected.body,/"game":true/);
       }
       const accepted=await app.inject({url,headers:{authorization}});
       assert.equal(accepted.statusCode,200);
       assert.equal(accepted.headers['cache-control'],'no-store');
+      assert.equal(accepted.headers['referrer-policy'],'no-referrer');
     }
     assert.equal((await app.inject({url:'/api/health'})).statusCode,200);
     for(const headers of [{authorization},{authorization,origin:'https://foreign.invalid'}]){
@@ -71,9 +73,11 @@ test('browser form login issues opaque cookie and resolves verified identity; in
   try{
     assert.equal((await login(payload,{...headers,origin:'https://foreign.invalid'})).statusCode,403);
     assert.equal((await login(payload,{...headers,origin:''})).statusCode,403);
+    assert.equal((await login(payload,{...headers,origin:'null'})).statusCode,403);
     const wrong=await login(new URLSearchParams({username:'tester',password:randomBytes(32).toString('base64url')}).toString());
     assert.equal(wrong.statusCode,401);
     assert.equal(wrong.headers['set-cookie'],undefined);
+    assert.equal(wrong.headers['referrer-policy'],'same-origin');
     assert.match(wrong.body,/Incorrect username or password/);
     const duplicate=await login(payload+'&username=tester');
     assert.equal(duplicate.statusCode,400);
