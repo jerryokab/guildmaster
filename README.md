@@ -13,7 +13,7 @@ Guildmaster is an original browser-based fantasy guild-management game. Found a 
 - Server-side success/failure, temporary recovery, automatic gold/XP settlement, immutable mission reports and separate read status.
 - Responsive English Guild, Members and Missions views with local countdown display, refresh and API catch-up after returning. No client-side gameplay simulation.
 
-The full roster-adapted generator, urgent/decline/return features, choices/side objectives, equipment/inventory/shop, ads, additional content/classes, final artwork and real sign-in are **not** implemented or not yet accepted. DEV-023 must pass before MS3. The password-gated [Guildmaster Test](https://guildmaster-game-test.up.railway.app) is deployed; HTTPS health and service readiness verified, authenticated live gameplay and persistence QA still pending. See [deployment and QA guide](docs/RAILWAY_TEST.md). No public production release.
+The full roster-adapted generator, urgent/decline/return features, choices/side objectives, equipment/inventory/shop, ads, additional content/classes, final artwork and real sign-in are **not** implemented or not yet accepted. DEV-023 must pass before MS3. The password-gated [Guildmaster Test](https://guildmaster-game-test.up.railway.app) is deployed; HTTPS health and service readiness verified, authenticated live gameplay and persistence QA still pending. The initial Basic-auth dialog did not appear in the owner's browser; the browser-login fix provides a normal sign-in form with the same provisioned credentials, pending live verification. See [deployment and QA guide](docs/RAILWAY_TEST.md). No public production release.
 
 ## Local development
 
