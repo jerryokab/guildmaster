@@ -3,8 +3,9 @@
 **Updated 2026-12-23 (documentation reconciliation after DEV-022).**
 - **Current milestone: MS2 · First Playable Vertical Slice — in progress.**
 - **Last accepted story: DEV-022 (playable core UI).** [PR #44 acceptance](https://github.com/jerryokab/guildmaster/pull/44#issuecomment-7988084588), gameplay baseline main `e970ee7f3ecd83efcdba09fc651584f5afa080ad`, [Foundation CI #194](https://github.com/jerryokab/guildmaster/actions/runs/51303221611): 86/86 unit, 36/36 real PostgreSQL integration tests, Chrome desktop 1280px and emulated mobile 390px, process smoke and cleanup.
-- **Next: DEV-023 Q0** (integrated vertical-slice gate and demo). Not started; do not begin MS3 until Q2 passes.
-- Private repository, local/CI only, package version 0.0.0; no published release, real player login, paid provider or external deployment. The internal game is playable via the isolated verified synthetic browser fixture; ordinary API startup remains health-only.
+- **Approved operational work (in progress):** private Railway Test, Q0 scope accepted in [PR #46](https://github.com/jerryokab/guildmaster/pull/46) / [main CI #202](https://github.com/jerryokab/guildmaster/actions/runs/51333814663); empty private project and isolated environment `test` created. Runtime/auth review, delivery and live QA pending. Temporary no-charge Trial explicitly authorized; no payment method or paid plan. See [ADR-0025](decisions/0025-railway-test-q0.md) and [deployment guide](RAILWAY_TEST.md).
+- **Next gameplay gate: DEV-023 Q0** (integrated vertical-slice gate and demo). Not started; do not begin MS3 until Q2 passes.
+- Private repository, local/CI only, package version 0.0.0; no published release, real player login, paid provider or running external game deployment. The internal game is playable via the isolated verified synthetic browser fixture; ordinary API startup remains health-only.
 
 ## Milestones
 
