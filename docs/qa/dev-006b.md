@@ -1,4 +1,7 @@
 # DEV-006B QA · roster, progression, economy ledger and version schemas
+
+> **Verified story/gate disposition (2026-12-23 reconciliation): Accepted within its original scope.** [PR #9](https://github.com/jerryokab/guildmaster/pull/9#issuecomment-7944910423) / [main CI](https://github.com/jerryokab/guildmaster/actions/runs/51019125105). This is historical QA for the named story/gate; earlier pending and deferred statements below describe that point in time. Later feature coverage and still-open full QA requirements are tracked in [QA index](README.md) and [roadmap](../ROADMAP.md). No independent approval or public release is implied.
+
 2026-12-22. Q0: ADR-0008 / PR #8, CI #37. Acceptance requires exact-head green Foundation CI and documented review in implementation PR, then main CI.
 
 - Blank / concurrent migrations: full manifest (0001–0004); each version once, rerun zero. Existing A-only tests pinned to their historical prefix, no edits to applied SQL.

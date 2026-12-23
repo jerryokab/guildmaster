@@ -1,4 +1,7 @@
 # DEV-006A · QA and acceptance
+
+> **Verified story/gate disposition (2026-12-23 reconciliation): Accepted within its original scope.** [PR #7](https://github.com/jerryokab/guildmaster/pull/7#issuecomment-7943551662) / [main CI](https://github.com/jerryokab/guildmaster/actions/runs/51011837898). This is historical QA for the named story/gate; earlier pending and deferred statements below describe that point in time. Later feature coverage and still-open full QA requirements are tracked in [QA index](README.md) and [roadmap](../ROADMAP.md). No independent approval or public release is implied.
+
 2026-12-22. Q0: [ADR-0007](../decisions/0007-dev-006a-schema.md), PR #6, Foundation CI #29. This slice is accepted only when the implementation PR's exact-head CI and documented review succeed. Evidence recorded in PR conversation and final main run.
 
 | Case | Automated oracle |

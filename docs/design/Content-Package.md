@@ -1,5 +1,9 @@
 # Content Package v0.1 · Guildmaster
 
+> **Läsanvisning 2026-12-23:** Detta är ett daterat design- och förproduktionsunderlag, inte aktuell projekt- eller teststatus. DEV-001–022 är accepterade inom sina respektive avgränsningar; MS2 pågår och DEV-023/Q2 är nästa steg. För aktuell implementation, avgränsningar och bevis se [roadmap](../ROADMAP.md), [QA-index](../qa/README.md) och [senare beslut](../decisions/README.md). Texten nedan beskriver den ursprungliga planeringen; ändra inte beslutade spelregler utifrån äldre förslag.
+>
+> Aktiv katalog och balans är [ms1-v1](../../content/README.md) (M001–M004, en startklass). Övriga mallar, utrustning och mekanik i underlaget är inte automatiskt aktiverade. Simuleringar är inte faktiska speltestresultat.
+
 **Förproduktion · 2026-12-21 · Arbetsinnehåll för första interna versionen**
 
 Utgår från Spelprojekt-Studiostart v0.83 och Balance Design Document v0.1. Speltexterna nedan är på engelska. Alla värden, namn, konsekvenser och detaljregler i paketet är preliminära förslag för granskning och simulering, inte färdig spelbalans. Inga kartor, grafiska platser eller nya klasser behöver utvecklas för att använda paketet.

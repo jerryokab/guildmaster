@@ -1,4 +1,7 @@
 # MS0 Foundation review · 2026-12-22
+
+> **Verified story/gate disposition (2026-12-23 reconciliation): Accepted within its original scope.** [PR #5](https://github.com/jerryokab/guildmaster/pull/5#issuecomment-7942787604) / [main CI](https://github.com/jerryokab/guildmaster/actions/runs/51007825449). This is historical QA for the named story/gate; earlier pending and deferred statements below describe that point in time. Later feature coverage and still-open full QA requirements are tracked in [QA index](README.md) and [roadmap](../ROADMAP.md). No independent approval or public release is implied.
+
 **GO — MS0 accepted for transition to MS1 technical preparation, 2026-12-22.** No gameplay implementation authorized by this gate; DEV-006 exact schema Q0 remains open.
 
 | Gate | Review status | Evidence / remaining |

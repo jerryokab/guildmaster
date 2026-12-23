@@ -1,5 +1,9 @@
 # Balance Simulation Report v0.2 · Guildmaster
 
+> **Läsanvisning 2026-12-23:** Detta är ett daterat design- och förproduktionsunderlag, inte aktuell projekt- eller teststatus. DEV-001–022 är accepterade inom sina respektive avgränsningar; MS2 pågår och DEV-023/Q2 är nästa steg. För aktuell implementation, avgränsningar och bevis se [roadmap](../ROADMAP.md), [QA-index](../qa/README.md) och [senare beslut](../decisions/README.md). Texten nedan beskriver den ursprungliga planeringen; ändra inte beslutade spelregler utifrån äldre förslag.
+>
+> Aktiv katalog och balans är [ms1-v1](../../content/README.md) (M001–M004, en startklass). Övriga mallar, utrustning och mekanik i underlaget är inte automatiskt aktiverade. Simuleringar är inte faktiska speltestresultat.
+
 **2026-12-21 · Förproduktion · Inga beslutade balansvärden ändrade**
 
 Underlag: BDD v0.1, Content Package v0.1, Balance Simulation Report v0.1 och projektplan v0.85. Detta är en andra analytisk Monte Carlo-modell, inte en spelversion. Den reproducerbara modellen finns i Balance-Simulation-V2.py (importerar Balance-Simulation.py och läser Content-Package.md); sammanfattade resultat finns i Balance-Simulation-V2-Results.json.

@@ -1,4 +1,7 @@
 # ADR-0011 · DEV-008 Q0: pure attribute, chance, risk and eligibility rules
+
+> **Record reconciliation (2026-12-23):** Decision-time scope is preserved below. Related story acceptance: [PR #15](https://github.com/jerryokab/guildmaster/pull/15#issuecomment-7947307353) / [main CI](https://github.com/jerryokab/guildmaster/actions/runs/51034677015). Later implementation and decisions may extend this scope; see the [living roadmap](../ROADMAP.md) and [decision index](README.md). This does not revise the decision or imply full game QA.
+
 2026-12-22. Ready for DEV-008 implementation only after this Q0 PR integrates. PO requested next approved story; TD/Systems/QA desk review (assistant, not independent review). DEV-007 accepted [PR #13](https://github.com/jerryokab/guildmaster/pull/13#issuecomment-7946996914), main d0d757efacca37e446efa8e23598178b43e4d373, [CI #60](https://github.com/jerryokab/guildmaster/actions/runs/51032622162). Sources: Studiostart risk/mission rules, BDD §3, TDD mission chance and snapshot contract, GL-03, Backlog DEV-008, QA M-01–04/O-03/C-09. No new game mechanics/balance values: this fixes the executable convention for the previously approved formula, TDD downward rounding and QA's proposed half-open draw convention. Other D04 topics remain gated.
 
 ## Boundary and inputs

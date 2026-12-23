@@ -1,5 +1,9 @@
 # QA Design & Test Plan v0.1 · Guildmaster
 
+> **Läsanvisning 2026-12-23:** Detta är ett daterat design- och förproduktionsunderlag, inte aktuell projekt- eller teststatus. DEV-001–022 är accepterade inom sina respektive avgränsningar; MS2 pågår och DEV-023/Q2 är nästa steg. För aktuell implementation, avgränsningar och bevis se [roadmap](../ROADMAP.md), [QA-index](../qa/README.md) och [senare beslut](../decisions/README.md). Texten nedan beskriver den ursprungliga planeringen; ändra inte beslutade spelregler utifrån äldre förslag.
+>
+> Not Run avser den ursprungliga katalogen vid framtagandet. Senare delresultat och exekverad QA finns i QA-indexet och storyrapporterna; ett DEV-pass innebär inte att alla relaterade testfamiljer är fullständigt godkända. Q2 är ännu inte godkänd.
+
 **Förproduktion · 2026-12-21 · Förslag till kvalitetsstrategi och acceptansplan**
 
 **Status:** Planerad, inte exekverad. Ingen fungerande spelbuild finns ännu. Samtliga testfall börjar som Not Run, utom uttryckligen blockerade eller uppskjutna fall. Testplanen skapar inte nya godkända spelregler.

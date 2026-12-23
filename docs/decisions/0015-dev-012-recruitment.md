@@ -1,4 +1,7 @@
 # ADR-0015 · DEV-012 Q0: candidate pool and first recruitment
+
+> **Record reconciliation (2026-12-23):** Decision-time scope is preserved below. Related story acceptance: [PR #23](https://github.com/jerryokab/guildmaster/pull/23#issuecomment-7951386431) / [main CI](https://github.com/jerryokab/guildmaster/actions/runs/51060562589). Later implementation and decisions may extend this scope; see the [living roadmap](../ROADMAP.md) and [decision index](README.md). This does not revise the decision or imply full game QA.
+
 2026-12-22. **Product Owner approved 2026-12-22; Ready for DEV-012 after Q0 integration.** TD/Systems/QA desk proposal, not independent review. DEV-011 accepted PR #21, main c5e7c2e77749bc70479e720421a35847833f3c0e / CI #96, 72 unit / 18 real PostgreSQL. Sources: Studiostart § Rekryteringssystem, BDD §2, TDD §§5–10, DEV-012/029, ADR-0005/0008/0010/0012/0013/0014, QA G-03–G-07/R-08/C-03. No new class content, ads, mission board or UI.
 
 ## Product choices — approved

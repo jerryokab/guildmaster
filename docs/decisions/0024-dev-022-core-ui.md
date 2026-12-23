@@ -1,4 +1,7 @@
 # ADR-0024 — DEV-022 playable core UI (Q0)
+
+> **Record reconciliation (2026-12-23):** Decision-time scope is preserved below. Related story acceptance: [PR #44](https://github.com/jerryokab/guildmaster/pull/44#issuecomment-7988084588) / [main CI](https://github.com/jerryokab/guildmaster/actions/runs/51303221611). Later implementation and decisions may extend this scope; see the [living roadmap](../ROADMAP.md) and [decision index](README.md). This does not revise the decision or imply full game QA.
+
 2026-12-23. PO requested DEV-022. DEV-021 accepted in PR #42, main CI #186. Sources: DEV-022 backlog, UXDD, TDD §12, ADR-0016 and ADR-0018–0023. No new gameplay rules.
 
 - Extend the existing responsive English React UI and isolated verified-session test composition. Guild/member/recruit remain intact; expose selected member training (all server-provided attributes, duration and availability, cancel active training), mission board (requirements, individual server preview chance/eligibility and quote; start only with accepted quote), active mission and recovery status/due times, and immutable history with actual rewards and separate mark-read action. Empty and unavailable states are explicit. No claim command, new mission content, choices, items, decline, urgency or final art.

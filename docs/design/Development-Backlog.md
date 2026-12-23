@@ -1,6 +1,10 @@
 # Development Backlog v0.1 · Guildmaster
 
-**Förproduktion · 2026-12-21 · Planerad, ej påbörjad**
+> **Läsanvisning 2026-12-23:** Detta är ett daterat design- och förproduktionsunderlag, inte aktuell projekt- eller teststatus. DEV-001–022 är accepterade inom sina respektive avgränsningar; MS2 pågår och DEV-023/Q2 är nästa steg. För aktuell implementation, avgränsningar och bevis se [roadmap](../ROADMAP.md), [QA-index](../qa/README.md) och [senare beslut](../decisions/README.md). Texten nedan beskriver den ursprungliga planeringen; ändra inte beslutade spelregler utifrån äldre förslag.
+>
+> **Aktuell utvecklingsstatus:** MS0 (DEV-001–005) och MS1 (DEV-006–014) är accepterade. DEV-015–022 är accepterade inom MS2; DEV-023 Q0 väntar. DEV-024 och senare är planerade. Se den levande roadmapens story-tracker för individuella PR- och QA-länkar. Tabellerna i denna fil behåller ursprungliga story-ID, beroenden, prioriteringar och acceptanskriterier.
+
+**Ursprunglig backlogbaseline · 2026-12-21**
 
 Companion: Production Plan v0.1. Underlag: Studiostart v0.90, Technical Design Document v0.1, QA Test Plan v0.1, UX v0.2, BDD v0.1, Content Package v0.1 + Long Missions v0.1. Inga arbetsuppgifter har skapats i ett externt issue-system eller implementerats. Vid etablerat repo kan raderna importeras/översättas till issues och brytas ned utan att tappa ID/spårbarhet.
 

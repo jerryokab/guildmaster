@@ -1,4 +1,7 @@
 # ADR-0020 — DEV-018 starter board (Q0)
+
+> **Record reconciliation (2026-12-23):** Decision-time scope is preserved below. Related story acceptance: [PR #36](https://github.com/jerryokab/guildmaster/pull/36#issuecomment-7985736904) / [main CI](https://github.com/jerryokab/guildmaster/actions/runs/51288039704). Later implementation and decisions may extend this scope; see the [living roadmap](../ROADMAP.md) and [decision index](README.md). This does not revise the decision or imply full game QA.
+
 2026-12-23. PO requested DEV-018. D05 starter-slice only: Studiostart, TDD board section, Production Plan A, Content Package intro and ADR-0010. No new content or balancing.
 
 - Lazily initialize board on first owned GET after at least one active roster member exists, under guild-first lock and catch-up freshness guard. Before first recruitment no offers. Use registered catalog, existing board slot count (5 maximum); only unlocked templates by guild level, not numerical success chance or availability. Initial release already contains M001–M004. Intro once first, then stable template-ID order; no duplicate available template, leave empty slot when fewer valid distinct templates. This is the documented small-pool/fewer-offers fallback, not full roster weighting. Existing offers stay unchanged through read, training, reload, or catalog change. Non-null refill_at slots are reserved for later cooldown handling, not silently filled.

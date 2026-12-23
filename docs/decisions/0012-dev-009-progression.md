@@ -1,4 +1,7 @@
 # ADR-0012 · DEV-009 Q0: XP, capacity and gold ledger
+
+> **Record reconciliation (2026-12-23):** Decision-time scope is preserved below. Related story acceptance: [PR #17](https://github.com/jerryokab/guildmaster/pull/17#issuecomment-7947998745) / [main CI](https://github.com/jerryokab/guildmaster/actions/runs/51039220747). Later implementation and decisions may extend this scope; see the [living roadmap](../ROADMAP.md) and [decision index](README.md). This does not revise the decision or imply full game QA.
+
 2026-12-22. **PO approved the GL-03 capacity default on 2026-12-22: keep the last explicit slot count (7 from Guild Level 10) until additional milestones are added, without a guild level cap. Ready for DEV-009 only after this Q0 PR integrates.** PO requested implementation; TD/Systems/QA desk review (assistant, not independent review). DEV-008 accepted [PR #15](https://github.com/jerryokab/guildmaster/pull/15#issuecomment-7947307353), main e09feb1c49a788ebd709e0a140bf0fdd26157f89, [CI #68](https://github.com/jerryokab/guildmaster/actions/runs/51034677015). Sources: Studiostart progression, BDD §5, TDD progression/economy/versioning, GL-03/08, Backlog DEV-009, QA G-10–12/R-18, ADR-0005/0008/0010. No new balance values; working catalog ms1-v1/rules ms1-rules-v1 unchanged.
 
 ## XP and numerical contract (technical contract)

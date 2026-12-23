@@ -1,5 +1,7 @@
 # Technical Design Document v0.1 · Guildmaster
 
+> **Läsanvisning 2026-12-23:** Detta är ett daterat design- och förproduktionsunderlag, inte aktuell projekt- eller teststatus. DEV-001–022 är accepterade inom sina respektive avgränsningar; MS2 pågår och DEV-023/Q2 är nästa steg. För aktuell implementation, avgränsningar och bevis se [roadmap](../ROADMAP.md), [QA-index](../qa/README.md) och [senare beslut](../decisions/README.md). Texten nedan beskriver den ursprungliga planeringen; ändra inte beslutade spelregler utifrån äldre förslag.
+
 **Förproduktion · 2026-12-21 · Teknisk rekommendation för granskning**
 
 Underlag: Spelprojekt-Studiostart v0.88, Balance Design Document v0.1, Content Package v0.1 + Long Missions v0.1, UX Design Document v0.2 samt simulationsrapporter v0.1–0.2.

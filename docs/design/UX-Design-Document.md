@@ -1,5 +1,7 @@
 # UX Design Document v0.2 · Guildmaster
 
+> **Läsanvisning 2026-12-23:** Detta är ett daterat design- och förproduktionsunderlag, inte aktuell projekt- eller teststatus. DEV-001–022 är accepterade inom sina respektive avgränsningar; MS2 pågår och DEV-023/Q2 är nästa steg. För aktuell implementation, avgränsningar och bevis se [roadmap](../ROADMAP.md), [QA-index](../qa/README.md) och [senare beslut](../decisions/README.md). Texten nedan beskriver den ursprungliga planeringen; ändra inte beslutade spelregler utifrån äldre förslag.
+
 **Förproduktion · 2026-12-21 · Förslag för granskning**
 
 Utgår från projektplan v0.86, BDD v0.1, Content Package v0.1 och godkännande av längre uppdrag. Syftet är att fastställa spelarflöden och informationsstruktur innan teknisk design. Detta är inte en grafisk prototyp, en körbar app eller en slutligt formgiven produkt. Alla spelarvända exempel är på engelska. Ingen världskarta, illustration, guildhall, avancerad grafik eller framtida funktion ingår.

@@ -1,5 +1,9 @@
 # Content Extension · Long Missions v0.1
 
+> **Läsanvisning 2026-12-23:** Detta är ett daterat design- och förproduktionsunderlag, inte aktuell projekt- eller teststatus. DEV-001–022 är accepterade inom sina respektive avgränsningar; MS2 pågår och DEV-023/Q2 är nästa steg. För aktuell implementation, avgränsningar och bevis se [roadmap](../ROADMAP.md), [QA-index](../qa/README.md) och [senare beslut](../decisions/README.md). Texten nedan beskriver den ursprungliga planeringen; ändra inte beslutade spelregler utifrån äldre förslag.
+>
+> Aktiv katalog och balans är [ms1-v1](../../content/README.md) (M001–M004, en startklass). Övriga mallar, utrustning och mekanik i underlaget är inte automatiskt aktiverade. Simuleringar är inte faktiska speltestresultat.
+
 **Förproduktion · 2026-12-21**
 
 Beslut: längre uppdrag på cirka 2–8 timmar får ingå i första utvecklingsversionen, som ett alternativ till kortare uppdrag. Utgår från Balance Simulation Report v0.2. Sex föreslagna mallar med fulla guldbelöningar från simulationsscenariot `long`. Namn, texter, balansvärden och vilka mallar som ingår i första bygget kan justeras. Originalet Content-Package.md v0.1 bevaras oförändrat så att äldre simuleringar är reproducerbara.

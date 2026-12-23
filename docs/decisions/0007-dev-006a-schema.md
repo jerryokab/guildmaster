@@ -1,4 +1,7 @@
 # DEV-006 Q0 · persistence first slice (DEV-006A)
+
+> **Record reconciliation (2026-12-23):** Decision-time scope is preserved below. Related story acceptance: [PR #7](https://github.com/jerryokab/guildmaster/pull/7#issuecomment-7943551662) / [main CI](https://github.com/jerryokab/guildmaster/actions/runs/51011837898). Later implementation and decisions may extend this scope; see the [living roadmap](../ROADMAP.md) and [decision index](README.md). This does not revise the decision or imply full game QA.
+
 Date: 2026-12-22. **Ready for DEV-006A only** after this documentation PR is integrated. PO go-ahead to DEV-006; TD/QA desk review under ADR-0003, not independent review. No new game rules. Sources: TDD §5/7/10, DEV-006, ADR-0004/0005, MS0 GO PR #5, QA S-01/R-18/V-05.
 
 ## Exact schema reviewed

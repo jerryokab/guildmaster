@@ -1,4 +1,7 @@
 # ADR-0006: Local-first staging, backup and network plan (D11)
+
+> **Record reconciliation (2026-12-23):** Decision-time scope is preserved below. Related story acceptance: [PR #5](https://github.com/jerryokab/guildmaster/pull/5#issuecomment-7942787604) / [main CI](https://github.com/jerryokab/guildmaster/actions/runs/51007825449). Later implementation and decisions may extend this scope; see the [living roadmap](../ROADMAP.md) and [decision index](README.md). This does not revise the decision or imply full game QA.
+
 Status: **Accepted local-first plan (DEV-005), 2026-12-22. No provider selected or deployment authorized.**
 
 - Current environment: local/CI only, disposable PostgreSQL Compose project, isolated synthetic test database, loopback-bound API/web/DB, no real player data or live secrets. Worker uses dev database; integration uses dedicated test database. Production guards remain in MS0. CI uses actual repository Compose definition on disposable Linux runner; cleanup only that CI project's volumes.

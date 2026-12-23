@@ -1,6 +1,10 @@
 # Spelprojekt · Studiostart
 
-**Version 0.93 · Produktion: MS0 Foundation Setup**  
+> **Läsanvisning 2026-12-23:** Detta är ett daterat design- och förproduktionsunderlag, inte aktuell projekt- eller teststatus. DEV-001–022 är accepterade inom sina respektive avgränsningar; MS2 pågår och DEV-023/Q2 är nästa steg. För aktuell implementation, avgränsningar och bevis se [roadmap](../ROADMAP.md), [QA-index](../qa/README.md) och [senare beslut](../decisions/README.md). Texten nedan beskriver den ursprungliga planeringen; ändra inte beslutade spelregler utifrån äldre förslag.
+>
+> Spelbrief och tidigare beslut bevaras; äldre produktionsnoteringar i slutet är historik. Det finns nu en fungerande lokal kärnloop, men ingen publik release.
+
+**Version 0.93 · Speldesignbaseline (ursprungligen MS0 Foundation Setup)**  
 **Status:** Premiss, målgrupp och realtid är fastlagda. Uppdragens två förlopp är också fastlagda. Startkraven för uppdrag är också fastlagda. Träning utvecklar valda egenskaper och uppdrag ger erfarenhet. Strength, Agility och Intelligence påverkar chansen att lyckas med uppdrag. Första versionen använder ett huvudattribut per uppdrag. Spelaren ser chansen att lyckas i procent före start. Misslyckade uppdrag ger ingen uppdragsbelöning och kan leda till vila. Ett misslyckande kan ge en bråkdel av erfarenheten från ett lyckat uppdrag. Spelaren grundar sin egen guild och börjar utan guildmedlemmar.
 
 ## 1. Spelbrief

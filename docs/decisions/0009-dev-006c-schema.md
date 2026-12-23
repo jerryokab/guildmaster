@@ -1,4 +1,7 @@
 # ADR-0009 · DEV-006C Q0: mission, activity and command persistence
+
+> **Record reconciliation (2026-12-23):** Decision-time scope is preserved below. Related story acceptance: [PR #11](https://github.com/jerryokab/guildmaster/pull/11#issuecomment-7945281359) / [main CI](https://github.com/jerryokab/guildmaster/actions/runs/51021473613). Later implementation and decisions may extend this scope; see the [living roadmap](../ROADMAP.md) and [decision index](README.md). This does not revise the decision or imply full game QA.
+
 2026-12-22. **Ready for DEV-006C only after Q0 PR integration.** PO requested continuing DEV-006C. TD/QA desk review under ADR-0003, not independent review. Prerequisites verified: PR #7/#8/#9 merged; main 6808fd97c753abd92ea442e743af3f7ec085d1bd, Foundation CI #42 success; no open PR at session start. Sources: Studiostart v0.93, TDD §§5–10/14, DEV-006, QA S-01/R-18/V-05; ADR-0004/0005/0007/0008. Storage only, no new game rule.
 
 ## Exact schema decision

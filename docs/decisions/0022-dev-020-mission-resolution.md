@@ -1,4 +1,7 @@
 # ADR-0022 — DEV-020 mission resolution and recovery (Q0)
+
+> **Record reconciliation (2026-12-23):** Decision-time scope is preserved below. Related story acceptance: [PR #40](https://github.com/jerryokab/guildmaster/pull/40#issuecomment-7987395748) / [main CI](https://github.com/jerryokab/guildmaster/actions/runs/51298774595). Later implementation and decisions may extend this scope; see the [living roadmap](../ROADMAP.md) and [decision index](README.md). This does not revise the decision or imply full game QA.
+
 2026-12-23. PO requested continuation. Based on Studiostart, BDD failure reward/rounding, TDD, ADR-0005/0009/0011/0017–0018/0021. No new balance, catalog, gameplay rules or publication.
 
 - Dispatch activity.due explicitly by activity kind: training unchanged, mission/no-choice and recovery supported, returning/unknown fail closed. Validate exact owned run/participant/offer snapshot linkage, rule version, status and logical time against activity+event; preserve accepted exact chance and narrative. No current catalog/member-stat recompute. Only internal trusted handler; no new player endpoint, clock/roll input, ad, cancellation, urgent/party/choice support.

@@ -1,4 +1,7 @@
 # ADR-0021 — DEV-019 mission preview and start (Q0)
+
+> **Record reconciliation (2026-12-23):** Decision-time scope is preserved below. Related story acceptance: [PR #38](https://github.com/jerryokab/guildmaster/pull/38#issuecomment-7987063505) / [main CI](https://github.com/jerryokab/guildmaster/actions/runs/51296621647). Later implementation and decisions may extend this scope; see the [living roadmap](../ROADMAP.md) and [decision index](README.md). This does not revise the decision or imply full game QA.
+
 2026-12-23. PO requested continuation. D03/TDD start contract, ADR-0011 chance, ADR-0017/0018 activity/catch-up, ADR-0020 starter board. No new game rule, balance or catalog change.
 
 - Owned guild-scoped POST /api/guild/:guildId/missions/offers/:offerId/preview with exactly {member_id}; no command receipt or user-driven mutation. POST same offer /start with strict receipt payload {member_id,expected_quote}, and GET /api/guild/:guildId/missions/active for persisted timers. All check ownership before catch-up, then consistent guild-first lock and freshness. No client time, seed, difficulty, chance, duration, reward or side objective.

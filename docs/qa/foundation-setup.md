@@ -1,5 +1,7 @@
 # Foundation Setup · MS0 status report
 
+> **Verified story/gate disposition (2026-12-23 reconciliation): Accepted within its original scope.** [PR #5](https://github.com/jerryokab/guildmaster/pull/5#issuecomment-7942787604) / [main CI](https://github.com/jerryokab/guildmaster/actions/runs/51007825449). This is historical QA for the named story/gate; earlier pending and deferred statements below describe that point in time. Later feature coverage and still-open full QA requirements are tracked in [QA index](README.md) and [roadmap](../ROADMAP.md). No independent approval or public release is implied.
+
 Product Owner approved Greenlight Review and TypeScript/React/Node.js/PostgreSQL. Verified private GitHub repository: jerryokab/guildmaster. Local development first; no public distribution, real account auth, paid provider or gameplay in MS0.
 
 ## Local delivery

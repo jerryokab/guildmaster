@@ -1,5 +1,9 @@
 # Production Plan v0.1 · Guildmaster
 
+> **Läsanvisning 2026-12-23:** Detta är ett daterat design- och förproduktionsunderlag, inte aktuell projekt- eller teststatus. DEV-001–022 är accepterade inom sina respektive avgränsningar; MS2 pågår och DEV-023/Q2 är nästa steg. För aktuell implementation, avgränsningar och bevis se [roadmap](../ROADMAP.md), [QA-index](../qa/README.md) och [senare beslut](../decisions/README.md). Texten nedan beskriver den ursprungliga planeringen; ändra inte beslutade spelregler utifrån äldre förslag.
+>
+> Greenlight är godkänd, MS0 och MS1 har passerat respektive interna grind och MS2 är under utveckling. Versionsbeteckningarna i planen är mål, inte publicerade releaser.
+
 **Förproduktion · 2026-12-21 · Producer-rekommendation inför Greenlight Review**
 
 **Status:** Planerad, inte godkänd byggstart. Ingen spelkod, repository, hosting eller publik release skapad inom denna leverans. Companion: Development-Backlog.md v0.1. Baseline: Studiostart v0.90, BDD v0.1, Content Package v0.1 + Long Missions v0.1, Balance Simulation Reports v0.1/v0.2, UX v0.2, TDD v0.1, QA Test Plan v0.1. Vid konflikt gäller användarens senaste dokumenterade spelbeslut före förslag i övriga dokument.

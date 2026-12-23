@@ -1,3 +1,6 @@
 # ADR-0002: Foundation runtime and contracts
+
+> **Record reconciliation (2026-12-23):** Decision-time scope is preserved below. Related story acceptance: [PR #5](https://github.com/jerryokab/guildmaster/pull/5#issuecomment-7942787604) / [main CI](https://github.com/jerryokab/guildmaster/actions/runs/51007825449). Later implementation and decisions may extend this scope; see the [living roadmap](../ROADMAP.md) and [decision index](README.md). This does not revise the decision or imply full game QA.
+
 Status: MS0 implementation choice; gameplay contracts pending D02/D03.
 Use Node 24, npm lockfile, TypeScript strict with a root package, React/Vite web shell, Fastify API, pg adapter, local PostgreSQL 17 and a separate worker process. Use a single root package until module needs justify workspace packages. Health route is a non-mutating readiness harness for API only. No auth, domain DTOs, persistence schema, event processing, or live environment in MS0. Real DB integration uses an explicitly dedicated local test DB. Production startup and test fixtures fail closed. D02 identity/session rules, D03 transaction/event constraints, D11 remote staging, recovery and budget require separate confirmation before relevant feature. CI uses an isolated database service. Local secrets in .env must NOT enter repository. Do not deploy.
