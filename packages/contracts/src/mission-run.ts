@@ -1,7 +1,7 @@
 import {exactFields,invalid,uuid} from './command.js';
 import {offerSnapshot,type OfferSnapshot} from './mission-offer.js';
 import {object,token,text,integer,reject} from '../../content-schema/src/schema.js';
-import {evaluateMissionChanceContext} from '../../domain/src/mission-chance.js';
+import {evaluateMissionChanceContext,drawSucceeds} from '../../domain/src/mission-chance.js';
 
 export function validatePreview(raw:unknown){
   return {member_id:uuid(exactFields(raw,['member_id']).member_id)};
@@ -32,3 +32,18 @@ export function missionRunSnapshot(raw:unknown){
      Object.entries(c).some(([k,v])=>x.chance[k as keyof typeof c]!==v))reject('mission.snapshot','inconsistent accepted inputs');
   return x;
 }
+
+export type MissionRunSnapshot=ReturnType<typeof missionRunSnapshot>;
+// Shared with preview; exact floor, no floating point reward arithmetic.
+export function failureMemberXp(full:number,percent:number){
+  return Number(BigInt(integer(0)(full,'member XP'))*BigInt(integer(0,100)(percent,'failure XP percent'))/100n);
+}
+export function missionOutcome(snapshot:MissionRunSnapshot,draw:number){
+  const success=drawSucceeds(snapshot.chance,draw),s=snapshot.offer,d=s.definition;
+  return {result:success?'success':'failure',text:success?s.success_text:s.failure_text,
+    reward_intent:{gold:success?d.successRewards.gold:0,
+      member_xp:success?d.successRewards.memberXp:failureMemberXp(d.successRewards.memberXp,s.failure_member_xp_percent),
+      guild_xp:success?d.successRewards.guildXp:0},
+    recovery_seconds:success?0:d.failureRecoverySeconds} as const;
+}
+export type MissionOutcome=ReturnType<typeof missionOutcome>;

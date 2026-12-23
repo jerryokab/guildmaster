@@ -3,7 +3,7 @@ import type pg from 'pg';
 import type {Catalog} from '../../content-schema/src/catalog.js';
 import {requirePrincipal,type Principal} from '../../application/src/principal.js';
 import {CommandError,commandDigest,jsonObject,uuid} from '../../contracts/src/command.js';
-import {validatePreview,validateMissionStart,snapshotChance,missionRunSnapshot} from '../../contracts/src/mission-run.js';
+import {validatePreview,validateMissionStart,snapshotChance,missionRunSnapshot,failureMemberXp} from '../../contracts/src/mission-run.js';
 import {checkMemberEligibility} from '../../domain/src/mission-chance.js';
 import {utcDate,timedDue} from '../../domain/src/activity.js';
 import {systemClock,type Clock} from '../../domain/src/ports.js';
@@ -47,7 +47,7 @@ export async function previewMission(pool:pg.Pool,p:Principal,guildId:string,off
     const x=await evaluate(scope,id,member_id),s=x.offer.snapshot,d=s.definition;
     return {offer_id:id,member_id,revision:await revision(scope),expected_quote:x.quote,...x.eligibility,chance:x.chance,
       main_attribute:s.main_attribute,duration_seconds:d.durationSeconds,success_rewards:d.successRewards,
-      failure_member_xp_percent:s.failure_member_xp_percent,failure_member_xp:Number(BigInt(d.successRewards.memberXp)*BigInt(s.failure_member_xp_percent)/100n),
+      failure_member_xp_percent:s.failure_member_xp_percent,failure_member_xp:failureMemberXp(d.successRewards.memberXp,s.failure_member_xp_percent),
       failure_recovery_seconds:d.failureRecoverySeconds};
   },clock,schema);
 }

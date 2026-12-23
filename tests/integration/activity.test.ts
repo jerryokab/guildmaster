@@ -18,9 +18,10 @@ import {executeCommand,type CommandDefinition} from '../../packages/persistence/
 import {exactFields} from '../../packages/contracts/src/command.js';
 import {withGuildActivityTransaction,withLockedActivityScope,claimNextGuildEvent,processGuildEvent,type EventInput,type EventRecord,type Reservation,type GuildActivityScope} from '../../packages/persistence/src/activities.js';
 
-import {catchUpGuild,findDueGuilds,runWorkerPass,gameEventHandlers,assertGuildSynced,type EventHandlers,type EventHandler} from '../../packages/persistence/src/event-runner.js';
+import {catchUpGuild,findDueGuilds,runWorkerPass,gameEventHandlers,createGameEventHandlers,assertGuildSynced,type EventHandlers,type EventHandler} from '../../packages/persistence/src/event-runner.js';
 import {fillStarterBoard,getAvailableStarterOffer,readStarterBoard,takeStarterOffer} from '../../packages/persistence/src/mission-board.js';
 import {previewMission,startMission} from '../../packages/persistence/src/missions.js';
+import {serverMissionDraw} from '../../packages/persistence/src/mission-events.js';
 import {startTraining} from '../../packages/persistence/src/training.js';
 import {registerGameRoutes} from '../../apps/api/src/game-routes.js';
 
@@ -498,7 +499,7 @@ test('DEV-018 trusted consume/refill: rollback, immutable snapshots, one-time in
   });
 });
 
-test('DEV-019 preview/start: eligibility, stale quote, atomic rollback, independent starts, snapshot and due fail closed',async()=>{
+test('DEV-019 preview/start: eligibility, stale quote, atomic rollback, independent starts, snapshot and due resolution',async()=>{
   await fixture(async(pool,schema,q)=>{
     const a=await owner(pool,q,schema,'MissionA'),b=await owner(pool,q,schema,'MissionB'),catalog=await loadCatalog();
     const [m,n,dismissed]=a.members.map(String);
@@ -566,10 +567,13 @@ test('DEV-019 preview/start: eligibility, stale quote, atomic rollback, independ
       assert.deepEqual(row.snapshot.participant,row.participant);assert.deepEqual(row.started_at,row.activity_start);assert.deepEqual(row.due_at,row.activity_due);assert.deepEqual(row.due_at,row.event_due);
       const list=await successful(await active());assert.equal(list.active.length,2);assert.ok(list.active.some((r:{run_id:string})=>r.run_id===two.run_id));assert.ok(!JSON.stringify(list).includes('success_text'));
       t.advanceBy(60000);
-      assert.equal((await active()).statusCode,503);
+      assert.equal((await successful(await active())).active.length,1);
       assert.deepEqual(await successful(await start(intro.id,m!,pm.expected_quote,'broken')),one);
-      assert.equal((await pool.query('SELECT state FROM '+q+'.scheduled_events WHERE activity_id=$1',[one.activity_id])).rows[0].state,'claimed');
-      assert.equal((await pool.query('SELECT status FROM '+q+'.mission_runs WHERE id=$1',[one.run_id])).rows[0].status,'active');
+      assert.equal((await pool.query('SELECT state FROM '+q+'.scheduled_events WHERE activity_id=$1',[one.activity_id])).rows[0].state,'processed');
+      const resolved=(await pool.query('SELECT status,outcome,finished_at FROM '+q+'.mission_runs WHERE id=$1',[one.run_id])).rows[0];
+      assert.equal(resolved.status,'resolved');assert.equal(resolved.outcome.result,'success');
+      assert.deepEqual(resolved.outcome.reward_intent,{gold:5,member_xp:10,guild_xp:3});
+      assert.equal(resolved.finished_at.toISOString(),one.due_at);
       assert.equal((await pool.query('SELECT gold_balance::text AS gold,xp::text AS xp FROM '+q+'.guilds WHERE id=$1',[a.guild])).rows[0].gold,'0');
     }finally{await api.close();}
   });
@@ -596,5 +600,83 @@ test('DEV-019 real conflicting starts: same member on different offers, same off
           assert.equal((await pool.query('SELECT 1 FROM '+q+'.'+table+' WHERE guild_id=$1',[a.guild])).rowCount,1);
       }finally{await api.close();}
     }
+  });
+});
+
+test('DEV-020 mission failure/recovery: real rollback, lease retry, snapshot, catch-up timing and blocked member',async()=>{
+  await fixture(async(pool,schema,q)=>{
+    const a=await owner(pool,q,schema,'ResolveA'),catalog=await loadCatalog(),m=a.members[0]!,n=a.members[1]!;
+    for(const member of a.members)for(const d of catalog.definitions.attributes)
+      await pool.query('INSERT INTO '+q+'.member_attributes(guild_id,member_id,attribute_id,attribute_version,base_value) VALUES ($1,$2,$3,$4,$5)',[a.guild,member,d.id,d.version,member===n&&d.id==='agility'?0:8]);
+    const t=createTestClock(new Date('2030-01-01T00:00:00.000Z')),clock=t.clock;
+    let draws=0;const handlers=createGameEventHandlers(()=>{draws++;return .99;});
+    const board=await readStarterBoard(pool,a.principal,a.guild,catalog,clock,schema);
+    const normal=board.offers.find(o=>o.template_id==='M002')!,zeroRecovery=board.offers.find(o=>o.template_id==='M003')!,intro=board.offers.find(o=>o.template_id==='M001')!;
+    const start=async(offerId:string,member:string,key:string)=>{
+      const p=await previewMission(pool,a.principal,a.guild,offerId,{member_id:member},clock,schema);
+      return startMission(pool,a.principal,a.guild,offerId,catalog,{client_request_id:key,payload:{member_id:member,expected_quote:p.expected_quote}},clock,schema);
+    };
+    const first=await start(normal.id,m,'normal'),second=await start(zeroRecovery.id,n,'zero');
+    const before=(await pool.query('SELECT snapshot FROM '+q+'.mission_runs WHERE id=$1',[first.run_id])).rows[0].snapshot;
+    // Later live stat change (fixture only) cannot change an accepted chance.
+    await pool.query('UPDATE '+q+'.member_attributes SET base_value=100 WHERE member_id=$1 AND attribute_id=$2',[m,before.offer.main_attribute.id]);
+    // Replace current registered catalog release, preserving old registered content and snapshots.
+    const updated=structuredClone(catalog);updated.manifest.releaseId='fixture-mission-resolve-v2';
+    updated.en.texts[catalog.definitions.missions[1]!.failureKey]='Revised failure text';
+    await registerCatalog(pool,updated,schema);
+    const row=async(id:unknown)=>(await pool.query('SELECT status,finished_at,due_at,outcome,snapshot FROM '+q+'.mission_runs WHERE id=$1',[id])).rows[0];
+    const availability=async(member:string)=>withGuildActivityTransaction(pool,a.guild,s=>s.memberAvailability(member),clock,schema);
+    const recovery=async()=>(await pool.query('SELECT id,status,started_at,due_at,finished_at FROM '+q+".activities WHERE guild_id=$1 AND source_run_id=$2 AND kind='recovery'",[a.guild,first.run_id])).rows;
+    t.advanceBy(179999);assert.equal((await runWorkerPass(pool,handlers,clock,schema)).processed,0);assert.equal(draws,0);
+    t.advanceBy(1);assert.equal((await runWorkerPass(pool,handlers,clock,schema)).processed,1);
+    const zero=await row(second.run_id);assert.equal(zero.outcome.result,'failure');assert.equal(zero.outcome.recovery_seconds,0);
+    assert.deepEqual(zero.outcome.reward_intent,{gold:0,member_xp:3,guild_xp:0});
+    assert.equal((await availability(n)).state,'available');
+    const training=await startTraining(pool,a.principal,a.guild,n,catalog,{client_request_id:'train-other',payload:{attribute_id:'strength'}},clock,schema);
+    assert.ok(training.activity_id);
+    // Failing insert after run resolution and activity completion must roll back both.
+    t.advanceBy(120000);
+    await pool.query('ALTER TABLE '+q+".activities ADD CONSTRAINT fixture_reject_recovery CHECK (kind <> 'recovery') NOT VALID");
+    const revisionBefore=(await pool.query('SELECT revision::text FROM '+q+'.guilds WHERE id=$1',[a.guild])).rows[0].revision;
+    assert.equal((await runWorkerPass(pool,handlers,clock,schema)).failed,1);
+    assert.equal((await row(first.run_id)).status,'active');assert.equal((await row(first.run_id)).outcome,null);
+    assert.equal((await availability(m)).state,'on_mission');assert.equal((await recovery()).length,0);
+    assert.equal((await pool.query('SELECT revision::text FROM '+q+'.guilds WHERE id=$1',[a.guild])).rows[0].revision,revisionBefore);
+    const event=(await pool.query<EventRecord>('SELECT * FROM '+q+'.scheduled_events WHERE activity_id=$1',[first.activity_id])).rows[0]!;
+    assert.equal(event.state,'claimed');assert.equal(event.attempts,1);
+    const stable=serverMissionDraw(event);assert.ok(stable>=0&&stable<1);
+    await pool.query('ALTER TABLE '+q+'.activities DROP CONSTRAINT fixture_reject_recovery');
+    t.advanceBy(29999);assert.equal((await runWorkerPass(pool,handlers,clock,schema)).processed,0);
+    t.advanceBy(1);
+    const api=Fastify();registerGameRoutes(api,{pool,catalog:updated,schema,clock,events:handlers,principal:async()=>a.principal});
+    try{
+      const response=await api.inject({method:'GET',url:'/api/guild/'+a.guild+'/missions/active'});assert.equal(response.statusCode,200,response.body);
+      const resolved=await row(first.run_id),after=(await pool.query<EventRecord>('SELECT * FROM '+q+'.scheduled_events WHERE id=$1',[event.id])).rows[0]!;
+      assert.equal(after.state,'processed');assert.equal(after.attempts,2);assert.equal(serverMissionDraw(after),stable);
+      assert.equal(resolved.status,'resolved');assert.equal(resolved.finished_at.toISOString(),first.due_at);assert.deepEqual(resolved.snapshot,before);
+      assert.equal(resolved.outcome.result,'failure');assert.equal(resolved.outcome.text,before.offer.failure_text);
+      assert.deepEqual(resolved.outcome.reward_intent,{gold:0,member_xp:3,guild_xp:0});
+      const rest=(await recovery())[0];assert.equal(rest.started_at.toISOString(),first.due_at);
+      assert.equal(rest.due_at.toISOString(),'2030-01-01T00:08:00.000Z');assert.equal(rest.status,'active');
+      assert.equal((await availability(m)).state,'recovering');
+      await assert.rejects(startTraining(pool,a.principal,a.guild,m,updated,{client_request_id:'blocked',payload:{attribute_id:'strength'}},clock,schema),/MEMBER_BUSY/);
+      const p=await previewMission(pool,a.principal,a.guild,intro.id,{member_id:m},clock,schema);assert.ok(p.reasons.includes('MEMBER_BUSY'));
+      await assert.rejects(startMission(pool,a.principal,a.guild,intro.id,updated,{client_request_id:'also-blocked',payload:{member_id:m,expected_quote:p.expected_quote}},clock,schema),/MEMBER_BUSY/);
+      // Historical event replay does not reroll or duplicate recovery, even with old token.
+      const count=draws;
+      assert.equal(await processGuildEvent(pool,a.guild,event.id,event.claim_token!,handlers.get('activity.due')!,clock,schema),'already_processed');
+      assert.equal(draws,count);assert.equal((await recovery()).length,1);
+      // Seven days offline; new worker pass completes all due activities at their logical due.
+      t.advanceBy(7*24*60*60*1000);
+      assert.ok((await runWorkerPass(pool,createGameEventHandlers(()=>{throw Error('Recovery/training must not roll');}),clock,schema)).processed>=1);
+      const finished=(await recovery())[0];assert.equal(finished.status,'completed');assert.equal(finished.finished_at.toISOString(),'2030-01-01T00:08:00.000Z');
+      assert.equal((await availability(m)).state,'available');assert.equal((await availability(n)).state,'available');
+      assert.equal((await runWorkerPass(pool,handlers,clock,schema)).processed,0);
+      for(const table of ['reward_grants','mission_reports','economy_ledger'])
+        assert.equal((await pool.query('SELECT 1 FROM '+q+'.'+table+' WHERE guild_id=$1',[a.guild])).rowCount,0);
+      const guild=(await pool.query('SELECT gold_balance::text AS gold,xp::text AS xp FROM '+q+'.guilds WHERE id=$1',[a.guild])).rows[0];
+      assert.deepEqual(guild,{gold:'0',xp:'0'});
+      assert.equal((await pool.query('SELECT 1 FROM '+q+'.members WHERE guild_id=$1 AND xp<>0',[a.guild])).rowCount,0);
+    }finally{await api.close();}
   });
 });
