@@ -1,6 +1,6 @@
 # Roadmap
 
-## Current stage: MS2 First Playable Vertical Slice — DEV-020 (mission resolution/recovery)
+## Current stage: MS2 First Playable Vertical Slice — DEV-021 (atomic rewards, progression and reports)
 Product Owner approved Greenlight and stack. Private remote and exact foundation tree verified in jerryokab/guildmaster. MS0 gate approved for transition to MS1 technical preparation on 2026-12-22; see [MS0 review](qa/ms0-review.md). No public release, real accounts or gameplay.
 
 - DEV-001: Pass; approved scope/stack/private repo and matching foundation import, documented review workflow.
@@ -44,3 +44,5 @@ DEV-019 implementation: owned mission preview and validated quote; atomic consum
 DEV-019 accepted [PR #38](https://github.com/jerryokab/guildmaster/pull/38#issuecomment-7987063505) / [main CI #168](https://github.com/jerryokab/guildmaster/actions/runs/51296621647), 84 unit / 34 real PostgreSQL. DEV-020 Q0: [ADR-0022](decisions/0022-dev-020-mission-resolution.md). Implementation after Q0 integration.
 
 DEV-020 implementation: explicit mission/recovery event dispatch, immutable snapshot outcome and reward intent, stable server-only draw, timed recovery from logical mission due, transactional retry; [QA](qa/dev-020.md). Acceptance requires exact-head CI/review/postmerge verification in PR conversation. Internal development only — actual grants/XP/ledger/report MUST compose into same due transaction in DEV-021 before release. Next DEV-021 Q0 (atomic settlement).
+
+DEV-020 accepted [PR #40](https://github.com/jerryokab/guildmaster/pull/40#issuecomment-7987395748) / [main CI #176](https://github.com/jerryokab/guildmaster/actions/runs/51298774595), 86 unit / 35 real PostgreSQL. DEV-021 Q0: [ADR-0023](decisions/0023-dev-021-mission-settlement.md). Implementation after Q0 integration.
