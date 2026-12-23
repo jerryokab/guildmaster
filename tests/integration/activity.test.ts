@@ -20,6 +20,7 @@ import {withGuildActivityTransaction,withLockedActivityScope,claimNextGuildEvent
 
 import {catchUpGuild,findDueGuilds,runWorkerPass,gameEventHandlers,assertGuildSynced,type EventHandlers,type EventHandler} from '../../packages/persistence/src/event-runner.js';
 import {fillStarterBoard,getAvailableStarterOffer,readStarterBoard,takeStarterOffer} from '../../packages/persistence/src/mission-board.js';
+import {previewMission,startMission} from '../../packages/persistence/src/missions.js';
 import {startTraining} from '../../packages/persistence/src/training.js';
 import {registerGameRoutes} from '../../apps/api/src/game-routes.js';
 
@@ -527,17 +528,24 @@ test('DEV-019 preview/start: eligibility, stale quote, atomic rollback, independ
       error(await preview(foreign.offers[0]!.id,m!),'NOT_FOUND');
       assert.equal((await api.inject({method:'GET',url:'/api/guild/'+b.guild+'/missions/active'})).statusCode,404);
       error(await api.inject({method:'POST',url:route(intro.id)+'/preview',payload:{member_id:m!,chance:100}}),'INVALID_REQUEST');
-      // Test-only valid snapshot variant to exercise level and class gates even at 100%.
+      // Test-only offers in separate isolated guilds; never modify an immutable existing offer.
       const original=(await pool.query('SELECT snapshot FROM '+q+'.mission_offers WHERE id=$1',[intro.id])).rows[0].snapshot;
-      const gated=structuredClone(original);gated.definition.memberLevelMin=2;gated.definition.allowedClassIds=['fixture-other'];
-      gated.allowed_classes=[{id:'fixture-other',version:1,label:'Fixture Other'}];
-      await pool.query('UPDATE '+q+'.mission_offers SET snapshot=$2 WHERE id=$1',[intro.id,JSON.stringify(gated)]);
-      const denied=await successful(await preview(intro.id,m!));assert.equal(denied.chance.display_percent,'100%');assert.deepEqual(denied.reasons,['CLASS_REQUIRED','MEMBER_LEVEL_REQUIRED']);
-      const gateState=await state();error(await start(intro.id,m!,denied.expected_quote,'denied'),'CLASS_REQUIRED');assert.deepEqual(await state(),gateState);
-      gated.definition.allowedClassIds=original.definition.allowedClassIds;gated.allowed_classes=original.allowed_classes;
-      await pool.query('UPDATE '+q+'.mission_offers SET snapshot=$2 WHERE id=$1',[intro.id,JSON.stringify(gated)]);
-      error(await start(intro.id,m!,denied.expected_quote,'level'),'MEMBER_LEVEL_REQUIRED');
-      await pool.query('UPDATE '+q+'.mission_offers SET snapshot=$2 WHERE id=$1',[intro.id,JSON.stringify(original)]);
+      for(const classGate of [true,false]){
+        const fixtureGuild=await owner(pool,q,schema,'Gate'+String(classGate)),member=fixtureGuild.members[0]!,offerId=randomUUID();
+        for(const d of catalog.definitions.attributes)
+          await pool.query('INSERT INTO '+q+'.member_attributes(guild_id,member_id,attribute_id,attribute_version,base_value) VALUES ($1,$2,$3,$4,8)',[fixtureGuild.guild,member,d.id,d.version]);
+        const gated=structuredClone(original);gated.definition.memberLevelMin=2;
+        if(classGate){gated.definition.allowedClassIds=['fixture-other'];gated.allowed_classes=[{id:'fixture-other',version:1,label:'Fixture Other'}];}
+        await pool.query('INSERT INTO '+q+'.board_slots(guild_id,slot_no) VALUES ($1,1)',[fixtureGuild.guild]);
+        await pool.query('INSERT INTO '+q+".mission_offers(id,guild_id,slot_no,template_id,template_version,content_release_id,snapshot,generated_at,status) VALUES ($1,$2,1,$3,$4,$5,$6,$7,'available')",
+          [offerId,fixtureGuild.guild,gated.definition.id,gated.definition.version,gated.release_id,JSON.stringify(gated),clock.now()]);
+        const denied=await previewMission(pool,fixtureGuild.principal,fixtureGuild.guild,offerId,{member_id:member},clock,schema);
+        assert.equal(denied.chance.display_percent,'100%');assert.deepEqual(denied.reasons,classGate?['CLASS_REQUIRED','MEMBER_LEVEL_REQUIRED']:['MEMBER_LEVEL_REQUIRED']);
+        const gateState=await gameState(pool,q,fixtureGuild.guild);
+        await assert.rejects(startMission(pool,fixtureGuild.principal,fixtureGuild.guild,offerId,catalog,{client_request_id:'gate',payload:{member_id:member,expected_quote:denied.expected_quote}},clock,schema),classGate?/CLASS_REQUIRED/:/MEMBER_LEVEL_REQUIRED/);
+        assert.deepEqual(await gameState(pool,q,fixtureGuild.guild),gateState);
+        assert.equal((await pool.query('SELECT status FROM '+q+'.mission_offers WHERE id=$1',[offerId])).rows[0].status,'available');
+      }
       await pool.query('UPDATE '+q+'.member_attributes SET base_value=9 WHERE member_id=$1 AND attribute_id=$2',[m,original.main_attribute.id]);
       const afterChange=await state();error(await start(intro.id,m!,p.expected_quote,'stale'),'STALE_STATE');assert.deepEqual(await state(),afterChange);
       const pm=await successful(await preview(intro.id,m!)),pn=await successful(await preview(normal.id,n!));
@@ -559,6 +567,7 @@ test('DEV-019 preview/start: eligibility, stale quote, atomic rollback, independ
       const list=await successful(await active());assert.equal(list.active.length,2);assert.ok(list.active.some((r:{run_id:string})=>r.run_id===two.run_id));assert.ok(!JSON.stringify(list).includes('success_text'));
       t.advanceBy(60000);
       assert.equal((await active()).statusCode,503);
+      assert.deepEqual(await successful(await start(intro.id,m!,pm.expected_quote,'broken')),one);
       assert.equal((await pool.query('SELECT state FROM '+q+'.scheduled_events WHERE activity_id=$1',[one.activity_id])).rows[0].state,'claimed');
       assert.equal((await pool.query('SELECT status FROM '+q+'.mission_runs WHERE id=$1',[one.run_id])).rows[0].status,'active');
       assert.equal((await pool.query('SELECT gold_balance::text AS gold,xp::text AS xp FROM '+q+'.guilds WHERE id=$1',[a.guild])).rows[0].gold,'0');
