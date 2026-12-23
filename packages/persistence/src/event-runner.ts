@@ -3,14 +3,14 @@ import { CommandError, uuid } from '../../contracts/src/command.js';
 import { utcDate } from '../../domain/src/activity.js';
 import { systemClock, type Clock } from '../../domain/src/ports.js';
 import { claimNextGuildEvent, processGuildEvent, type GuildActivityScope, type EventRecord } from './activities.js';
+import { finishTraining } from './training-events.js';
 import { migrationSchema } from './migrations.js';
 
 export const workerGuildLimit=16, workerEventLimit=32, apiEventLimit=8, eventLeaseMs=30000, pollMs=1000;
 export type EventHandler=(scope:GuildActivityScope,event:Readonly<EventRecord>)=>Promise<void>;
 export type EventHandlers=ReadonlyMap<string,EventHandler>;
-// Later stories explicitly register their trusted handlers here. No fixture or
-// effect-free activity completion in normal runtime.
-export const gameEventHandlers:EventHandlers=new Map();
+// Explicit trusted dispatch; finishTraining rejects unsupported activity kinds.
+export const gameEventHandlers:EventHandlers=new Map([['activity.due',finishTraining]]);
 export type CatchUpResult={processed:number;status:'idle'|'blocked'|'limit'|'failed'};
 function bound(value:number,max:number){
   if(!Number.isInteger(value)||value<1||value>max)throw new RangeError('Invalid event batch size');

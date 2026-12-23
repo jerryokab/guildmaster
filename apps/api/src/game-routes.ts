@@ -8,20 +8,25 @@ import { hireCandidate, readRecruitment } from '../../../packages/persistence/sr
 import { labelRecruitment, readRoster } from '../../../packages/persistence/src/roster.js';
 import { readOwnedGuild } from '../../../packages/persistence/src/authorized-guild.js';
 import { catchUpGuild, gameEventHandlers, type EventHandlers } from '../../../packages/persistence/src/event-runner.js';
+import { readTraining,startTraining,cancelTraining } from '../../../packages/persistence/src/training.js';
+import type { Clock } from '../../../packages/domain/src/ports.js';
 import { commandErrorResponse } from './command-errors.js';
 
 export type GameDependencies = {
   pool: pg.Pool; catalog: Catalog; schema: string;
   principal: (request: FastifyRequest) => Promise<Principal>;
   events?:EventHandlers;
+  clock?:Clock;
 };
 export function registerGameRoutes(api: FastifyInstance, deps: GameDependencies) {
   const {pool,catalog,schema} = deps;
   async function sync(p:Principal,guildId:string){
     const owned=await readOwnedGuild(pool,p,guildId,schema);
-    await catchUpGuild(pool,owned.id,deps.events??gameEventHandlers,undefined,schema);
+    await catchUpGuild(pool,owned.id,deps.events??gameEventHandlers,deps.clock,schema);
   }
   type GuildParams = {guildId:string};
+  type MemberParams=GuildParams & {memberId:string};
+  type ActivityParams=GuildParams & {activityId:string};
   type HireParams = GuildParams & {candidateId:string};
   async function handle(request: FastifyRequest, reply: FastifyReply, action: (p:Principal)=>Promise<unknown>) {
     reply.header('Cache-Control','no-store');
@@ -58,5 +63,17 @@ export function registerGameRoutes(api: FastifyInstance, deps: GameDependencies)
   api.post<{Params:HireParams}>('/api/guild/:guildId/recruitment/:candidateId/hire', (r,w) => handle(r,w,async p=>{
     await sync(p,r.params.guildId);
     return hireCandidate(pool,p,r.params.guildId,r.params.candidateId,catalog,r.body,undefined,schema);
+  }));
+  api.get<{Params:MemberParams}>('/api/guild/:guildId/members/:memberId/training',(r,w)=>handle(r,w,async p=>{
+    await sync(p,r.params.guildId);
+    return readTraining(pool,p,r.params.guildId,r.params.memberId,catalog,deps.clock,schema);
+  }));
+  api.post<{Params:MemberParams}>('/api/guild/:guildId/members/:memberId/train',(r,w)=>handle(r,w,async p=>{
+    await sync(p,r.params.guildId);
+    return startTraining(pool,p,r.params.guildId,r.params.memberId,catalog,r.body,deps.clock,schema);
+  }));
+  api.post<{Params:ActivityParams}>('/api/guild/:guildId/activities/:activityId/cancel-training',(r,w)=>handle(r,w,async p=>{
+    await sync(p,r.params.guildId);
+    return cancelTraining(pool,p,r.params.guildId,r.params.activityId,r.body,deps.clock,schema);
   }));
 }
