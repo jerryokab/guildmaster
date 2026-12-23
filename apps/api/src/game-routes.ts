@@ -10,6 +10,7 @@ import { readOwnedGuild } from '../../../packages/persistence/src/authorized-gui
 import { catchUpGuild, gameEventHandlers, type EventHandlers } from '../../../packages/persistence/src/event-runner.js';
 import { readTraining,startTraining,cancelTraining } from '../../../packages/persistence/src/training.js';
 import type { Clock } from '../../../packages/domain/src/ports.js';
+import { readStarterBoard } from '../../../packages/persistence/src/mission-board.js';
 import { commandErrorResponse } from './command-errors.js';
 
 export type GameDependencies = {
@@ -75,5 +76,9 @@ export function registerGameRoutes(api: FastifyInstance, deps: GameDependencies)
   api.post<{Params:ActivityParams}>('/api/guild/:guildId/activities/:activityId/cancel-training',(r,w)=>handle(r,w,async p=>{
     await sync(p,r.params.guildId);
     return cancelTraining(pool,p,r.params.guildId,r.params.activityId,r.body,deps.clock,schema);
+  }));
+  api.get<{Params:GuildParams}>('/api/guild/:guildId/mission-board',(r,w)=>handle(r,w,async p=>{
+    await sync(p,r.params.guildId);
+    return readStarterBoard(pool,p,r.params.guildId,catalog,deps.clock,schema);
   }));
 }
