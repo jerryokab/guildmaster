@@ -25,3 +25,6 @@ Q0 was accepted via PR #46; restricted Basic HTTPS tester adapter and staging ru
 ## Browser login amendment — 2026-12-23
 
 The owner reported that the root returned JSON Authentication required, without a usable native Basic login dialog. Keep the existing high-entropy token hash map, stable issuer/subject mapping and same-origin authorization; present a public sign-in form only, with same-origin POST issuing an opaque random cookie. Secure, HttpOnly, SameSite=Strict, host-only with eight-hour expiry; bounded process-local hashed session IDs, at most five per tester and invalidation on process restart/configuration redeploy. Explicit Basic clients remain supported without a challenge. No game assets/data exposed, no new secrets or paid dependencies, no production authentication or gameplay scope changes. Live sign-in and gameplay remain pending. See [deployment and QA guide](../RAILWAY_TEST.md).
+
+### Origin policy correction
+PR #49 form was visible in Railway; owner reported `Origin rejected` on submission. Serve login/retry HTML with `Referrer-Policy: same-origin` to permit real same-origin HTML POST, still reject missing/null/foreign Origin for login and mutations. Keep protected responses no-referrer; verify actual browser form with disposable isolated loopback harness in Foundation CI. No configuration or account changes.
