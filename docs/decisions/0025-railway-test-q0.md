@@ -21,3 +21,7 @@ This record does not claim provisioning, implemented authentication, successful 
 ## Dated implementation update — 2026-12-23
 
 Q0 was accepted via PR #46; restricted Basic HTTPS tester adapter and staging runtime reviewed and merged in [PR #47](https://github.com/jerryokab/guildmaster/pull/47), [main CI #220](https://github.com/jerryokab/guildmaster/actions/runs/51338453621). PostgreSQL 17, game and worker deployed; HTTPS health passed. Live gameplay, persistence and worker-only settlement still pending. See [deployment and QA evidence](../RAILWAY_TEST.md). Original Q0 scope/limitations retained above; no Q2 approval or production release.
+
+## Browser login amendment — 2026-12-23
+
+The owner reported that the root returned JSON Authentication required, without a usable native Basic login dialog. Keep the existing high-entropy token hash map, stable issuer/subject mapping and same-origin authorization; present a public sign-in form only, with same-origin POST issuing an opaque random cookie. Secure, HttpOnly, SameSite=Strict, host-only with eight-hour expiry; bounded process-local hashed session IDs, at most five per tester and invalidation on process restart/configuration redeploy. Explicit Basic clients remain supported without a challenge. No game assets/data exposed, no new secrets or paid dependencies, no production authentication or gameplay scope changes. Live sign-in and gameplay remain pending. See [deployment and QA guide](../RAILWAY_TEST.md).
