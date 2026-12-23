@@ -763,7 +763,7 @@ test('DEV-021 atomic rewards and history: rollback, exact level carry, races, re
       const viewed=(await get()).json().reports[0];assert.equal(viewed.read_at,firstRead.read_at);assert.deepEqual(viewed.snapshot,s);
       assert.equal((await mark(report.id,'bad',{amount:10})).statusCode,400);
       assert.equal((await get(history+'?limit=999')).statusCode,400);
-      assert.equal((await get(history+'?before='+report.id)).json().reports.length,0);
+      const emptyPage=await get(history+'?before='+report.id);assert.equal(emptyPage.statusCode,200,emptyPage.body);assert.equal(emptyPage.json().reports.length,0);
       // A report from another guild cannot be read, used as cursor, or marked read.
       const other=(await pool.query('SELECT id FROM '+q+'.mission_reports WHERE guild_id=$1 AND run_id=$2',[b.guild,y.run.run_id])).rows[0];
       assert.ok(other);assert.equal((await get('/api/guild/'+b.guild+'/mission-reports')).statusCode,404);
@@ -774,7 +774,8 @@ test('DEV-021 atomic rewards and history: rollback, exact level carry, races, re
       const later=await start(a,n,'M003','later');t.advanceBy(180000);
       const laterResult=await get();assert.equal(laterResult.statusCode,200,laterResult.body);
       const list=laterResult.json().reports;assert.equal(list.length,2);assert.equal(list[0].run_id,later.run.run_id);assert.equal(list[0].read_at,null);assert.equal(list[1].id,report.id);
-      assert.deepEqual((await get(history+'?before='+list[0].id)).json().reports.map((v:{id:string})=>v.id),[report.id]);
+      const olderPage=await get(history+'?before='+list[0].id);assert.equal(olderPage.statusCode,200,olderPage.body);
+      assert.deepEqual(olderPage.json().reports.map((v:{id:string})=>v.id),[report.id]);
       const sums=(await pool.query('SELECT (SELECT sum(amount)::text FROM '+q+'.economy_ledger WHERE guild_id=$1) AS ledger,(SELECT gold_balance::text FROM '+q+'.guilds WHERE id=$1) AS balance',[a.guild])).rows[0];
       assert.deepEqual(sums,{ledger:'15',balance:'15'});
       assert.equal((await pool.query('SELECT 1 FROM '+q+'.reward_grants WHERE guild_id=$1',[a.guild])).rowCount,6);

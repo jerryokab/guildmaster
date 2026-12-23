@@ -99,7 +99,8 @@ export function registerGameRoutes(api: FastifyInstance, deps: GameDependencies)
   }));
   api.get<{Params:GuildParams}>('/api/guild/:guildId/mission-reports',(r,w)=>handle(r,w,async p=>{
     await sync(p,r.params.guildId);
-    return readMissionReports(pool,p,r.params.guildId,r.query,deps.clock,schema);
+    // Fastify's query parser may use a custom record prototype. Normalize only own fields.
+    return readMissionReports(pool,p,r.params.guildId,Object.fromEntries(Object.entries(r.query as Record<string,unknown>)),deps.clock,schema);
   }));
   api.post<{Params:ReportParams}>('/api/guild/:guildId/mission-reports/:reportId/read',(r,w)=>handle(r,w,async p=>{
     await sync(p,r.params.guildId);
